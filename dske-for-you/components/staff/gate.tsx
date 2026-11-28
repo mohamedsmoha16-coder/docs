@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Button, Header, Loading, Notice, Screen, useT } from "@/components/dske";
+import { APP_VARIANT } from "@/lib/app-variant";
 import { isAdminRole, rememberedStaffRole, rememberStaffDevice, useAccount } from "@/lib/workspace/use-account";
 
 /**
@@ -28,7 +29,8 @@ export function StaffGate({ admin = false, children }: { admin?: boolean; childr
       <Header title={t("opsTitle")} />
       <Notice text={admin ? t("adminOnly") : t("staffOnly")} tone="warning" />
       {!account.user && !account.offline ? <Button label={t("signIn")} icon="log-in-outline" onPress={() => void account.signIn()} /> : null}
-      <Button label={t("backToApp")} variant="secondary" icon="arrow-undo-outline" onPress={() => router.replace("/(tabs)")} />
+      {APP_VARIANT === "customer" ? <Button label={t("backToApp")} variant="secondary" icon="arrow-undo-outline" onPress={() => router.replace("/(tabs)")} /> : null}
+      {APP_VARIANT !== "customer" && account.user ? <Button label={t("signOut")} variant="secondary" icon="log-out-outline" onPress={() => void account.signOut()} /> : null}
     </Screen>
   );
 }

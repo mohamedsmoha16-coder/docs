@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Platform, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,6 +7,7 @@ import { useT } from "@/components/dske";
 import { HapticTab } from "@/components/haptic-tab";
 import { StaffGate } from "@/components/staff/gate";
 import { useColors } from "@/hooks/use-colors";
+import { APP_VARIANT, hidesStaff, staffTabsFor } from "@/lib/app-variant";
 import { useAccount } from "@/lib/workspace/use-account";
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -15,14 +16,21 @@ const icon = (active: IconName, idle: IconName) => function TabIcon({ color, foc
 };
 
 export default function StaffLayout() {
+  if (hidesStaff) return <Redirect href="/" />; // the installed customer app has no staff screens
+  return <StaffTabs />;
+}
+
+function StaffTabs() {
   const c = useColors();
   const { t, dir } = useT();
   const { isAdmin } = useAccount();
   const insets = useSafeAreaInsets();
+  const tabs = staffTabsFor(APP_VARIANT, isAdmin);
   const bottom = Platform.OS === "web" ? 10 : Math.max(insets.bottom, 8);
   return (
-    <StaffGate>
+    <StaffGate admin={APP_VARIANT === "owner"}>
       <Tabs
+        initialRouteName={tabs.initial}
         screenOptions={{
           headerShown: false,
           tabBarButton: HapticTab,
@@ -35,8 +43,8 @@ export default function StaffLayout() {
         <Tabs.Screen name="index" options={{ title: t("tabDesk"), tabBarIcon: icon("cash", "cash-outline") }} />
         <Tabs.Screen name="kitchen" options={{ title: t("tabKitchen"), tabBarIcon: icon("restaurant", "restaurant-outline") }} />
         <Tabs.Screen name="customers" options={{ title: t("tabCustomers"), tabBarIcon: icon("people", "people-outline") }} />
-        <Tabs.Screen name="reports" options={{ title: t("tabReports"), href: isAdmin ? undefined : null, tabBarIcon: icon("analytics", "analytics-outline") }} />
-        <Tabs.Screen name="admin" options={{ title: t("tabAdmin"), href: isAdmin ? undefined : null, tabBarIcon: icon("shield-checkmark", "shield-checkmark-outline") }} />
+        <Tabs.Screen name="reports" options={{ title: t("tabReports"), href: tabs.reports ? undefined : null, tabBarIcon: icon("analytics", "analytics-outline") }} />
+        <Tabs.Screen name="admin" options={{ title: t("tabAdmin"), href: tabs.admin ? undefined : null, tabBarIcon: icon("shield-checkmark", "shield-checkmark-outline") }} />
       </Tabs>
     </StaffGate>
   );

@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { Badge, Button, Card, Field, Header, HeroCard, Notice, Row, Screen, Segmented, SectionTitle, useFlash, useT } from "@/components/dske";
 import { useColors } from "@/hooks/use-colors";
+import { hidesStaff } from "@/lib/app-variant";
 import { useThemeContext } from "@/lib/theme-provider";
 import { trpc } from "@/lib/trpc";
 import { useWorkspace } from "@/lib/workspace/store";
@@ -78,7 +79,7 @@ export default function ProfileScreen() {
         </Row>
       </HeroCard>
 
-      {account.isStaff ? (
+      {account.isStaff && !hidesStaff ? (
         <Pressable onPress={() => router.push("/staff")} accessibilityRole="button" accessibilityLabel={t("staffConsole")}>
           <Card tone="accent">
             <Row>

@@ -26,15 +26,27 @@ const bundleId =
 const timestamp = bundleId.split(".").pop()?.replace(/^t/, "") ?? "";
 const schemeFromBundleId = `manus${timestamp}`;
 
+// One codebase, three apps (APP_VARIANT at build time). The customer app keeps the ORIGINAL identifiers forever;
+// the staff apps add a suffix, their own deep-link scheme (so sign-in returns to the right app) and their own icons.
+type Variant = "customer" | "desk" | "owner";
+const VARIANTS: Record<Variant, { name: string; idSuffix: string; scheme: string; icons: string; splashBg: string }> = {
+  customer: { name: "Dske for you", idSuffix: "", scheme: schemeFromBundleId, icons: "./assets/images", splashBg: "#101820" },
+  desk: { name: "Dske Desk", idSuffix: ".desk", scheme: "dskedesk", icons: "./assets/images/variants/desk", splashBg: "#B9794A" },
+  owner: { name: "Dske Owner", idSuffix: ".owner", scheme: "dskeowner", icons: "./assets/images/variants/owner", splashBg: "#05080C" },
+};
+const variantName = (process.env.APP_VARIANT ?? "customer") as Variant;
+if (!(variantName in VARIANTS)) throw new Error(`Unknown APP_VARIANT "${variantName}" (customer | desk | owner)`);
+const variant = VARIANTS[variantName];
+
 const env = {
   // App branding - update these values directly (do not use env vars)
-  appName: "Dske for you",
+  appName: variant.name,
   appSlug: "dske-for-you",
   // Durable HTTPS URL used by the project branding metadata.
   logoUrl: "https://files.manuscdn.com/user_upload_by_module/session_file/310519663701468321/umuOZioBvzeYeceu.png",
-  scheme: schemeFromBundleId,
-  iosBundleId: bundleId,
-  androidPackage: bundleId,
+  scheme: variant.scheme,
+  iosBundleId: bundleId + variant.idSuffix,
+  androidPackage: bundleId + variant.idSuffix,
 };
 
 // Expo serializes this browser-safe subset into native and web bundles. The server-only
@@ -56,6 +68,7 @@ const publicRuntime = {
     process.env.EXPO_PUBLIC_APP_ID ??
     "",
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
+  variant: variantName,
 };
 
 const config: ExpoConfig = {
@@ -64,7 +77,7 @@ const config: ExpoConfig = {
   version: "1.0.0",
   extra: publicRuntime,
   orientation: "portrait",
-  icon: "./assets/images/icon.png",
+  icon: `${variant.icons}/icon.png`,
   scheme: env.scheme,
   userInterfaceStyle: "automatic",
   ios: {
@@ -76,9 +89,9 @@ const config: ExpoConfig = {
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: "#101820",
-      foregroundImage: "./assets/images/android-icon-foreground.png",
-      backgroundImage: "./assets/images/android-icon-background.png",
+      backgroundColor: variant.splashBg,
+      foregroundImage: `${variant.icons}/android-icon-foreground.png`,
+      backgroundImage: `${variant.icons}/android-icon-background.png`,
       monochromeImage: "./assets/images/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: false,
@@ -123,10 +136,10 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        image: "./assets/images/splash-icon.png",
+        image: `${variant.icons}/splash-icon.png`,
         imageWidth: 200,
         resizeMode: "contain",
-        backgroundColor: "#101820",
+        backgroundColor: variant.splashBg,
         dark: {
           backgroundColor: "#060C12",
         },

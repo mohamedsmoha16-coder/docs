@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { Redirect, Tabs } from "expo-router";
 import { Platform, View, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LiveBanner, useT } from "@/components/dske";
+import { APP_VARIANT, VARIANT_HOME } from "@/lib/app-variant";
 import { useCustomerAlerts } from "@/lib/workspace/use-live-alerts";
 import { HapticTab } from "@/components/haptic-tab";
 import { useColors } from "@/hooks/use-colors";
@@ -13,7 +14,13 @@ const icon = (active: IconName, idle: IconName) => function TabIcon({ color, foc
   return <Ionicons name={focused ? active : idle} size={size - 1} color={color} />;
 };
 
+/** The staff apps (Desk, Owner) never show the customer tabs. */
 export default function TabLayout() {
+  if (APP_VARIANT !== "customer") return <Redirect href={VARIANT_HOME[APP_VARIANT]} />;
+  return <CustomerTabs />;
+}
+
+function CustomerTabs() {
   const c = useColors();
   const { t, dir } = useT();
   const insets = useSafeAreaInsets();

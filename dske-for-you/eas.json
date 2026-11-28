@@ -1,0 +1,12 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
+  "build": {
+    "base": { "env": { "APP_VARIANT": "customer" } },
+    "customer-preview": { "extends": "base", "distribution": "internal", "android": { "buildType": "apk" } },
+    "desk-preview": { "extends": "base", "distribution": "internal", "env": { "APP_VARIANT": "desk" }, "android": { "buildType": "apk" } },
+    "owner-preview": { "extends": "base", "distribution": "internal", "env": { "APP_VARIANT": "owner" }, "android": { "buildType": "apk" } },
+    "customer-production": { "extends": "base", "android": { "buildType": "app-bundle" } },
+    "desk-production": { "extends": "base", "env": { "APP_VARIANT": "desk" }, "android": { "buildType": "app-bundle" } },
+    "owner-production": { "extends": "base", "env": { "APP_VARIANT": "owner" }, "android": { "buildType": "app-bundle" } }
+  }
+}

@@ -223,6 +223,7 @@ server read this file.
 - product.brand = midnight navy / ivory / copper, geometric R4 mark (TODO §9)
 - product.build_mode = incremental on the existing Expo template; never recreate the project or change Expo/iOS/Android identifiers
 - product.reference = reference/legacy-source is read-only audit material; never imported at runtime, never deleted
+- product.apps = three apps from one codebase (APP_VARIANT): customer "Dske for you" keeps the original identifiers forever; desk "Dske Desk" (.desk); owner "Dske Owner" (.owner, admin/owner accounts only); the private developer app comes last (owner, 2026-11-28)
 
 ## stack
 - stack.app = Expo + expo-router + React Native + NativeWind + TypeScript (versions: whatever package.json pins; upgrade only on request)
@@ -1512,9 +1513,10 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S10 Owner intelligence & automation | 7/30-day reports (revenue by day and method, growth vs previous period, peak hours, best sellers, new vs returning, by space), live reception floor with running amounts, name/mobile search, automatic day summary after closing, opt-in owner push (no PII, retry-safe), translation-coverage test, one-command `pnpm gate` | 79/79 tests on MariaDB 10.11 **and** MySQL 8.0; live server raised its first day summary; 9 phone screenshots, no console errors |
 | S11 Owner decisions (2026-11-28) | student check stays human judgement (locked, closed topic); classrooms = the three Business rooms (100/120/180 per hour), booked per room with an estimate, walk-ins refused while booked (`room_booked`), generic classroom retired; cash invoices round up to the next 5 EGP as a recorded `rounding` line (wallet exact); migration 0005 expand-only | 82/82 tests on MariaDB 10.11 **and** MySQL 8.0; live invoice 43 + 2 rounding = 45; booking screens in ar/en |
 | S12 Internet without a venue server | MikroTik hotspot with local users synced to `/api/wifi/sync` every 15 s (outbound HTTPS, fixed-width add/set/del, all-or-nothing apply, never executes API text); session codes, emergency codes (offline copy at the desk), router-local closing guard, router offline/online alerts, owner-only key rotation + one-time RouterOS script | router simulator + 7 scenarios + 3×400-event seeded chaos; two deliberate mutants caught; sandbox found and closed 2 gaps; live HTTP sync 55 ms / 14 ms; 97/97 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S13 Three apps, one codebase | `APP_VARIANT` customer / desk / owner: own names, bundle ids (`.desk`, `.owner`), deep-link schemes (sign-in returns to the right app), icons and splash; desk shows the counter tabs, owner opens on reports and requires admin/owner; installed customer app has no staff screens; `eas.json` preview + production per app, no auto-submit | test pins the customer identifiers; web runs of Desk and Owner (tabs, landing route, refusal + sign-out); 101/101 tests on MariaDB 10.11 **and** MySQL 8.0 |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).
 DEF-12 resolved by evidence: the pinned pnpm 9 reads the `package.json` field, so `PNPM-IGNORED-FIELD` now fires only
-for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 97/97 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
+for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 101/101 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
 Not done (needs owner input): validating the router script on the real MikroTik, table counts for table numbering, real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.

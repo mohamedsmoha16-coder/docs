@@ -17,7 +17,8 @@ const env = {
   ownerId: process.env.EXPO_PUBLIC_OWNER_OPEN_ID ?? "",
   ownerName: process.env.EXPO_PUBLIC_OWNER_NAME ?? "",
   apiBaseUrl: extra.apiBaseUrl ?? process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
-  deepLinkScheme: schemeFromBundleId,
+  // Each app variant has its own scheme (app.config.ts) so sign-in returns to the app that started it.
+  deepLinkScheme: (Array.isArray(Constants.expoConfig?.scheme) ? Constants.expoConfig?.scheme[0] : Constants.expoConfig?.scheme) ?? schemeFromBundleId,
 };
 
 export const OAUTH_PORTAL_URL = env.portal;
@@ -45,6 +46,10 @@ export function getApiBaseUrl(): string {
     const apiHostname = hostname.replace(/^8081-/, "3000-");
     if (apiHostname !== hostname) {
       return `${protocol}//${apiHostname}`;
+    }
+    // Local development: Metro on :8081, API on :3000 (same convention as above).
+    if (window.location.port === "8081" && /^(localhost|127\.0\.0\.1)$/.test(hostname)) {
+      return `${protocol}//${hostname}:3000`;
     }
   }
 

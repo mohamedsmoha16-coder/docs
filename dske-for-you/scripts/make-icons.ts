@@ -21,6 +21,7 @@ const white = { copper: "#FFFFFF", copperLight: "#FFFFFF" };
 const SAFE_PAD = 20;
 
 const jobs: { file: string; size: number; svg: string }[] = [
+  ...variantJobs(),
   { file: "icon.png", size: 1024, svg: r4Svg({ size: 1024, ...brand, rounded: false, frame: true }) },
   { file: "dske-logo.png", size: 1024, svg: r4Svg({ size: 1024, ...brand, rounded: true, frame: true }) },
   { file: "favicon.png", size: 64, svg: r4Svg({ size: 64, ...brand, rounded: true, frame: false }) },
@@ -34,9 +35,28 @@ const jobs: { file: string; size: number; svg: string }[] = [
   },
 ];
 
+/** Staff apps: same R4 geometry, their own colours so the three icons are told apart at a glance. */
+function variantJobs() {
+  const palettes = {
+    desk: { bg: c.primary.light, bgDeep: c.primaryDeep.light, copper: c.brand.light, copperLight: "#2A3947" }, // copper tile, navy mark
+    owner: { bg: c.brandDeep.light, bgDeep: "#000000", copper: c.copperLight.light, copperLight: c.background.light }, // black tile, gold-ivory mark
+  };
+  return Object.entries(palettes).flatMap(([name, p]) => [
+    { file: `variants/${name}/icon.png`, size: 1024, svg: r4Svg({ size: 1024, ...p, rounded: false, frame: true }) },
+    { file: `variants/${name}/splash-icon.png`, size: 1024, svg: r4Svg({ size: 1024, ...p, bg: "transparent", rounded: false, frame: true, padding: 8 }) },
+    { file: `variants/${name}/android-icon-foreground.png`, size: 512, svg: r4Svg({ size: 512, ...p, bg: "transparent", rounded: false, frame: false, padding: SAFE_PAD }) },
+    {
+      file: `variants/${name}/android-icon-background.png`,
+      size: 512,
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bgDeep}"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/></svg>`,
+    },
+  ]);
+}
+
 async function main() {
   const browser = await chromium.launch();
   for (const job of jobs) {
+    fs.mkdirSync(path.dirname(path.join(out, job.file)), { recursive: true });
     const page = await browser.newPage({ viewport: { width: job.size, height: job.size } });
     await page.setContent(`<html><body style="margin:0;background:transparent">${job.svg}</body></html>`);
     await page.locator("svg").screenshot({ path: path.join(out, job.file), omitBackground: true });

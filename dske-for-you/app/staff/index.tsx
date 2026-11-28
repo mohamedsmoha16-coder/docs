@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { APP_VARIANT } from "@/lib/app-variant";
 import { Badge, Button, Card, EmptyState, Field, Header, IconButton, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { InvoiceCard, type Invoice } from "@/components/pay/invoice-card";
 import { WifiDesk } from "@/components/staff/wifi-desk";
@@ -57,7 +58,7 @@ export default function DeskScreen() {
 
   return (
     <Screen onRefresh={() => void queue.refetch()} refreshing={queue.isRefetching}>
-      <Header title={t("tabDesk")} caption={t("opsTitle")} action={<Row gap={8}><IconButton label={kitchenMuted ? t("unmute") : t("mute")} icon={kitchenMuted ? "volume-mute-outline" : "volume-high-outline"} active={kitchenMuted} onPress={() => setKitchenMuted(!kitchenMuted)} /><IconButton label={t("backToApp")} icon="arrow-undo-outline" onPress={() => router.replace("/(tabs)/profile")} /></Row>} />
+      <Header title={t("tabDesk")} caption={t("opsTitle")} action={<Row gap={8}><IconButton label={kitchenMuted ? t("unmute") : t("mute")} icon={kitchenMuted ? "volume-mute-outline" : "volume-high-outline"} active={kitchenMuted} onPress={() => setKitchenMuted(!kitchenMuted)} />{APP_VARIANT === "customer" ? <IconButton label={t("backToApp")} icon="arrow-undo-outline" onPress={() => router.replace("/(tabs)/profile")} /> : null}</Row>} />
       {flash ? <Notice text={flash.text} tone={flash.tone} /> : null}
       <Scanner title={t("scan")} hint={t("scanHint")} placeholder="DSKE-CASH/1:…" onCode={(code) => void onScan(code)} busy={inspecting} />
 

@@ -11,6 +11,7 @@
 - product.brand = midnight navy / ivory / copper, geometric R4 mark (TODO §9)
 - product.build_mode = incremental on the existing Expo template; never recreate the project or change Expo/iOS/Android identifiers
 - product.reference = reference/legacy-source is read-only audit material; never imported at runtime, never deleted
+- product.apps = three apps from one codebase (APP_VARIANT): customer "Dske for you" keeps the original identifiers forever; desk "Dske Desk" (.desk); owner "Dske Owner" (.owner, admin/owner accounts only); the private developer app comes last (owner, 2026-11-28)
 
 ## stack
 - stack.app = Expo + expo-router + React Native + NativeWind + TypeScript (versions: whatever package.json pins; upgrade only on request)

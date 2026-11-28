@@ -50,3 +50,9 @@ emergency codes keep working, and a router-local scheduler removes session users
 2. Admin → Internet & router → "New router key + script" (owner only; the key is shown once) → paste in WinBox in Safe Mode.
 3. Validate on the real router, then the owner turns internet control on. It is OFF by default.
 Protocol: `shared/wifi/protocol.ts`. Router simulator and chaos tests: `tests/helpers/router-sim.ts`, `tests/integration/wifi*.test.ts`.
+
+## Three apps from one codebase
+`APP_VARIANT` picks the app at build time (`app.config.ts`): `customer` (Dske for you, original identifiers), `desk`
+(Dske Desk, `.desk`) and `owner` (Dske Owner, `.owner`). Locally: `APP_VARIANT=desk pnpm dev:metro`. Builds (need EAS
+credentials, nothing is submitted automatically): `eas build --profile desk-preview` (APK) or `desk-production` (AAB).
+Icons for the staff apps: `pnpm icons` writes `assets/images/variants/<app>/`.
