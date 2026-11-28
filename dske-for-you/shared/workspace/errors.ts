@@ -50,6 +50,7 @@ export const WORKSPACE_ERRORS = [
   "invalid_emergency_codes",
   "owner_only",
   "api_url_not_https",
+  "invalid_table",
 ] as const;
 
 export type WorkspaceErrorCode = (typeof WORKSPACE_ERRORS)[number];

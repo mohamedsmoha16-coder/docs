@@ -54,7 +54,7 @@ export async function myOrders(exec: Exec, userId: number, limit = 20) {
 export async function kitchenBoard() {
   const db = await requireDb();
   const rows = await db
-    .select({ order: workspaceOrders, customerName: users.name, spaceCode: workspaceSessions.spaceCode })
+    .select({ order: workspaceOrders, customerName: users.name, spaceCode: workspaceSessions.spaceCode, tableNo: workspaceSessions.tableNo })
     .from(workspaceOrders)
     .innerJoin(users, eq(users.id, workspaceOrders.userId))
     .leftJoin(workspaceSessions, eq(workspaceSessions.id, workspaceOrders.sessionId))
@@ -62,11 +62,12 @@ export async function kitchenBoard() {
     .orderBy(asc(workspaceOrders.createdAt))
     .limit(100);
   const now = clock.now().getTime();
-  return rows.map(({ order, customerName, spaceCode }) => ({
+  return rows.map(({ order, customerName, spaceCode, tableNo }) => ({
     id: order.id,
     status: order.status,
     customerName: customerName ?? "—",
     spaceCode,
+    tableNo,
     total: num(order.total),
     lines: parseOrderLines(order.itemsJson),
     createdAt: order.createdAt,

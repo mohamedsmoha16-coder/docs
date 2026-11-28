@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
+import { TableCard } from "@/components/home/table-card";
 import { Button, Card, Header, HeroCard, Loading, Notice, QrCode, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { DayPasses, PriceList } from "@/components/home/day-passes";
 import { SessionHero } from "@/components/home/session-hero";
@@ -65,6 +66,7 @@ export default function HomeScreen() {
       {!me ? <Loading text={t("loading")} /> : me.session ? (
         <>
           <SessionHero session={me.session} spaceName={spaceName(me.session.spaceCode)} ending={close.isPending} onEnd={() => close.mutate()} />
+          {spaces.find((s) => s.code === me.session!.spaceCode)?.kind === "floor" ? <TableCard tableNo={me.session.tableNo ?? null} onError={(e) => show(err(e), "error")} /> : null}
           {me.wifi ? <WifiCard wifi={me.wifi} /> : null}
         </>
       ) : (

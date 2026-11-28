@@ -1,9 +1,9 @@
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNotNull } from "drizzle-orm";
 
 import { workspaceMenuItems, workspaceSessions, workspaceSettings, workspaceSpaces } from "../../drizzle/schema";
 import { MENU_CATEGORIES, MENU_ITEMS, PRICING_RULES, WALLET_RECEIVER_PHONE, WORKSPACE_SPACES } from "../../lib/workspace/data";
 import { DEFAULT_HOURS, isOpen } from "../../lib/workspace/utils";
-import { clock, num, type Exec } from "./core";
+import { clock, num, tableCount, type Exec } from "./core";
 
 /** Idempotent seed: inserts missing spaces, menu items and settings; never overwrites a price or setting. */
 export async function seedWorkspace(exec: Exec) {
@@ -36,9 +36,17 @@ export async function spacesWithOccupancy(exec: Exec) {
 }
 
 export async function publicCatalog(exec: Exec) {
-  const [spaces, menu] = await Promise.all([spacesWithOccupancy(exec), activeMenu(exec)]);
+  const [spaces, menu, tables, seated] = await Promise.all([
+    spacesWithOccupancy(exec),
+    activeMenu(exec),
+    tableCount(exec),
+    // People per table right now (counts only, no names) so customers can pick a free table.
+    exec.select({ tableNo: workspaceSessions.tableNo, n: count() }).from(workspaceSessions)
+      .where(and(eq(workspaceSessions.status, "active"), isNotNull(workspaceSessions.tableNo))).groupBy(workspaceSessions.tableNo),
+  ]);
   return {
     spaces,
+    tables: { count: tables, seated: seated.map((r) => ({ tableNo: r.tableNo!, people: Number(r.n) })) },
     menu,
     categories: MENU_CATEGORIES,
     pricingRules: PRICING_RULES,

@@ -31,6 +31,7 @@ export function LiveFloor({ onOpen, onEnd, ending }: { onOpen: (code: string) =>
           </Row>
           <Row style={{ flexWrap: "wrap" }} gap={6}>
             <Badge label={duration(r.minutes)} tone="neutral" icon="time-outline" />
+            {r.tableNo != null ? <Badge label={t("tableNumber", { n: r.tableNo })} tone="info" icon="grid-outline" /> : null}
             {r.hasDayPass ? <Badge label={t("floorDayPass")} tone="success" icon="ticket-outline" /> : <Badge label={t("amountNow", { amount: money(r.amountNow) })} tone="warning" icon="hourglass-outline" />}
             {r.customerType === "student" ? <Badge label={t("studentVerified")} tone="info" icon="school-outline" /> : null}
           </Row>

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { adminProcedure, protectedProcedure, publicProcedure, router, staffProcedure } from "../_core/trpc";
-import { acknowledgeAlert, allMenuItems, closeDay, exportPayments, listUsers, ownerOverview, setCapacity, setMenuItem, setRole, setWalletReceiver } from "./admin";
+import { acknowledgeAlert, allMenuItems, closeDay, exportPayments, listUsers, ownerOverview, setCapacity, setMenuItem, setRole, setTableCount, setWalletReceiver } from "./admin";
 import { rotateRouterKey, setWifiEnabled, setWifiSsid, wifiStatus } from "../wifi/admin";
 import { createEmergencyCodes, revokeEmergencyCode } from "../wifi/codes";
 import { automationStatus, setOwnerPush } from "./automation";
@@ -14,7 +14,7 @@ import { customerByCode, customerDashboard, deleteCustomer, requestStudent, setS
 import { liveFloor, searchCustomers } from "./floor";
 import { advanceOrder, createOrder, kitchenBoard } from "./orders";
 import { ownerReport } from "./reports";
-import { closeSession, openSession } from "./sessions";
+import { closeSession, openSession, setSessionTable } from "./sessions";
 import { approveTransfer, inspectCashQr, receptionQueue, rejectTransfer, settleCashByQr, settleCashManual, submitTransfer } from "./settlement";
 
 // Mutations are rate-limited per user (queries are not). Order: auth → limit → input validation → handler.
@@ -42,6 +42,7 @@ const checkinId = z.string().uuid();
 const amount = z.number().nonnegative().max(1_000_000);
 const spaceCode = z.string().min(1).max(64);
 const reason = z.string().max(200);
+const tableNo = z.number().int().nullable().optional();
 const room = z.enum(["room_small", "room_medium", "room_large"]);
 
 const bookingsRouter = router({
@@ -69,10 +70,10 @@ const staffRouter = router({
   wifi: deskProcedure.query(() => wifiStatus()),
   search: deskProcedure.input(z.object({ q: z.string().max(60) })).query(({ input }) => searchCustomers(input.q)),
   setStudent: deskProcedure.input(z.object({ checkinId, verified: z.boolean() })).mutation(({ ctx, input }) => setStudentStatus(ctx.user.id, input.checkinId, input.verified)),
-  openSessionFor: deskProcedure.input(z.object({ checkinId, spaceCode, overrideHours: z.boolean().default(false) })).mutation(async ({ ctx, input }) => {
+  openSessionFor: deskProcedure.input(z.object({ checkinId, spaceCode, overrideHours: z.boolean().default(false), tableNo })).mutation(async ({ ctx, input }) => {
     // Only admin/owner may open outside business hours.
     if (input.overrideHours && !["admin", "owner"].includes(ctx.user.role)) fail("outside_hours", "FORBIDDEN");
-    return openSession(await userIdForCheckin(input.checkinId), input.spaceCode, { openedById: ctx.user.id, overrideHours: input.overrideHours });
+    return openSession(await userIdForCheckin(input.checkinId), input.spaceCode, { openedById: ctx.user.id, overrideHours: input.overrideHours, tableNo: input.tableNo });
   }),
   closeSessionFor: deskProcedure.input(z.object({ checkinId })).mutation(async ({ input }) => closeSession(await userIdForCheckin(input.checkinId), "staff")),
   bookingsDay: deskProcedure.input(z.object({ date })).query(async ({ input }) => {
@@ -94,6 +95,7 @@ const adminRouter = router({
   setWalletReceiver: ownerProcedure.input(z.object({ phone: z.string().max(20) })).mutation(({ ctx, input }) => setWalletReceiver(ctx.user, input.phone)),
   deleteCustomer: ownerProcedure.input(z.object({ checkinId, reason })).mutation(({ ctx, input }) => deleteCustomer(ctx.user.id, input.checkinId, input.reason)),
   exportPayments: ownerProcedure.input(z.object({ from: date, to: date })).query(({ input }) => exportPayments(input.from, input.to)),
+  setTableCount: ownerProcedure.input(z.object({ count: z.number().int() })).mutation(({ ctx, input }) => setTableCount(ctx.user, input.count)),
   reports: ownerProcedure.input(z.object({ days: z.union([z.literal(7), z.literal(30)]) })).query(({ input }) => ownerReport(input.days)),
   automation: ownerProcedure.query(() => automationStatus()),
   setOwnerPush: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => setOwnerPush(ctx.user, input.on)),
@@ -109,7 +111,8 @@ export const workspaceRouter = router({
   me: customerProcedure.query(({ ctx }) => customerDashboard(ctx.user)),
   updateProfile: customerProcedure.input(z.object({ phone: z.string().max(20).nullable().optional(), whatsapp: z.string().max(20).nullable().optional() })).mutation(({ ctx, input }) => updateProfile(ctx.user.id, input)),
   requestStudent: customerProcedure.mutation(({ ctx }) => requestStudent(ctx.user.id)),
-  openSession: customerProcedure.input(z.object({ spaceCode })).mutation(({ ctx, input }) => openSession(ctx.user.id, input.spaceCode)),
+  openSession: customerProcedure.input(z.object({ spaceCode, tableNo })).mutation(({ ctx, input }) => openSession(ctx.user.id, input.spaceCode, { tableNo: input.tableNo })),
+  setTable: customerProcedure.input(z.object({ tableNo: z.number().int().nullable() })).mutation(({ ctx, input }) => setSessionTable(ctx.user.id, input.tableNo)),
   closeSession: customerProcedure.mutation(({ ctx }) => closeSession(ctx.user.id, "customer")),
   createOrder: customerProcedure.input(z.object({ items: z.array(z.object({ code: z.string().min(1).max(64), quantity: z.number().int().min(1).max(50) })).min(1).max(30) })).mutation(({ ctx, input }) => createOrder(ctx.user.id, input.items)),
   createCheckout: customerProcedure.input(z.object({ method: z.enum(["cash", "wallet"]), dayPass: z.enum(["floor1", "floor2"]).optional(), includeDues: z.boolean().default(true) }).strict()).mutation(({ ctx, input }) => createCheckout(ctx.user.id, input)),

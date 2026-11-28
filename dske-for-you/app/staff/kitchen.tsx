@@ -55,6 +55,7 @@ export default function KitchenScreen() {
                   <Card key={o.id} style={{ borderColor: late ? c.error : c.border, borderWidth: late ? 2 : 1 }}>
                     <Row style={{ justifyContent: "space-between" }}>
                       <Text style={{ fontSize: 16, fontWeight: "900", color: c.foreground, flexShrink: 1, textAlign: align }}>{o.customerName}</Text>
+                      {o.tableNo != null ? <Badge label={t("tableNumber", { n: o.tableNo })} tone="info" icon="grid-outline" /> : null}
                       <Badge label={late ? `${t("late")} · ${t("minutesShort", { n: o.minutesWaiting })}` : t("minutesShort", { n: o.minutesWaiting })} tone={late ? "error" : "neutral"} icon="time-outline" />
                     </Row>
                     {o.spaceCode ? <Text style={{ fontSize: 12.5, color: c.muted, textAlign: align }}>{spaceName(o.spaceCode)}</Text> : null}

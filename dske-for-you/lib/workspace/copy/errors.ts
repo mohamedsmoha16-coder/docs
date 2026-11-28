@@ -50,6 +50,7 @@ export const errorCopy: Record<WorkspaceErrorCode | "unauthenticated" | "forbidd
   invalid_emergency_codes: { ar: "من 1 لـ 50 كود، والمدة من 30 دقيقة لـ 12 ساعة.", en: "1–50 codes, 30 minutes to 12 hours each." },
   owner_only: { ar: "العملية دي للمالك بس.", en: "Only the owner can do this." },
   api_url_not_https: { ar: "عنوان السيرفر لازم يكون HTTPS علشان الراوتر يتصل بأمان.", en: "The server address must be HTTPS so the router connects securely." },
+  invalid_table: { ar: "رقم الترابيزة مش صحيح للمكان ده.", en: "That table number isn't valid here." },
   room_booked: { ar: "الكلاس روم دي محجوزة لعميل تاني في الوقت ده.", en: "This classroom is booked by another customer right now." },
   owner_push_unavailable: { ar: "خدمة إشعارات المالك مش متفعلة على السيرفر.", en: "The owner notification service isn't configured on the server." },
   unauthenticated: { ar: "سجّل دخولك الأول.", en: "Please sign in first." },

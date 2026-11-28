@@ -4,7 +4,7 @@ import { users, workspaceAlerts, workspaceCheckouts, workspaceMenuItems, workspa
 import { cairoDate, cairoInstant } from "../../lib/workspace/time";
 import { normalizeEgyptPhone, round2 } from "../../shared/workspace/checkout";
 import { spacesWithOccupancy } from "./catalog";
-import { affected, clock, fail, num, raiseAlert, requireDb } from "./core";
+import { affected, clock, fail, num, putSetting, raiseAlert, requireDb } from "./core";
 
 type Actor = { id: number; role: string };
 
@@ -134,3 +134,13 @@ export async function exportPayments(from: string, to: string) {
   for (const r of rows) lines.push([r.id, r.paidAt, r.kind, r.method, num(r.amount).toFixed(2), safe(r.customer)].map(csvCell).join(","));
   return { from, to, count: rows.length, csv: lines.join("\n") };
 }
+
+/** Number of tables (owner: 27 across both floors). Tables are numbered 1..count; chairs are not tracked. */
+export async function setTableCount(actor: Actor, count: number) {
+  if (!Number.isInteger(count) || count < 1 || count > 200) fail("invalid_table");
+  const db = await requireDb();
+  await putSetting(db, "tables.count", String(count), actor.id);
+  await raiseAlert(db, "table_count_changed", "info", { count, by: actor.id });
+  return { count };
+}
+

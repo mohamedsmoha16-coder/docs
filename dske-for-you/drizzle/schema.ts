@@ -68,6 +68,8 @@ export const workspaceSessions = mysqlTable("workspace_sessions", {
   serviceDate: varchar("serviceDate", { length: 10 }),
   closeReason: mysqlEnum("closeReason", ["customer", "staff", "closing_time", "stale"]),
   openedById: int("openedById"),
+  /** Table number (1..tables.count) on the open floors; several customers can share a big table. */
+  tableNo: int("tableNo"),
   /** DB-enforced "one active session per customer": NULL unless active, unique when set. */
   activeUserId: int("activeUserId").generatedAlwaysAs(sql`(case when \`status\` = 'active' then \`userId\` else null end)`, { mode: "stored" }),
 }, (t) => [

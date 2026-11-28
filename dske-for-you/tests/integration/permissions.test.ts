@@ -13,7 +13,7 @@ const MATRIX: Record<string, Level> = {
   "workspace.me": "customer", "workspace.updateProfile": "customer", "workspace.requestStudent": "customer",
   "workspace.openSession": "customer", "workspace.closeSession": "customer", "workspace.createOrder": "customer",
   "workspace.createCheckout": "customer", "workspace.rotateCashQr": "customer", "workspace.cancelCheckout": "customer",
-  "workspace.submitTransfer": "customer",
+  "workspace.submitTransfer": "customer", "workspace.setTable": "customer",
   "workspace.bookings.mine": "customer", "workspace.bookings.create": "customer", "workspace.bookings.cancel": "customer", "workspace.bookings.day": "customer",
   "workspace.staff.queue": "staff", "workspace.staff.inspectQr": "staff", "workspace.staff.settleCash": "staff",
   "workspace.staff.settleCashManual": "staff", "workspace.staff.approveTransfer": "staff", "workspace.staff.rejectTransfer": "staff",
@@ -24,7 +24,7 @@ const MATRIX: Record<string, Level> = {
   "workspace.admin.setCapacity": "admin", "workspace.admin.menu": "admin", "workspace.admin.setMenuItem": "admin",
   "workspace.admin.users": "admin", "workspace.admin.setRole": "admin", "workspace.admin.setWalletReceiver": "admin",
   "workspace.admin.deleteCustomer": "admin", "workspace.admin.exportPayments": "admin",
-  "workspace.admin.reports": "admin", "workspace.admin.automation": "admin", "workspace.admin.setOwnerPush": "admin",
+  "workspace.admin.reports": "admin", "workspace.admin.setTableCount": "admin", "workspace.admin.automation": "admin", "workspace.admin.setOwnerPush": "admin",
   "workspace.admin.wifiEnable": "admin", "workspace.admin.wifiSsid": "admin", "workspace.admin.wifiRotateKey": "admin", "workspace.admin.wifiEmergencyCreate": "admin", "workspace.admin.wifiEmergencyRevoke": "admin",
 };
 const LEVEL_RANK: Record<Level, number> = { public: 0, customer: 1, staff: 2, admin: 3 };

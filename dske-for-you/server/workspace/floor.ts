@@ -24,6 +24,7 @@ export async function liveFloor() {
       code: makeCheckinCode(checkinId),
       name: name ?? "—",
       spaceCode: session.spaceCode,
+      tableNo: session.tableNo,
       customerType: session.customerType ?? "non_student",
       openedAt: session.openedAt,
       minutes: Math.max(0, Math.floor((now.getTime() - new Date(session.openedAt).getTime()) / 60_000)),

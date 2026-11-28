@@ -50,6 +50,13 @@
       "when": 1795870922086,
       "tag": "0006_expand_wifi_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1795876004902,
+      "tag": "0007_expand_session_table",
+      "breakpoints": true
     }
   ]
 }

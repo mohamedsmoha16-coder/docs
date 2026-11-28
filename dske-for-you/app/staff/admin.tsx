@@ -21,12 +21,15 @@ function AdminConsole() {
   const overview = trpc.workspace.admin.overview.useQuery(undefined, { refetchInterval: 30_000 });
   const [search, setSearch] = useState("");
   const [wallet, setWallet] = useState("");
+  const [tables, setTables] = useState("");
   const users = trpc.workspace.admin.users.useQuery({ search: search.trim() || undefined });
   const onError = (e: unknown) => show(err(e), "error");
   const refresh = () => utils.workspace.admin.invalidate();
   const ack = trpc.workspace.admin.ackAlert.useMutation({ onSuccess: () => void refresh(), onError });
   const capacity = trpc.workspace.admin.setCapacity.useMutation({ onSuccess: () => { show(t("saved")); void refresh(); }, onError });
   const role = trpc.workspace.admin.setRole.useMutation({ onSuccess: () => { show(t("saved")); void refresh(); }, onError });
+  const setTableCount = trpc.workspace.admin.setTableCount.useMutation({ onSuccess: () => { show(t("saved")); setTables(""); void utils.workspace.catalog.invalidate(); }, onError });
+  const tableTotal = trpc.workspace.catalog.useQuery().data?.tables.count;
   const setWalletReceiver = trpc.workspace.admin.setWalletReceiver.useMutation({ onSuccess: () => { show(t("saved")); setWallet(""); void refresh(); }, onError });
 
   const exportCsv = async () => {
@@ -63,6 +66,13 @@ function AdminConsole() {
       <AutomationSection onError={onError} onSaved={() => show(t("saved"))} />
       <WifiAdmin onError={onError} onSaved={() => show(t("saved"))} />
       <MenuPricesSection onError={onError} />
+      <Card>
+        <SectionTitle title={t("tableCountLabel")} icon="grid-outline" />
+        <Row style={{ alignItems: "flex-end" }}>
+          <View style={{ flex: 1 }}><Field label={t("tableCountLabel")} value={tables} onChangeText={(v) => setTables(v.replace(/[^0-9]/g, "").slice(0, 3))} keyboardType="number-pad" placeholder={String(tableTotal ?? 27)} ltr /></View>
+          <Button label={t("save")} size="md" variant="secondary" disabled={!tables} loading={setTableCount.isPending} onPress={() => setTableCount.mutate({ count: Number(tables) })} style={{ marginBottom: 1 }} />
+        </Row>
+      </Card>
       <Card>
         <SectionTitle title={t("walletNumber")} icon="phone-portrait-outline" />
         <Field label={t("walletNumber")} value={wallet} onChangeText={setWallet} keyboardType="phone-pad" placeholder="01XXXXXXXXX" ltr />

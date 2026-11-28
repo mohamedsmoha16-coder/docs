@@ -113,6 +113,16 @@ export async function getSetting(exec: Exec, key: string): Promise<string | null
   return rows[0]?.value ?? null;
 }
 
+/** 27 tables across both floors (owner, 2026-11-28); the owner can change it in Admin. Chairs are not tracked. */
+export const DEFAULT_TABLE_COUNT = 27;
+export async function tableCount(exec: Exec) {
+  const n = Number(await getSetting(exec, "tables.count"));
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_TABLE_COUNT;
+}
+export async function assertTable(exec: Exec, tableNo: number, spaceKind: string) {
+  if (spaceKind !== "floor" || !Number.isInteger(tableNo) || tableNo < 1 || tableNo > (await tableCount(exec))) fail("invalid_table");
+}
+
 export const putSetting = (exec: Exec, key: string, value: string, by?: number) =>
   exec.insert(workspaceSettings).values({ key, value, updatedById: by ?? null }).onDuplicateKeyUpdate({ set: { value, updatedById: by ?? null } });
 
