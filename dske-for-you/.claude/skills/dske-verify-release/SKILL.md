@@ -62,4 +62,3 @@ into a fake SPA.
 - An `http://` server address (a PC on the venue Wi-Fi) turns on cleartext for that build only; https builds stay strict.
 - Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
   Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
-

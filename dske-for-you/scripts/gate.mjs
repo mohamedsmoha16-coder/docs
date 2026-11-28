@@ -12,6 +12,7 @@ const steps = [
   ["tests", "pnpm", ["-s", "test"]],
   ["mcp self-test", "node", [`${kit}/selftest.mjs`]],
   ["dske_audit", "node", [`${kit}/audit-cli.mjs`, "."]],
+  ["master kit", "node", ["scripts/check-master.mjs"]],
 ];
 
 if (!existsSync(`${kit}/node_modules`)) {
