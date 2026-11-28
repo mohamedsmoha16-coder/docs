@@ -72,7 +72,7 @@
 ## integrations
 - integrations.telegram = off until the owner sets secrets, a route, and a verification path
 - integrations.email = off until the owner sets secrets, a route, and a verification path
-- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built and simulated in the sandbox; stays OFF (owner switch) until validated on the real router
+- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built, simulated (chaos tests) and validated on real RouterOS 7.16.2 in the sandbox lab (`pnpm router:lab`, 18/18); OFF by default — the owner turns it on in Admin after pasting the script at the venue
 - hardware.venue = WE fiber ONT Tianyi TG5241 (its Wi-Fi must be OFF) -> MikroTik router (RouterOS v7; exact model to confirm in WinBox) -> TP-Link EAP225(EU) v4 ceiling AP (standalone, open SSID on the hotspot network); default passwords must be changed
 - integrations.wifi_payments = internet follows the active session (seat + internet are one purchase); payment rules are unchanged
 - integrations.owner_push = off by default; the owner turns it on in Admin; uses only the template's built-in owner notification (BUILT_IN_FORGE_*); sends aggregates, alert kinds and staff ids — never customer names, phones, references or free text

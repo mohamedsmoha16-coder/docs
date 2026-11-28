@@ -38,7 +38,7 @@ everything below as real, working files. Every embedded file was executed and te
 From the Expo project root (the folder with `app.config.ts`), with this file saved there as `DSKE_MASTER.md`:
 
 ```bash
-# 1) Write the 16 embedded files. Existing files are skipped (add --force to overwrite after reviewing a diff).
+# 1) Write the 17 embedded files. Existing files are skipped (add --force to overwrite after reviewing a diff).
 node -e '
 const fs=require("fs"),path=require("path");
 const src=process.argv[1], force=process.argv.includes("--force");
@@ -171,6 +171,7 @@ stop, show the conflict and the lock, offer the closest compliant option, and wa
 | any screen, text, RTL/LTR, accessibility, theme | `dske-i18n-rtl` |
 | `drizzle/`, schema, migrations, roles/permissions | `dske-schema-migrate` |
 | finishing a slice, running the app, builds, icons, release | `dske-verify-release` |
+| router script, hotspot pages, `/api/wifi`, emergency codes (venue internet) | `dske-router-lab` |
 
 ## MCP tools (server `dske-ops`, read-only)
 - `dske_quote` before showing, changing, or testing any price. `dske_hours` for any hours logic or test.
@@ -284,7 +285,7 @@ server read this file.
 ## integrations
 - integrations.telegram = off until the owner sets secrets, a route, and a verification path
 - integrations.email = off until the owner sets secrets, a route, and a verification path
-- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built and simulated in the sandbox; stays OFF (owner switch) until validated on the real router
+- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built, simulated (chaos tests) and validated on real RouterOS 7.16.2 in the sandbox lab (`pnpm router:lab`, 18/18); OFF by default — the owner turns it on in Admin after pasting the script at the venue
 - hardware.venue = WE fiber ONT Tianyi TG5241 (its Wi-Fi must be OFF) -> MikroTik router (RouterOS v7; exact model to confirm in WinBox) -> TP-Link EAP225(EU) v4 ceiling AP (standalone, open SSID on the hotspot network); default passwords must be changed
 - integrations.wifi_payments = internet follows the active session (seat + internet are one purchase); payment rules are unchanged
 - integrations.owner_push = off by default; the owner turns it on in Admin; uses only the template's built-in owner notification (BUILT_IN_FORGE_*); sends aggregates, alert kinds and staff ids — never customer names, phones, references or free text
@@ -724,6 +725,43 @@ Not done / blocked: <items with the missing input>
 ## Web routes
 If indexable/previewable web routes are added, list them in `manus-routes.json`. Native Expo routes are not turned
 into a fake SPA.
+~~~~
+
+**File: `.claude/skills/dske-router-lab/SKILL.md`**
+
+<!-- FILE: .claude/skills/dske-router-lab/SKILL.md -->
+~~~~markdown
+---
+name: dske-router-lab
+description: Test anything that touches the venue internet (MikroTik router script, hotspot login pages, /api/wifi sync protocol, emergency codes, closing guard) on the REAL RouterOS in the sandbox — CHR in QEMU plus a second CHR as a customer device. Use it before committing any change under server/wifi/, shared/wifi/ or tests/helpers/router-sim.ts, and whenever someone asks whether the router setup "really works". No venue access is needed or requested.
+---
+
+# Router lab — real RouterOS, no venue access
+
+The simulator (`tests/helpers/router-sim.ts`) proves the logic; only RouterOS itself proves the script. The lab caught
+two bugs the simulator could not: `find where default=no` matches nothing on RouterOS 7 (code login was never
+switched on), and the login-page download failed for the same reason.
+
+## Run it
+1. Dev database + API running on 127.0.0.1:3000 (`DATABASE_URL` must name a `*_dev`/`*_test` database).
+2. `DATABASE_URL=… pnpm router:lab` (first run downloads CHR from download.mikrotik.com; `ROUTEROS_VERSION=7.x.y` to pin).
+3. Read the PASS/FAIL table; exit code 0 = all passed. `KEEP=1` leaves both routers running for manual digging:
+   `ssh -p 2222 admin@127.0.0.1` (venue router), `ssh -p 2223 admin@127.0.0.1` (customer device). Empty password.
+
+## What it does
+- Main CHR: ether1 = internet + our API at 10.0.2.2 (HTTPS with a lab CA the router is told to trust — certificate
+  checking stays exactly as in production); ether2 = the access-point port, configured like the WinBox Hotspot Setup wizard.
+- Imports the exact script Admin produces (`scripts/router-lab/act.ts key`), then checks 18 behaviours: import clean,
+  http-pap login, our pages installed, schedulers, DHCP to devices, captive redirect, code reaches router within one
+  sync, wrong code refused, right code online, outage changes nothing, recovery removes ended sessions, damaged reply
+  refused as a whole, closing guard clears sessions and keeps emergency codes.
+- Outage / damage are simulated by `scripts/router-lab/proxy.mjs`: `touch $LAB_DIR/down` or `$LAB_DIR/corrupt`.
+
+## Rules
+- Never point the lab at a production database (`act.ts` refuses).
+- A failing lab check blocks the change, same as a P0 in `dske_audit`. Fix the script, add a unit assertion in
+  `tests/wifi.protocol.test.ts` for the RouterOS quirk, rerun the lab.
+- Report what ran: RouterOS version, PASS/FAIL counts. Never claim venue readiness from the simulator alone.
 ~~~~
 
 ---
@@ -1357,7 +1395,7 @@ const SIGNALS = [
   [/paymob|fawry|stripe|payment gateway|بوابة (دفع|الدفع)|دفع (إلكتروني|اونلاين|أونلاين)/i, "LOCK CONFLICT payments.gateway = none — surface the conflict; do not add a gateway unless the user unlocks it."],
   [/from scratch|start over|rewrite (the )?(whole|entire)|من الصفر|من جديد/i, "LOCK CONFLICT product.build_mode = incremental — propose the smallest slice instead of recreating the project."],
   [/telegram|تيليجرام|تليجرام/i, "LOCK CHECK integrations.telegram = off — needs owner secrets, route and verification first."],
-  [/router|mikrotik|wi-?fi|راوتر|واي ?فاي|انترنت|إنترنت/i, "LOCK CHECK integrations.wifi — router-native sync is built; keep it OFF until validated on the real router; run tests/integration/wifi*.test.ts."],
+  [/router|mikrotik|wi-?fi|راوتر|واي ?فاي|انترنت|إنترنت/i, "LOCK CHECK integrations.wifi — load dske-router-lab; run tests/integration/wifi*.test.ts and `pnpm router:lab` (real RouterOS in QEMU) before committing router changes."],
   [/(publish|release|upload|submit).{0,40}(play store|app store|testflight|google play)|eas submit|apk|aab|ارفع|انشر/i, "LOCK CHECK release.* — no build/publish claims without a real successful build; auto publish is off."],
   [/(price|سعر|أسعار|اسعار|تسعير)/i, "Prices are locked in decisions.md (price.*). Call dske_quote; change a price only through `lock: price.<space>.<type> = hourly/cap`."],
   [/(hours|مواعيد|ساعات العمل|الجمعة)/i, "Hours are locked (hours.*). Call dske_hours for any hours logic or test."],
@@ -1489,7 +1527,7 @@ Each slice ends with the §5 `dske-verify-release` report. Order matters: money 
 | `guard-bash.mjs` — 17 commands | 12 blocked (rm -rf, rm -r -f, force push, reset --hard, sudo, curl\|bash, cat .env, cat .env.production, printenv, eas submit, drizzle-kit drop, rm in reference/), 5 allowed (git push -u, pnpm test, pnpm check, pnpm db:push → asks via settings, git status) |
 | Skill frontmatter (skill-creator `quick_validate`) | 6/6 valid |
 | `.mcp.json`, `package.json` | valid JSON |
-| Extraction round-trip: the §1 command run on this file in an empty folder | **16/16 files byte-identical** to the tested files; a second run skips all 16; `selftest.mjs` from the extracted copy → All checks passed; `audit-cli.mjs` from the extracted copy → P0 0 · P1 0 · P2 0 on this project |
+| Extraction round-trip: the §1 command run on this file in an empty folder | **17/17 files byte-identical** to the tested files; a second run skips all 17; `selftest.mjs` from the extracted copy → All checks passed; `audit-cli.mjs` from the extracted copy → P0 0 · P1 0 · P2 0 on this project |
 | `settings.json` against the official schema (json.schemastore.org `claude-code-settings`, validated with ajv) | **valid** |
 | **Not run** | The app's own `pnpm check` / `pnpm test` (the Expo dependencies were not installed here); a live Claude Code session loading these hooks; any build |
 
@@ -1517,9 +1555,10 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S13 Three apps, one codebase | `APP_VARIANT` customer / desk / owner: own names, bundle ids (`.desk`, `.owner`), deep-link schemes (sign-in returns to the right app), icons and splash; desk shows the counter tabs, owner opens on reports and requires admin/owner; installed customer app has no staff screens; `eas.json` preview + production per app, no auto-submit | test pins the customer identifiers; web runs of Desk and Owner (tabs, landing route, refusal + sign-out); 101/101 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S14 Table numbering | 27 tables (owner-adjustable) numbered 1–27 across both floors; pick/change during a floor session, shared tables allowed, set by reception at start; shown on the kitchen board and the live floor; `invalid_table` outside 1..count and on rooms; migration 0007 expand-only | 3 integration tests; live run: customer picked table 7, desk saw it; 104/104 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S15 Full router kit | one script after the WinBox Hotspot Setup wizard: http-pap + cookie login, shared-users=1, no RADIUS, walled garden (HTTP + IP) for the API, web app and sign-in hosts, router downloads our login/alogin pages from the API, sync + closing guard; re-run safe; branded Arabic/English hotspot pages with no external resources | generator + page tests; rendered and submitted in a browser (paste clean-up bug found and fixed); 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S16 Real RouterOS lab | `pnpm router:lab`: RouterOS CHR 7.16.2 in QEMU as the venue router + a second CHR as a customer device; the exact Admin script imported; lab CA keeps certificate checks as in production; outage / damaged-reply injection; new `dske-router-lab` skill wired into the contract and the PromptMaster hook | found and fixed 2 RouterOS-only bugs (`find where default=no` matches nothing → code login was never enabled; login-page download failed); 18/18 lab checks incl. real captive redirect, wrong/right code, cut-off after session end; 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).
 DEF-12 resolved by evidence: the pinned pnpm 9 reads the `package.json` field, so `PNPM-IGNORED-FIELD` now fires only
 for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 106/106 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
-Not done (needs owner input): validating the router script on the real MikroTik, real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.
+Not done (needs owner input): pasting the router script at the venue (validated on RouterOS 7.16.2 in the lab), real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.

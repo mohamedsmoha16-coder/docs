@@ -71,6 +71,9 @@ describe("RouterOS script generator", () => {
     expect(script.indexOf('walled-garden remove [find where comment="dske"]')).toBeLessThan(script.indexOf("walled-garden add")); // re-run safe
     expect(script).toContain('/tool fetch url="https://api.dske.example/api/wifi/login.html"');
     expect(script).not.toContain("/system reset");
+    // RouterOS 7.16.2 (lab): "find where default=no" matches nothing; every hotspot server's own profile is targeted.
+    expect(script.split("\n").filter((l) => !l.trimStart().startsWith("#")).join("\n")).not.toMatch(/default=(no|yes)/);
+    expect(script).toContain(":foreach h in=[/ip hotspot find] do={ /ip hotspot profile set");
   });
 });
 

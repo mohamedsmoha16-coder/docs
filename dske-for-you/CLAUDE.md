@@ -29,6 +29,7 @@ stop, show the conflict and the lock, offer the closest compliant option, and wa
 | any screen, text, RTL/LTR, accessibility, theme | `dske-i18n-rtl` |
 | `drizzle/`, schema, migrations, roles/permissions | `dske-schema-migrate` |
 | finishing a slice, running the app, builds, icons, release | `dske-verify-release` |
+| router script, hotspot pages, `/api/wifi`, emergency codes (venue internet) | `dske-router-lab` |
 
 ## MCP tools (server `dske-ops`, read-only)
 - `dske_quote` before showing, changing, or testing any price. `dske_hours` for any hours logic or test.

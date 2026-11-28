@@ -34,8 +34,9 @@ export function routerScript(opts: { apiUrl: string; routerKey: string; openHost
 /system ntp client set enabled=yes
 
 # Hotspot behaviour: code login (username = password = code), remembered for the day, one device per code.
-/ip hotspot profile set [find where default=no] login-by=http-pap,cookie http-cookie-lifetime=12h use-radius=no
-/ip hotspot user profile set [find where default=yes] shared-users=1
+# (Validated on RouterOS 7.16.2: "find where default=no" matches nothing, so we target each server's own profile.)
+:foreach h in=[/ip hotspot find] do={ /ip hotspot profile set [/ip hotspot profile find where name=[/ip hotspot get $h profile]] login-by=http-pap,cookie http-cookie-lifetime=12h use-radius=no }
+/ip hotspot user profile set [find where default] shared-users=1
 
 # Walled garden: open before login so customers can get their code from the app.
 /ip hotspot walled-garden remove [find where comment="dske"]
@@ -44,10 +45,10 @@ ${hosts.map((h) => `/ip hotspot walled-garden add dst-host=${h} comment="dske"
 /ip hotspot walled-garden ip add dst-host=${h} action=accept comment="dske"`).join("\n")}
 
 # Our Arabic/English login pages, downloaded from the API (re-run to refresh them).
-{
-:local dir [/ip hotspot profile get [:pick [find where default=no] 0] html-directory]
-/tool fetch url="${base}/api/wifi/login.html" check-certificate=yes-without-crl dst-path=($dir . "/login.html")
-/tool fetch url="${base}/api/wifi/alogin.html" check-certificate=yes-without-crl dst-path=($dir . "/alogin.html")
+:foreach h in=[/ip hotspot find] do={
+  :local dir [/ip hotspot profile get [/ip hotspot profile find where name=[/ip hotspot get $h profile]] html-directory]
+  /tool fetch url="${base}/api/wifi/login.html" check-certificate=yes-without-crl dst-path=($dir . "/login.html")
+  /tool fetch url="${base}/api/wifi/alogin.html" check-certificate=yes-without-crl dst-path=($dir . "/alogin.html")
 }
 /system scheduler remove [find where name~"^dske-"]
 /system script remove [find where name~"^dske-"]

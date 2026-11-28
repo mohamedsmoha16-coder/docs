@@ -51,7 +51,7 @@ const SIGNALS = [
   [/paymob|fawry|stripe|payment gateway|بوابة (دفع|الدفع)|دفع (إلكتروني|اونلاين|أونلاين)/i, "LOCK CONFLICT payments.gateway = none — surface the conflict; do not add a gateway unless the user unlocks it."],
   [/from scratch|start over|rewrite (the )?(whole|entire)|من الصفر|من جديد/i, "LOCK CONFLICT product.build_mode = incremental — propose the smallest slice instead of recreating the project."],
   [/telegram|تيليجرام|تليجرام/i, "LOCK CHECK integrations.telegram = off — needs owner secrets, route and verification first."],
-  [/router|mikrotik|wi-?fi|راوتر|واي ?فاي|انترنت|إنترنت/i, "LOCK CHECK integrations.wifi — router-native sync is built; keep it OFF until validated on the real router; run tests/integration/wifi*.test.ts."],
+  [/router|mikrotik|wi-?fi|راوتر|واي ?فاي|انترنت|إنترنت/i, "LOCK CHECK integrations.wifi — load dske-router-lab; run tests/integration/wifi*.test.ts and `pnpm router:lab` (real RouterOS in QEMU) before committing router changes."],
   [/(publish|release|upload|submit).{0,40}(play store|app store|testflight|google play)|eas submit|apk|aab|ارفع|انشر/i, "LOCK CHECK release.* — no build/publish claims without a real successful build; auto publish is off."],
   [/(price|سعر|أسعار|اسعار|تسعير)/i, "Prices are locked in decisions.md (price.*). Call dske_quote; change a price only through `lock: price.<space>.<type> = hourly/cap`."],
   [/(hours|مواعيد|ساعات العمل|الجمعة)/i, "Hours are locked (hours.*). Call dske_hours for any hours logic or test."],
