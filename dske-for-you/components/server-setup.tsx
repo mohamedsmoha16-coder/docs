@@ -25,7 +25,7 @@ export function ServerSetup() {
       <Card>
         <BrandMark size={56} />
         <Text style={{ fontSize: 14.5, lineHeight: 22, color: c.foreground, textAlign: align }}>{t("serverHint")}</Text>
-        <Field label={t("serverTitle")} value={value} onChangeText={setValue} placeholder="192.168.1.20:3000" keyboardType="url" ltr />
+        <Field label={t("serverTitle")} value={value} onChangeText={setValue} placeholder="192.168.1.20:3000" keyboardType="url" ltr onSubmit={() => { if (value.trim() && !busy) void connect(); }} />
         {error ? <Notice text={error} tone="error" /> : null}
         <Button label={t("serverConnect")} icon="link-outline" disabled={!value.trim()} loading={busy} onPress={() => void connect()} />
       </Card>

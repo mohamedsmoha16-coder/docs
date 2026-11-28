@@ -103,21 +103,17 @@ const focused = els.find((e) => /EditText/.test(e.cls));
 check("the keyboard does not cover the address field", kb === null || (focused && focused.bottom <= kb), `field bottom=${focused?.bottom} keyboard top=${kb}`);
 shot("02-keyboard");
 adb("shell", "input", "text", "10.0.2.2:3000");
-adb("shell", "input", "keyevent", "4");
-await sleep(2000);
-els = screen();
-const connect = find(els, /اتصل واحفظ|Connect/);
-adb("shell", "input", "tap", String(connect.x), String(connect.y));
+adb("shell", "input", "keyevent", "66"); // the keyboard's "go" key: the connect button can sit under the keyboard
 
 els = await waitFor(/الرئيسية|Home/, 120);
-check("after connecting, the app opens on the home tabs", !!els);
+check("the keyboard's go key connects and the app opens on the home tabs", !!els);
 await sleep(8000);
 els = screen();
 shot("03-home");
 check("the home screen loads without an error card", !find(els, /حصلت مشكلة|Something went wrong/));
 const failures = adb("logcat", "-d", "-s", "ReactNativeJS:W").split("\n").filter((l) => l.includes("[api]"));
 check("no API call failed on the phone", failures.length === 0, failures.slice(0, 3).join(" | "));
-check("the price list from the server is shown", !!find(els, /\d ج(\b|$)|EGP \d/));
+check("the price list from the server is shown", !!find(els, /\d+ ج|EGP \d/)); // \b is ASCII-only in JS: never after Arabic
 
 console.log(`android lab: ${pass} passed, ${fail} failed — screenshots in ${OUT}/`);
 process.exit(fail > 0 ? 1 : 0);

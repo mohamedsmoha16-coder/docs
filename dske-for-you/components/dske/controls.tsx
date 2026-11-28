@@ -117,9 +117,11 @@ export function Stepper({ value, onChange, max = 50, labelMore, labelLess }: { v
   );
 }
 
-export function Field({ label, value, onChangeText, placeholder, keyboardType, error, hint, autoCapitalize = "none", onFocus, onBlur, trailing, ltr }: {
+export function Field({ label, value, onChangeText, placeholder, keyboardType, error, hint, autoCapitalize = "none", onFocus, onBlur, onSubmit, trailing, ltr }: {
   label: string; value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: KeyboardTypeOptions; error?: string | null; hint?: string;
   autoCapitalize?: "none" | "characters"; onFocus?: () => void; onBlur?: () => void; trailing?: ReactNode; ltr?: boolean;
+  /** The keyboard's action key ("go") runs this — the screen's button can sit under the keyboard on small phones. */
+  onSubmit?: () => void;
 }) {
   const c = useColors();
   const { align } = useT();
@@ -137,6 +139,8 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, e
           autoCorrect={false}
           onFocus={onFocus}
           onBlur={onBlur}
+          returnKeyType={onSubmit ? "go" : undefined}
+          onSubmitEditing={onSubmit}
           accessibilityLabel={label}
           style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: "700", color: c.foreground, paddingVertical: 12, textAlign: ltr ? "left" : align, writingDirection: ltr ? "ltr" : undefined }}
         />
