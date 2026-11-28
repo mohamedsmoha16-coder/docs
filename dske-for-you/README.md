@@ -41,3 +41,12 @@ Integration tests run against a real MySQL/MariaDB and refuse any database whose
 - `app/(tabs)/` customer app · `app/staff/` operations console · `components/dske/` design kit · `lib/workspace/copy/` all strings.
 - `.claude/` + `CLAUDE.md` + `DSKE_MASTER.md` — the engineering kit (locked decisions, skills, `dske-ops` MCP server, hooks).
 - `TODO.md` — status per area and the decisions still needed from the owner.
+
+## Internet control (MikroTik, no venue computer)
+The router enforces access itself (Hotspot with local users) and syncs with `POST /api/wifi/sync` every 15 s over
+outbound HTTPS. API unreachable = nothing changes on the router: seated customers keep internet up to their limit,
+emergency codes keep working, and a router-local scheduler removes session users at closing.
+1. Set `PUBLIC_API_URL=https://…` on the API server.
+2. Admin → Internet & router → "New router key + script" (owner only; the key is shown once) → paste in WinBox in Safe Mode.
+3. Validate on the real router, then the owner turns internet control on. It is OFF by default.
+Protocol: `shared/wifi/protocol.ts`. Router simulator and chaos tests: `tests/helpers/router-sim.ts`, `tests/integration/wifi*.test.ts`.

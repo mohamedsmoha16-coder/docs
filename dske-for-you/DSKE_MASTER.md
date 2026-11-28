@@ -283,7 +283,8 @@ server read this file.
 ## integrations
 - integrations.telegram = off until the owner sets secrets, a route, and a verification path
 - integrations.email = off until the owner sets secrets, a route, and a verification path
-- integrations.wifi_radius = off until real hardware validation
+- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built and simulated in the sandbox; stays OFF (owner switch) until validated on the real router
+- integrations.wifi_payments = internet follows the active session (seat + internet are one purchase); payment rules are unchanged
 - integrations.owner_push = off by default; the owner turns it on in Admin; uses only the template's built-in owner notification (BUILT_IN_FORGE_*); sends aggregates, alert kinds and staff ids — never customer names, phones, references or free text
 
 ## release
@@ -1354,6 +1355,7 @@ const SIGNALS = [
   [/paymob|fawry|stripe|payment gateway|بوابة (دفع|الدفع)|دفع (إلكتروني|اونلاين|أونلاين)/i, "LOCK CONFLICT payments.gateway = none — surface the conflict; do not add a gateway unless the user unlocks it."],
   [/from scratch|start over|rewrite (the )?(whole|entire)|من الصفر|من جديد/i, "LOCK CONFLICT product.build_mode = incremental — propose the smallest slice instead of recreating the project."],
   [/telegram|تيليجرام|تليجرام/i, "LOCK CHECK integrations.telegram = off — needs owner secrets, route and verification first."],
+  [/router|mikrotik|wi-?fi|راوتر|واي ?فاي|انترنت|إنترنت/i, "LOCK CHECK integrations.wifi — router-native sync is built; keep it OFF until validated on the real router; run tests/integration/wifi*.test.ts."],
   [/(publish|release|upload|submit).{0,40}(play store|app store|testflight|google play)|eas submit|apk|aab|ارفع|انشر/i, "LOCK CHECK release.* — no build/publish claims without a real successful build; auto publish is off."],
   [/(price|سعر|أسعار|اسعار|تسعير)/i, "Prices are locked in decisions.md (price.*). Call dske_quote; change a price only through `lock: price.<space>.<type> = hourly/cap`."],
   [/(hours|مواعيد|ساعات العمل|الجمعة)/i, "Hours are locked (hours.*). Call dske_hours for any hours logic or test."],
@@ -1509,9 +1511,10 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S9 Resilience & live ops | offline bar, bilingual crash screen and sign-in screen, live banners (order ready / paid / transfer rejected), desk arrival chime, per-user mutation rate limit, 100 KB body cap, CI workflow (MySQL 8.4 + MariaDB 10.11) | live browser runs: banner 13 s, desk alert 7.9 s, offline bar 0.5 s; 71/71 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S10 Owner intelligence & automation | 7/30-day reports (revenue by day and method, growth vs previous period, peak hours, best sellers, new vs returning, by space), live reception floor with running amounts, name/mobile search, automatic day summary after closing, opt-in owner push (no PII, retry-safe), translation-coverage test, one-command `pnpm gate` | 79/79 tests on MariaDB 10.11 **and** MySQL 8.0; live server raised its first day summary; 9 phone screenshots, no console errors |
 | S11 Owner decisions (2026-11-28) | student check stays human judgement (locked, closed topic); classrooms = the three Business rooms (100/120/180 per hour), booked per room with an estimate, walk-ins refused while booked (`room_booked`), generic classroom retired; cash invoices round up to the next 5 EGP as a recorded `rounding` line (wallet exact); migration 0005 expand-only | 82/82 tests on MariaDB 10.11 **and** MySQL 8.0; live invoice 43 + 2 rounding = 45; booking screens in ar/en |
+| S12 Internet without a venue server | MikroTik hotspot with local users synced to `/api/wifi/sync` every 15 s (outbound HTTPS, fixed-width add/set/del, all-or-nothing apply, never executes API text); session codes, emergency codes (offline copy at the desk), router-local closing guard, router offline/online alerts, owner-only key rotation + one-time RouterOS script | router simulator + 7 scenarios + 3×400-event seeded chaos; two deliberate mutants caught; sandbox found and closed 2 gaps; live HTTP sync 55 ms / 14 ms; 97/97 tests on MariaDB 10.11 **and** MySQL 8.0 |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).
 DEF-12 resolved by evidence: the pinned pnpm 9 reads the `package.json` field, so `PNPM-IGNORED-FIELD` now fires only
-for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 82/82 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
-Not done (needs owner input): table counts for table numbering, real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.
+for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 97/97 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
+Not done (needs owner input): validating the router script on the real MikroTik, table counts for table numbering, real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.

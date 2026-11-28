@@ -12,7 +12,7 @@ import { customerLimiter, staffLimiter } from "../../server/workspace/rate-limit
 export const hasDb = Boolean(process.env.TEST_DATABASE_URL);
 export const describeDb = hasDb ? describe : describe.skip;
 
-const TABLES = ["workspace_alerts", "workspace_payments", "workspace_day_passes", "workspace_orders", "workspace_checkouts", "workspace_bookings", "workspace_sessions", "workspace_customers", "workspace_settings", "workspace_menu_items", "workspace_spaces", "users"];
+const TABLES = ["workspace_wifi_codes", "workspace_alerts", "workspace_payments", "workspace_day_passes", "workspace_orders", "workspace_checkouts", "workspace_bookings", "workspace_sessions", "workspace_customers", "workspace_settings", "workspace_menu_items", "workspace_spaces", "users"];
 let migrated = false;
 
 export async function resetDb() {

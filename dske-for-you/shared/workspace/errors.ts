@@ -45,6 +45,11 @@ export const WORKSPACE_ERRORS = [
   "rate_limited",
   "owner_push_unavailable",
   "room_booked",
+  "router_not_configured",
+  "invalid_ssid",
+  "invalid_emergency_codes",
+  "owner_only",
+  "api_url_not_https",
 ] as const;
 
 export type WorkspaceErrorCode = (typeof WORKSPACE_ERRORS)[number];

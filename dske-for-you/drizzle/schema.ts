@@ -163,6 +163,25 @@ export const workspaceAlerts = mysqlTable("workspace_alerts", {
   acknowledgedById: int("acknowledgedById"),
 }, (t) => [index("workspace_alerts_ack_created").on(t.acknowledgedAt, t.createdAt)]);
 
+/**
+ * Internet access codes the venue router enforces. "session" codes live exactly as long as an active session;
+ * "emergency" codes are pre-issued by the owner for when the router cannot reach the API (single use, time-capped).
+ */
+export const workspaceWifiCodes = mysqlTable("workspace_wifi_codes", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 16 }).notNull().unique(),
+  kind: mysqlEnum("kind", ["session", "emergency"]).notNull(),
+  sessionId: int("sessionId").references(() => workspaceSessions.id).unique(),
+  /** Emergency codes only: total online minutes the router allows. */
+  minutes: int("minutes"),
+  createdById: int("createdById"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  firstSeenAt: timestamp("firstSeenAt"),
+  lastSeenAt: timestamp("lastSeenAt"),
+  revokedAt: timestamp("revokedAt"),
+  exhaustedAt: timestamp("exhaustedAt"),
+}, (t) => [index("workspace_wifi_codes_kind").on(t.kind, t.revokedAt)]);
+
 /** Small admin-editable settings (e.g. wallet.receiver). Readable only through authenticated procedures. */
 export const workspaceSettings = mysqlTable("workspace_settings", {
   key: varchar("key", { length: 64 }).primaryKey(),
@@ -171,6 +190,7 @@ export const workspaceSettings = mysqlTable("workspace_settings", {
   updatedById: int("updatedById"),
 });
 
+export type WorkspaceWifiCode = typeof workspaceWifiCodes.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type WorkspaceCustomer = typeof workspaceCustomers.$inferSelect;

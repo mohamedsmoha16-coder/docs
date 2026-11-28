@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { adminProcedure, protectedProcedure, publicProcedure, router, staffProcedure } from "../_core/trpc";
 import { acknowledgeAlert, allMenuItems, closeDay, exportPayments, listUsers, ownerOverview, setCapacity, setMenuItem, setRole, setWalletReceiver } from "./admin";
+import { rotateRouterKey, setWifiEnabled, setWifiSsid, wifiStatus } from "../wifi/admin";
+import { createEmergencyCodes, revokeEmergencyCode } from "../wifi/codes";
 import { automationStatus, setOwnerPush } from "./automation";
 import { cancelBooking, createBooking, myBookings, roomsDay } from "./bookings";
 import { publicCatalog } from "./catalog";
@@ -24,6 +26,17 @@ const deskProcedure = staffProcedure.use(({ ctx, type, next }) => { guard(staffL
 const ownerProcedure = adminProcedure.use(({ ctx, type, next }) => { guard(staffLimiter, ctx.user.id, type); return next(); });
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/** Router key and internet on/off are the owner's alone (admins see status and manage emergency codes). */
+const ownerOnly = (user: { role: string }) => { if (user.role !== "owner") fail("owner_only", "FORBIDDEN"); };
+/** The URL the venue router will call: PUBLIC_API_URL when set, else this request's host. Must be HTTPS. */
+function publicApiUrl(req: { protocol: string; get?: (name: string) => string | undefined; headers: Record<string, unknown> }) {
+  const configured = process.env.PUBLIC_API_URL?.trim();
+  const host = req.get?.("x-forwarded-host") ?? req.get?.("host");
+  const proto = req.get?.("x-forwarded-proto")?.split(",")[0]?.trim() ?? req.protocol;
+  const url = configured || (host ? `${proto}://${host}` : "");
+  if (!/^https:\/\//.test(url)) fail("api_url_not_https", "PRECONDITION_FAILED");
+  return url;
+}
 const checkoutId = z.string().uuid();
 const checkinId = z.string().uuid();
 const amount = z.number().nonnegative().max(1_000_000);
@@ -53,6 +66,7 @@ const staffRouter = router({
   advanceOrder: deskProcedure.input(z.object({ orderId: z.number().int().positive(), to: z.enum(["preparing", "ready", "delivered", "cancelled"]) })).mutation(({ input }) => advanceOrder(input.orderId, input.to)),
   customer: deskProcedure.input(z.object({ code: z.string().min(1).max(120) })).query(({ input }) => customerByCode(input.code)),
   floor: deskProcedure.query(() => liveFloor()),
+  wifi: deskProcedure.query(() => wifiStatus()),
   search: deskProcedure.input(z.object({ q: z.string().max(60) })).query(({ input }) => searchCustomers(input.q)),
   setStudent: deskProcedure.input(z.object({ checkinId, verified: z.boolean() })).mutation(({ ctx, input }) => setStudentStatus(ctx.user.id, input.checkinId, input.verified)),
   openSessionFor: deskProcedure.input(z.object({ checkinId, spaceCode, overrideHours: z.boolean().default(false) })).mutation(async ({ ctx, input }) => {
@@ -83,6 +97,11 @@ const adminRouter = router({
   reports: ownerProcedure.input(z.object({ days: z.union([z.literal(7), z.literal(30)]) })).query(({ input }) => ownerReport(input.days)),
   automation: ownerProcedure.query(() => automationStatus()),
   setOwnerPush: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => setOwnerPush(ctx.user, input.on)),
+  wifiEnable: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => { ownerOnly(ctx.user); return setWifiEnabled(ctx.user, input.on); }),
+  wifiSsid: ownerProcedure.input(z.object({ ssid: z.string().max(40) })).mutation(({ ctx, input }) => setWifiSsid(ctx.user, input.ssid)),
+  wifiRotateKey: ownerProcedure.mutation(({ ctx }) => { ownerOnly(ctx.user); return rotateRouterKey(ctx.user, publicApiUrl(ctx.req)); }),
+  wifiEmergencyCreate: ownerProcedure.input(z.object({ count: z.number().int(), minutes: z.number().int() })).mutation(({ ctx, input }) => createEmergencyCodes(ctx.user, input.count, input.minutes)),
+  wifiEmergencyRevoke: ownerProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => revokeEmergencyCode(ctx.user, input.id)),
 });
 
 export const workspaceRouter = router({

@@ -113,6 +113,9 @@ export async function getSetting(exec: Exec, key: string): Promise<string | null
   return rows[0]?.value ?? null;
 }
 
+export const putSetting = (exec: Exec, key: string, value: string, by?: number) =>
+  exec.insert(workspaceSettings).values({ key, value, updatedById: by ?? null }).onDuplicateKeyUpdate({ set: { value, updatedById: by ?? null } });
+
 export async function walletReceiver(exec: Exec): Promise<string> {
   const value = await getSetting(exec, "wallet.receiver");
   if (!value) fail("wallet_not_configured", "PRECONDITION_FAILED");

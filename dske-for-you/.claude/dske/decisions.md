@@ -71,7 +71,8 @@
 ## integrations
 - integrations.telegram = off until the owner sets secrets, a route, and a verification path
 - integrations.email = off until the owner sets secrets, a route, and a verification path
-- integrations.wifi_radius = off until real hardware validation
+- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built and simulated in the sandbox; stays OFF (owner switch) until validated on the real router
+- integrations.wifi_payments = internet follows the active session (seat + internet are one purchase); payment rules are unchanged
 - integrations.owner_push = off by default; the owner turns it on in Admin; uses only the template's built-in owner notification (BUILT_IN_FORGE_*); sends aggregates, alert kinds and staff ids — never customer names, phones, references or free text
 
 ## release

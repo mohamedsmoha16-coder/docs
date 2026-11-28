@@ -9,6 +9,7 @@ import { createContext } from "./context";
 import { createCorsMiddleware } from "./cors";
 import { clearLegacySessionCookie } from "./cookies";
 import { startWorkspaceSweeper } from "../workspace/sweeper";
+import { registerWifiRoutes } from "../wifi/http";
 
 async function startServer() {
   const app = express();
@@ -18,6 +19,7 @@ async function startServer() {
   app.use(clearLegacySessionCookie());
 
   // API inputs are a few KB (codes, amounts, phone numbers); a small cap blocks memory-exhaustion requests.
+  registerWifiRoutes(app); // plain-text router protocol: must run before the JSON/form parsers
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ limit: "100kb", extended: true }));
 

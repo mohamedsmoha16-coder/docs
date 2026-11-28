@@ -6,15 +6,13 @@ import { cairoDate, cairoParts, closingInstant } from "../../lib/workspace/time"
 import { ENV } from "../_core/env";
 import { notifyOwner } from "../_core/notification";
 import { closeDay } from "./admin";
-import { affected, clock, fail, getSetting, raiseAlert, requireDb, type Exec } from "./core";
+import { affected, clock, fail, getSetting, putSetting, raiseAlert, requireDb } from "./core";
 import { cairoDates } from "./reports";
 
 const SUMMARY_PREFIX = "auto.summary.";
 const PUSH_KEY = "notify.owner_push";
 const CURSOR_KEY = "notify.last_alert_id";
 
-const putSetting = (exec: Exec, key: string, value: string, by?: number) =>
-  exec.insert(workspaceSettings).values({ key, value, updatedById: by ?? null }).onDuplicateKeyUpdate({ set: { value, updatedById: by ?? null } });
 
 /**
  * After closing time, raises exactly one `day_summary` alert per Cairo date (yesterday is caught up after downtime).

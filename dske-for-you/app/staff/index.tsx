@@ -4,6 +4,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { Badge, Button, Card, EmptyState, Field, Header, IconButton, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { InvoiceCard, type Invoice } from "@/components/pay/invoice-card";
+import { WifiDesk } from "@/components/staff/wifi-desk";
 import { Scanner } from "@/components/staff/scanner";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -120,6 +121,7 @@ export default function DeskScreen() {
           </Card>
         </Pressable>
       )) : <EmptyState icon="checkmark-done-outline" text={t("queueEmpty")} />}
+      <WifiDesk />
     </Screen>
   );
 }

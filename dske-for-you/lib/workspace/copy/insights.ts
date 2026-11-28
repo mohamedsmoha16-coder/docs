@@ -45,6 +45,13 @@ export const insightsCopy = {
   ownerPushNotConfigured: { ar: "خدمة إشعارات المالك مش متفعلة على السيرفر.", en: "The owner notification service isn't configured on the server." },
   turnOn: { ar: "شغّل", en: "Turn on" },
   turnOff: { ar: "اقفل", en: "Turn off" },
+  alert_router_online: { ar: "الراوتر رجع يتصل", en: "Router back online" },
+  alert_router_offline: { ar: "الراوتر مش بيتصل بالسيرفر", en: "Router stopped syncing" },
+  alert_emergency_code_used: { ar: "اتستخدم كود إنترنت طوارئ", en: "Emergency internet code used" },
+  alert_emergency_codes_created: { ar: "اتعملت أكواد طوارئ", en: "Emergency codes created" },
+  alert_emergency_code_revoked: { ar: "اتلغى كود طوارئ", en: "Emergency code revoked" },
+  alert_wifi_control_changed: { ar: "تغيير التحكم في الإنترنت", en: "Internet control changed" },
+  alert_router_key_rotated: { ar: "مفتاح الراوتر اتغيّر", en: "Router key changed" },
   alert_day_summary: { ar: "ملخص اليوم", en: "Day summary" },
   alert_owner_push_changed: { ar: "تغيير إرسال التنبيهات للمالك", en: "Owner alert forwarding changed" },
 } as const;

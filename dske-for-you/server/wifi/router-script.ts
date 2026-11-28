@@ -1,0 +1,97 @@
+import { DEFAULT_HOURS } from "../../lib/workspace/utils";
+import { WIFI_SYNC_SECONDS } from "../../shared/wifi/protocol";
+
+/** Minutes after closing when the router-local guard removes every session user (works with the API down). */
+export const CLOSING_GRACE_MINUTES = 5;
+
+function closingGuardTime() {
+  const latest = DEFAULT_HOURS.map((h) => h.closes).filter(Boolean).sort().pop() ?? "23:00:00";
+  const total = Number(latest.slice(0, 2)) * 60 + Number(latest.slice(3, 5)) + CLOSING_GRACE_MINUTES;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}:00`;
+}
+
+/**
+ * RouterOS v7 script for a MikroTik that already runs a Hotspot with local users (use-radius=no).
+ * No venue computer: the router talks to the API itself, outbound HTTPS only (no port forwarding, no static IP).
+ * Must be validated on the real router in Safe Mode before customers use it.
+ */
+export function routerScript(opts: { apiUrl: string; routerKey: string }) {
+  const url = `${opts.apiUrl.replace(/\/+$/, "")}/api/wifi/sync`;
+  if (!/^https:\/\/[A-Za-z0-9.-]+(:\d+)?\/api\/wifi\/sync$/.test(url)) throw new Error("router_script_needs_https_url");
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(opts.routerKey)) throw new Error("router_script_bad_key");
+  return `# Dske for you - internet control for MikroTik RouterOS v7 (no venue computer needed)
+# Paste in WinBox > New Terminal while in Safe Mode. Validate on this router before opening it to customers.
+# Needs: a working Hotspot on the guest network whose user profile uses local users (use-radius=no).
+# dske-sync    every ${WIFI_SYNC_SECONDS}s: report our hotspot users, apply the reply only when it is complete ("end").
+# dske-closing every day at ${closingGuardTime()}: removes every session user even when the API is unreachable.
+# API unreachable = nothing changes: seated customers keep internet up to their limit; emergency codes keep working.
+
+/system clock set time-zone-name=Africa/Cairo
+/system ntp client set enabled=yes
+/system scheduler remove [find where name~"^dske-"]
+/system script remove [find where name~"^dske-"]
+
+/system script add name=dske-sync policy=read,write,test source={
+:local url "${url}"
+:local key "${opts.routerKey}"
+:local body ("DSKE-ROUTER/1\\nid " . [/system identity get name] . "\\nver " . [/system resource get version] . "\\n")
+:foreach u in=[/ip hotspot user find where comment~"^dske:"] do={
+  :local n [/ip hotspot user get $u name]
+  :local on 0
+  :if ([:len [/ip hotspot active find where user=$n]] > 0) do={ :set on 1 }
+  :set body ($body . "u " . $n . " " . [:tonum [/ip hotspot user get $u uptime]] . " " . $on . " " . [:tonum [/ip hotspot user get $u limit-uptime]] . "\\n")
+}
+:local reply ""
+:local ok false
+:do {
+  :set reply ([/tool fetch url=$url http-method=post check-certificate=yes-without-crl http-header-field=("Content-Type: text/plain,X-Dske-Router-Key: " . $key) http-data=$body output=user as-value]->"data")
+  :set ok true
+} on-error={ :log warning "dske: API unreachable - nothing changed" }
+:local n [:len $reply]
+:local valid ($ok && [:pick $reply 0 9] = "DSKE/1 ok" && [:pick $reply ($n - 4) $n] = "end\\n")
+:local start 0
+:if ($valid) do={
+  :set start ([:find $reply "\\n"] + 1)
+  :if ((($n - 4 - $start) % 22) != 0) do={ :set valid false }
+  :local j $start
+  :while ($valid && $j < ($n - 4)) do={
+    :local op [:pick $reply $j ($j + 3)]
+    :if (!($op = "add" || $op = "set" || $op = "del") || [:pick $reply ($j + 3) ($j + 4)] != " " || [:pick $reply ($j + 12) ($j + 13)] != " " || [:pick $reply ($j + 19) ($j + 20)] != " " || [:pick $reply ($j + 21) ($j + 22)] != "\\n") do={ :set valid false }
+    :set j ($j + 22)
+  }
+}
+:if ($valid) do={
+  :local i $start
+  :while ($i < ($n - 4)) do={
+    :local op [:pick $reply $i ($i + 3)]
+    :local code [:pick $reply ($i + 4) ($i + 12)]
+    :local lim [:totime ([:tonum [:pick $reply ($i + 13) ($i + 19)]] . "s")]
+    :local kind [:pick $reply ($i + 20) ($i + 21)]
+    :if ($op = "add") do={
+      :if ([:len [/ip hotspot user find where name=$code]] = 0) do={
+        /ip hotspot user add name=$code password=$code limit-uptime=$lim comment=("dske:" . $kind)
+      } else={ /ip hotspot user set [find where name=$code] limit-uptime=$lim }
+    }
+    :if ($op = "set") do={ /ip hotspot user set [find where name=$code] limit-uptime=$lim }
+    :if ($op = "del") do={
+      /ip hotspot active remove [find where user=$code]
+      /ip hotspot user remove [find where name=$code]
+    }
+    :set i ($i + 22)
+  }
+} else={ :if ($ok) do={ :log warning "dske: reply not applied (off, denied, incomplete or malformed)" } }
+}
+
+/system script add name=dske-closing policy=read,write,test source={
+:foreach u in=[/ip hotspot user find where comment="dske:s"] do={
+  :local n [/ip hotspot user get $u name]
+  /ip hotspot active remove [find where user=$n]
+  /ip hotspot user remove $u
+}
+:log info "dske: closing guard removed session users"
+}
+
+/system scheduler add name=dske-sync interval=${WIFI_SYNC_SECONDS}s start-time=startup on-event="/system script run dske-sync"
+/system scheduler add name=dske-closing interval=1d start-time=${closingGuardTime()} on-event="/system script run dske-closing"
+`;
+}

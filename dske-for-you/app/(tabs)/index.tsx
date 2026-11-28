@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { Button, Card, Header, HeroCard, Loading, Notice, QrCode, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { DayPasses, PriceList } from "@/components/home/day-passes";
 import { SessionHero } from "@/components/home/session-hero";
+import { WifiCard } from "@/components/home/wifi-card";
 import { StartPicker } from "@/components/home/start-picker";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -62,7 +63,10 @@ export default function HomeScreen() {
       {flash ? <Notice text={flash.text} tone={flash.tone} /> : null}
       {dash.error ? <Notice text={err(dash.error)} tone="error" action={t("retry")} onAction={() => void dash.refetch()} /> : null}
       {!me ? <Loading text={t("loading")} /> : me.session ? (
-        <SessionHero session={me.session} spaceName={spaceName(me.session.spaceCode)} ending={close.isPending} onEnd={() => close.mutate()} />
+        <>
+          <SessionHero session={me.session} spaceName={spaceName(me.session.spaceCode)} ending={close.isPending} onEnd={() => close.mutate()} />
+          {me.wifi ? <WifiCard wifi={me.wifi} /> : null}
+        </>
       ) : (
         <StartPicker spaces={spaces} priceType={me.priceType} open={catalog.data?.openNow ?? false} statusText={status} busyCode={busyCode}
           onStart={(code) => { setBusyCode(code); open.mutate({ spaceCode: code }); }} />

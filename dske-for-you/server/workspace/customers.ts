@@ -3,6 +3,7 @@ import { and, count, eq, gt, inArray, isNull, sum } from "drizzle-orm";
 import { users, workspaceBookings, workspaceCustomers, workspaceDayPasses, workspacePayments, workspaceSessions } from "../../drizzle/schema";
 import { cairoDate } from "../../lib/workspace/time";
 import { normalizeEgyptPhone } from "../../shared/workspace/checkout";
+import { customerWifi } from "../wifi/codes";
 import { expireCheckouts, myCheckouts } from "./checkout";
 import { activeCustomer, clock, customerByCheckinId, ensureCustomer, fail, getSetting, makeCheckinCode, num, parseCheckinCode, priceType, raiseAlert, requireDb, type Exec } from "./core";
 import { myOrders } from "./orders";
@@ -31,6 +32,7 @@ export async function customerDashboard(user: { id: number; name: string | null;
     db.select().from(workspaceDayPasses).where(and(eq(workspaceDayPasses.userId, user.id), eq(workspaceDayPasses.serviceDate, cairoDate(now)), inArray(workspaceDayPasses.status, ["active", "awaiting_cash"]))),
     getSetting(db, "wallet.receiver"),
   ]);
+  const wifi = session ? await customerWifi(db, user.id) : null;
   return {
     user: { name: user.name, email: user.email, role: user.role },
     profile: { phone: customer.phone, whatsapp: customer.whatsapp, studentStatus: customer.studentStatus, deleted: customer.deletedAt != null },
@@ -42,6 +44,7 @@ export async function customerDashboard(user: { id: number; name: string | null;
     orders,
     dayPasses: passes.map((p) => ({ spaceCode: p.spaceCode, status: p.status, amount: num(p.amount), serviceDate: p.serviceDate })),
     walletReceiver: receiver,
+    wifi,
   };
 }
 
