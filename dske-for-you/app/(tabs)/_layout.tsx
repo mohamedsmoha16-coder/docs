@@ -39,11 +39,11 @@ function CustomerTabs() {
         tabBarLabelStyle: { fontSize: 11.5, fontWeight: "800" },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("tabHome"), tabBarIcon: icon("home", "home-outline") }} />
-      <Tabs.Screen name="menu" options={{ title: t("tabMenu"), tabBarIcon: icon("cafe", "cafe-outline") }} />
-      <Tabs.Screen name="pay" options={{ title: t("tabPay"), tabBarIcon: icon("wallet", "wallet-outline") }} />
-      <Tabs.Screen name="bookings" options={{ title: t("tabBook"), tabBarIcon: icon("calendar", "calendar-outline") }} />
-      <Tabs.Screen name="profile" options={{ title: t("tabAccount"), tabBarIcon: icon("person-circle", "person-circle-outline") }} />
+      <Tabs.Screen name="index" options={{ title: t("tabHome"), tabBarAccessibilityLabel: t("tabHome"), tabBarIcon: icon("home", "home-outline") }} />
+      <Tabs.Screen name="menu" options={{ title: t("tabMenu"), tabBarAccessibilityLabel: t("tabMenu"), tabBarIcon: icon("cafe", "cafe-outline") }} />
+      <Tabs.Screen name="pay" options={{ title: t("tabPay"), tabBarAccessibilityLabel: t("tabPay"), tabBarIcon: icon("wallet", "wallet-outline") }} />
+      <Tabs.Screen name="bookings" options={{ title: t("tabBook"), tabBarAccessibilityLabel: t("tabBook"), tabBarIcon: icon("calendar", "calendar-outline") }} />
+      <Tabs.Screen name="profile" options={{ title: t("tabAccount"), tabBarAccessibilityLabel: t("tabAccount"), tabBarIcon: icon("person-circle", "person-circle-outline") }} />
     </Tabs>
     {flash ? <LiveBanner text={flash.text} tone={flash.tone} onDismiss={clear} /> : null}
     </View>

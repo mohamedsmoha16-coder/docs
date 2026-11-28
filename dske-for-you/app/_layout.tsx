@@ -1,5 +1,5 @@
 import "@/global.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -21,7 +21,7 @@ import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-run
 import { WorkspaceProvider } from "@/lib/workspace/store";
 import { OfflineBar } from "@/components/dske/offline-bar";
 import { ServerSetup } from "@/components/server-setup";
-import { API_BASE_URL } from "@/constants/oauth";
+import { API_BASE_URL, getApiBaseUrl } from "@/constants/oauth";
 import { loadServerAddress, onServerAddressChange, serverAddress } from "@/lib/server-address";
 
 // Margins, paddings and positions keep absolute sides ("right" means right), exactly as on the web; RTL screens set
@@ -65,17 +65,14 @@ export default function RootLayout() {
     return () => unsubscribe();
   }, [handleSafeAreaUpdate]);
 
-  const [server, setServer] = useState<"loading" | "needed" | "ready">(ASKS_FOR_SERVER ? "loading" : "ready");
-  useEffect(() => {
-    if (!ASKS_FOR_SERVER) return;
-    void loadServerAddress().then((address) => setServer(address ? "ready" : "needed"));
-    return onServerAddressChange(() => setServer(serverAddress() ? "ready" : "needed"));
-  }, []);
-
   // Create clients once and reuse them
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        // Field diagnostics: a failed call is logged (procedure + message only, never data) so `adb logcat` shows why
+        // a screen says "something went wrong" on a phone where no debugger is attached.
+        queryCache: new QueryCache({ onError: (e, q) => console.warn(`[api] ${JSON.stringify(q.queryKey[0])} failed: ${e.message}`) }),
+        mutationCache: new MutationCache({ onError: (e, _v, _c, m) => console.warn(`[api] ${JSON.stringify(m.options.mutationKey?.[0] ?? "mutation")} failed: ${e.message}`) }),
         defaultOptions: {
           queries: {
             // Disable automatic refetching on window focus for mobile
@@ -86,9 +83,20 @@ export default function RootLayout() {
         },
       }),
   );
-  // A new client per server address (and an empty cache) so nothing from one server leaks into another.
-  const address = server === "ready" ? serverAddress() ?? "" : "";
-  const trpcClient = useMemo(() => { queryClient.clear(); return createTRPCClient(); }, [queryClient, address]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Test builds: which server this phone talks to. The address is state (never a module read during render) and the
+  // cache is emptied in the change handler, not in render: the React Compiler memoizes by what a callback uses, and the
+  // old `useMemo(() => { queryClient.clear(); return createTRPCClient(); }, [address])` compiled to "one client, made
+  // before any address existed" + "clear the cache on every render" (Android 10 emulator, 2026-11-28).
+  const [server, setServer] = useState<{ state: "loading" | "needed" | "ready"; address: string }>({ state: ASKS_FOR_SERVER ? "loading" : "ready", address: "" });
+  useEffect(() => {
+    if (!ASKS_FOR_SERVER) return;
+    const apply = (address: string | null) => setServer({ state: address ? "ready" : "needed", address: address ?? "" });
+    void loadServerAddress().then(apply);
+    return onServerAddressChange(() => { queryClient.clear(); apply(serverAddress()); });
+  }, [queryClient]);
+  // One client per server address, so nothing from one server leaks into another.
+  const trpcClient = useMemo(() => createTRPCClient(server.address || getApiBaseUrl()), [server.address]);
 
   // Ensure minimum 8px padding for top and bottom on mobile
   const providerInitialMetrics = useMemo(() => {
@@ -103,7 +111,7 @@ export default function RootLayout() {
     };
   }, [initialInsets, initialFrame]);
 
-  const content = server === "loading" ? null : server === "needed" ? <ServerSetup /> : (
+  const content = server.state === "loading" ? null : server.state === "needed" ? <ServerSetup /> : (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>

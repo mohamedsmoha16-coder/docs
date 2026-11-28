@@ -29,6 +29,10 @@ register: «ابدأ سيشن», «وري الكود ده للموظف») is the
 - Apply direction at the screen container (`style={{ direction }}`) and use logical spacing (`marginStart`,
   `paddingEnd`, `start`/`end`) instead of left/right so one layout serves both directions.
 - Icons that imply motion (back, next, chevrons) flip with direction; logos, QR codes, and numbers do not.
+- Text alignment: always `textAlign: align` from `useT()`, never a literal "right" for Arabic. On Android/iOS React
+  Native flips left/right inside RTL, so `align` is "left" (= line start) there and absolute on the web. Checked on the
+  Android emulator by `pnpm android:lab` (pixel test), because web screenshots cannot catch this.
+- Inputs: put them inside `Screen` (keyboard-aware); the Android lab fails if the keyboard covers a focused field.
 - Test both languages for every new screen: no leftover Arabic in English mode, no clipped text, no overlap of the
   header with the floating language/theme buttons.
 

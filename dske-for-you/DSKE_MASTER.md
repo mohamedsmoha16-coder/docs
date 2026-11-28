@@ -577,6 +577,10 @@ register: «ابدأ سيشن», «وري الكود ده للموظف») is the
 - Apply direction at the screen container (`style={{ direction }}`) and use logical spacing (`marginStart`,
   `paddingEnd`, `start`/`end`) instead of left/right so one layout serves both directions.
 - Icons that imply motion (back, next, chevrons) flip with direction; logos, QR codes, and numbers do not.
+- Text alignment: always `textAlign: align` from `useT()`, never a literal "right" for Arabic. On Android/iOS React
+  Native flips left/right inside RTL, so `align` is "left" (= line start) there and absolute on the web. Checked on the
+  Android emulator by `pnpm android:lab` (pixel test), because web screenshots cannot catch this.
+- Inputs: put them inside `Screen` (keyboard-aware); the Android lab fails if the keyboard covers a focused field.
 - Test both languages for every new screen: no leftover Arabic in English mode, no clipped text, no overlap of the
   header with the floating language/theme buttons.
 
@@ -739,6 +743,18 @@ into a fake SPA.
   this and stay strict about cleartext; builds without one (or with http://) allow a PC on the venue Wi-Fi.
 - Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
   Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
+
+## Android lab: run the real APK before sending it (S19)
+- `pnpm android:emulator` boots Android 10 (x86_64, 720x1280) without KVM; `ABIS=x86_64 pnpm android:apk customer`
+  builds the emulator copy; `pnpm android:lab` installs it and drives first launch like a customer (server address →
+  keyboard → connect → home) by reading the screen with uiautomator. It fails on an `[api] … failed` log line, an error
+  card, Arabic text that does not start on the right (measured in screenshot pixels), or a keyboard over the field.
+  Screenshots land in `dist/android/lab/`. Phone APKs (arm64) are built and sent only after the lab passes.
+- Failed calls on a phone: `adb logcat -s ReactNativeJS:W | grep "\[api\]"` (procedure + message, never data).
+- What the lab found that web tests could not: (1) RN on Android/iOS flips textAlign left/right inside RTL, so the
+  line start is "left" there (`useT().align`); (2) edge-to-edge means Android no longer resizes for the keyboard —
+  `Screen` wraps content in a KeyboardAvoidingView; (3) the React Compiler memoizes by what a callback reads, not
+  by the deps list — never suppress `exhaustive-deps` on useMemo/useCallback (`dske_audit` rule UI-COMPILER-MEMO-DEPS).
 ~~~~
 
 **File: `.claude/skills/dske-router-lab/SKILL.md`**
@@ -1006,6 +1022,25 @@ const FILE_RULES = [
     },
   },
   {
+    // React Compiler is on (app.config.ts): it memoizes by what a callback reads, not by the listed deps. A suppressed
+    // deps warning on useMemo/useCallback therefore changes behaviour silently (found 2026-11-28: the tRPC client was
+    // made once, before the server address existed, and the query cache was cleared on every render).
+    id: "UI-COMPILER-MEMO-DEPS", sev: "P1",
+    check(file, text) {
+      if (!isAppCode(file) || isServer(file)) return [];
+      const lines = text.split("\n"), out = [];
+      lines.forEach((l, i) => {
+        if (!/eslint-disable(-next)?-line\s+react-hooks\/exhaustive-deps/.test(l)) return;
+        // The hook owning the suppressed deps array starts on this line or above it (both comment forms).
+        const near = lines.slice(Math.max(0, i - 20), i + 1).join("\n");
+        const hooks = [...near.matchAll(/\b(useMemo|useCallback|useEffect|useLayoutEffect)\(/g)];
+        const hook = hooks.length ? hooks[hooks.length - 1][1] : null;
+        if (hook === "useMemo" || hook === "useCallback") out.push({ line: i + 1, snippet: l.trim(), msg: `${hook} with a suppressed deps warning: the React Compiler ignores deps the callback does not read.`, fix: "Pass the value the memo depends on into the callback (and keep side effects such as cache clears out of render)." });
+      });
+      return out;
+    },
+  },
+  {
     id: "PNPM-IGNORED-FIELD", sev: "P2",
     check(file, text) {
       if (!/(^|\/)package\.json$/.test(file) || /node_modules/.test(file)) return [];
@@ -1209,10 +1244,13 @@ try {
   fs.writeFileSync(path.join(fixture, "server", "routers.ts"), "createCashCheckout: protectedProcedure.input(z.object({ total: z.number().positive() }))\n");
   fs.mkdirSync(path.join(fixture, "lib"));
   fs.writeFileSync(path.join(fixture, "lib", "data.ts"), '{ spaceCode: "floor1", customerType: "student", hourlyRate: 15, dayCap: 70 }\n');
+  fs.mkdirSync(path.join(fixture, "app"));
+  fs.writeFileSync(path.join(fixture, "app", "_layout.tsx"), "const c = useMemo(() => make(), [address]); // eslint-disable-line react-hooks/exhaustive-deps\nuseEffect(() => run(items, onNew), [items]); // eslint-disable-line react-hooks/exhaustive-deps\n");
   const a = await call("dske_audit", { root: fixture });
   const ids = a.findings.map((f) => f.rule);
   check("audit catches client-trusted total", ids.includes("PAY-CLIENT-TOTAL"), JSON.stringify(ids));
   check("audit catches price drift (cap 70 vs lock 60)", ids.includes("PRICE-DRIFT"), JSON.stringify(ids));
+  check("audit catches a compiler-ignored useMemo dep (not useEffect)", ids.filter((id) => id === "UI-COMPILER-MEMO-DEPS").length === 1, JSON.stringify(ids));
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }
@@ -1570,6 +1608,7 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S14 Table numbering | 27 tables (owner-adjustable) numbered 1–27 across both floors; pick/change during a floor session, shared tables allowed, set by reception at start; shown on the kitchen board and the live floor; `invalid_table` outside 1..count and on rooms; migration 0007 expand-only | 3 integration tests; live run: customer picked table 7, desk saw it; 104/104 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S15 Full router kit | one script after the WinBox Hotspot Setup wizard: http-pap + cookie login, shared-users=1, no RADIUS, walled garden (HTTP + IP) for the API, web app and sign-in hosts, router downloads our login/alogin pages from the API, sync + closing guard; re-run safe; branded Arabic/English hotspot pages with no external resources | generator + page tests; rendered and submitted in a browser (paste clean-up bug found and fixed); 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S16 Real RouterOS lab | `pnpm router:lab`: RouterOS CHR 7.16.2 in QEMU as the venue router + a second CHR as a customer device; the exact Admin script imported; lab CA keeps certificate checks as in production; outage / damaged-reply injection; new `dske-router-lab` skill wired into the contract and the PromptMaster hook | found and fixed 2 RouterOS-only bugs (`find where default=no` matches nothing → code login was never enabled; login-page download failed); 18/18 lab checks incl. real captive redirect, wrong/right code, cut-off after session end; 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S17–S18 Free Android builds | owner decision: test for free first (no Google/Apple/EAS account). `pnpm android:apk <customer\|desk\|owner> [api-url]` = expo prebuild + Gradle in the sandbox, debug-key signed, arm64; Maven Central mirror for HTTP 429; test builds ask for the server address on first launch (tested against `/api/health`, saved on the phone, Account > Change server) | aapt2/apksigner per variant: right package id, label, SDK 36, signed; address screen tested (invalid, unreachable, saved) |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).

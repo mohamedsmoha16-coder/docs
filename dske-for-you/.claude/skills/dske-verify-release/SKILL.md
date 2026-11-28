@@ -64,3 +64,15 @@ into a fake SPA.
   this and stay strict about cleartext; builds without one (or with http://) allow a PC on the venue Wi-Fi.
 - Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
   Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
+
+## Android lab: run the real APK before sending it (S19)
+- `pnpm android:emulator` boots Android 10 (x86_64, 720x1280) without KVM; `ABIS=x86_64 pnpm android:apk customer`
+  builds the emulator copy; `pnpm android:lab` installs it and drives first launch like a customer (server address →
+  keyboard → connect → home) by reading the screen with uiautomator. It fails on an `[api] … failed` log line, an error
+  card, Arabic text that does not start on the right (measured in screenshot pixels), or a keyboard over the field.
+  Screenshots land in `dist/android/lab/`. Phone APKs (arm64) are built and sent only after the lab passes.
+- Failed calls on a phone: `adb logcat -s ReactNativeJS:W | grep "\[api\]"` (procedure + message, never data).
+- What the lab found that web tests could not: (1) RN on Android/iOS flips textAlign left/right inside RTL, so the
+  line start is "left" there (`useT().align`); (2) edge-to-edge means Android no longer resizes for the keyboard —
+  `Screen` wraps content in a KeyboardAvoidingView; (3) the React Compiler memoizes by what a callback reads, not
+  by the deps list — never suppress `exhaustive-deps` on useMemo/useCallback (`dske_audit` rule UI-COMPILER-MEMO-DEPS).

@@ -40,11 +40,11 @@ function StaffTabs() {
           tabBarLabelStyle: { fontSize: 11.5, fontWeight: "800" },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t("tabDesk"), tabBarIcon: icon("cash", "cash-outline") }} />
-        <Tabs.Screen name="kitchen" options={{ title: t("tabKitchen"), tabBarIcon: icon("restaurant", "restaurant-outline") }} />
-        <Tabs.Screen name="customers" options={{ title: t("tabCustomers"), tabBarIcon: icon("people", "people-outline") }} />
-        <Tabs.Screen name="reports" options={{ title: t("tabReports"), href: tabs.reports ? undefined : null, tabBarIcon: icon("analytics", "analytics-outline") }} />
-        <Tabs.Screen name="admin" options={{ title: t("tabAdmin"), href: tabs.admin ? undefined : null, tabBarIcon: icon("shield-checkmark", "shield-checkmark-outline") }} />
+        <Tabs.Screen name="index" options={{ title: t("tabDesk"), tabBarAccessibilityLabel: t("tabDesk"), tabBarIcon: icon("cash", "cash-outline") }} />
+        <Tabs.Screen name="kitchen" options={{ title: t("tabKitchen"), tabBarAccessibilityLabel: t("tabKitchen"), tabBarIcon: icon("restaurant", "restaurant-outline") }} />
+        <Tabs.Screen name="customers" options={{ title: t("tabCustomers"), tabBarAccessibilityLabel: t("tabCustomers"), tabBarIcon: icon("people", "people-outline") }} />
+        <Tabs.Screen name="reports" options={{ title: t("tabReports"), tabBarAccessibilityLabel: t("tabReports"), href: tabs.reports ? undefined : null, tabBarIcon: icon("analytics", "analytics-outline") }} />
+        <Tabs.Screen name="admin" options={{ title: t("tabAdmin"), tabBarAccessibilityLabel: t("tabAdmin"), href: tabs.admin ? undefined : null, tabBarIcon: icon("shield-checkmark", "shield-checkmark-outline") }} />
       </Tabs>
     </StaffGate>
   );
