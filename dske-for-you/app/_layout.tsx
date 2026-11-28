@@ -24,9 +24,9 @@ import { ServerSetup } from "@/components/server-setup";
 import { API_BASE_URL } from "@/constants/oauth";
 import { loadServerAddress, onServerAddressChange, serverAddress } from "@/lib/server-address";
 
-// Our styles use absolute sides ("right" means right), exactly as on the web, and RTL screens set direction themselves.
-// React Native on Android/iOS would otherwise swap left/right inside RTL containers, so Arabic text drifted left
-// (seen on the Android 15 emulator, 2026-11-28). Must run before the first layout.
+// Margins, paddings and positions keep absolute sides ("right" means right), exactly as on the web; RTL screens set
+// direction themselves. (Text alignment is handled separately in useT().align: React Native flips it in RTL layouts
+// regardless of this setting, as the Android 10 emulator showed.)
 if (Platform.OS !== "web") I18nManager.swapLeftAndRightInRTL(false);
 
 /** Test builds have no fixed server address: the phone asks for it once (see components/server-setup.tsx). */
