@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { hotspotLoggedInPage, hotspotLoginPage } from "@/server/wifi/login-page";
 import { routerScript } from "@/server/wifi/router-script";
 import { COMMAND_LINE_LENGTH, formatCommands, formatRouterReport, isWifiCode, parseCommands, parseRouterReport, type RouterCommand } from "@/shared/wifi/protocol";
 import { RouterSim } from "./helpers/router-sim";
@@ -59,4 +60,33 @@ describe("RouterOS script generator", () => {
     expect(() => routerScript({ apiUrl: "http://api.dske.example", routerKey: key })).toThrow();
     expect(() => routerScript({ apiUrl: "https://api.dske.example", routerKey: 'bad"key' })).toThrow();
   });
+
+  it("sets up the hotspot: code login, one device per code, open path to the app, and the router downloads our pages", () => {
+    const script = routerScript({ apiUrl: "https://api.dske.example", routerKey: key, openHosts: ["app.dske.example", "app.dske.example", "bad host;/system reset"] });
+    expect(script).toContain("login-by=http-pap,cookie");
+    expect(script).toContain("use-radius=no");
+    expect(script).toContain("shared-users=1");
+    const garden = script.split("\n").filter((l) => l.startsWith("/ip hotspot walled-garden add"));
+    expect(garden).toEqual(["/ip hotspot walled-garden add dst-host=api.dske.example comment=\"dske\"", "/ip hotspot walled-garden add dst-host=app.dske.example comment=\"dske\""]); // de-duplicated, junk dropped
+    expect(script.indexOf('walled-garden remove [find where comment="dske"]')).toBeLessThan(script.indexOf("walled-garden add")); // re-run safe
+    expect(script).toContain('/tool fetch url="https://api.dske.example/api/wifi/login.html"');
+    expect(script).not.toContain("/system reset");
+  });
 });
+
+describe("hotspot login pages", () => {
+  it("post the code as username and password to the router, show its error, and load nothing from outside", () => {
+    const page = hotspotLoginPage("https://app.dske.example");
+    expect(page).toContain('action="$(link-login-only)"');
+    expect(page).toMatch(/name="username"[\s\S]*name="password"/);
+    expect(page).toContain("$(if error)");
+    expect(page).toContain('href="https://app.dske.example"');
+    expect(page).not.toMatch(/<script[^>]+src=|<link[^>]+href=|@import|url\(http/); // works before login
+    expect(page).toMatch(/[\u0600-\u06FF]/);
+    expect(Buffer.byteLength(page)).toBeLessThan(20_000);
+    expect(page).not.toContain("maxlength"); // a length cap cut pasted codes ("ABCD-2345") before the clean-up ran
+    expect(hotspotLoginPage()).not.toContain('class="alt" href=');
+    expect(hotspotLoggedInPage()).toContain("$(link-redirect)");
+  });
+});
+

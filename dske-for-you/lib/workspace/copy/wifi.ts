@@ -17,7 +17,7 @@ export const wifiCopy = {
   wifiAdminTitle: { ar: "الإنترنت والراوتر", en: "Internet & router" },
   wifiEnableHint: { ar: "لما يشتغل: الإنترنت يفتح بس للي عنده سيشن شغالة أو كود طوارئ، ويقفل لوحده مع نهاية السيشن.", en: "When on: internet opens only for active sessions or emergency codes, and closes by itself when the session ends." },
   routerKeyButton: { ar: "مفتاح راوتر جديد + السكريبت", en: "New router key + script" },
-  routerKeyWarning: { ar: "السكريبت فيه مفتاح سري بيظهر مرة واحدة بس. الصقه في WinBox وإنت في Safe Mode. المفتاح القديم بيقف فورًا.", en: "The script holds a secret key shown only once. Paste it in WinBox in Safe Mode. The old key stops at once." },
+  routerKeyWarning: { ar: "1) في WinBox: IP ← Hotspot ← Hotspot Setup على بورت الأكسس بوينت. 2) الصق السكريبت (Safe Mode) — بيظبط صفحة الدخول والمسموح قبل الكود والمزامنة لوحده. السكريبت بيظهر مرة واحدة، والمفتاح القديم بيقف فورًا.", en: "1) In WinBox: IP > Hotspot > Hotspot Setup on the access point's port. 2) Paste the script (Safe Mode) — it sets the login page, pre-login access and sync by itself. Shown once; the old key stops at once." },
   shareScript: { ar: "مشاركة السكريبت", en: "Share script" },
   devicesSeen: { ar: "{n} كود اتصل قبل كده", en: "{n} codes seen online" },
   ssidLabel: { ar: "اسم الشبكة اللي العملاء بيشوفوها", en: "Network name customers see" },

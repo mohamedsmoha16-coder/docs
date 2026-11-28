@@ -157,6 +157,10 @@ describeDb("internet control: router-native hotspot synced with the API (real DB
       expect(ok.status).toBe(200);
       expect(await ok.text()).toMatch(/^DSKE\/1 ok \d+\nend\n$/);
       expect((await post("nope")).status).toBe(401);
+      const login = await fetch(`http://127.0.0.1:${port}/api/wifi/login.html`);
+      expect(login.status).toBe(200);
+      expect(login.headers.get("content-type")).toMatch(/text\/html/);
+      expect(await login.text()).toContain("$(link-login-only)");
     } finally {
       server.close();
     }

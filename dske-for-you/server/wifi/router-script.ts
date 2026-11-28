@@ -15,19 +15,40 @@ function closingGuardTime() {
  * No venue computer: the router talks to the API itself, outbound HTTPS only (no port forwarding, no static IP).
  * Must be validated on the real router in Safe Mode before customers use it.
  */
-export function routerScript(opts: { apiUrl: string; routerKey: string }) {
-  const url = `${opts.apiUrl.replace(/\/+$/, "")}/api/wifi/sync`;
+export function routerScript(opts: { apiUrl: string; routerKey: string; openHosts?: string[] }) {
+  const base = opts.apiUrl.replace(/\/+$/, "");
+  const url = `${base}/api/wifi/sync`;
+  // Reachable before a code is typed: the API (the app gets the code from it), plus the app and sign-in hosts.
+  const hosts = [...new Set([new URL(base).hostname, ...(opts.openHosts ?? [])].filter((h) => /^[a-z0-9.-]+$/i.test(h)))];
   if (!/^https:\/\/[A-Za-z0-9.-]+(:\d+)?\/api\/wifi\/sync$/.test(url)) throw new Error("router_script_needs_https_url");
   if (!/^[A-Za-z0-9_-]{20,128}$/.test(opts.routerKey)) throw new Error("router_script_bad_key");
   return `# Dske for you - internet control for MikroTik RouterOS v7 (no venue computer needed)
 # Paste in WinBox > New Terminal while in Safe Mode. Validate on this router before opening it to customers.
-# Needs: a working Hotspot on the guest network whose user profile uses local users (use-radius=no).
+# Step 1 (once, in WinBox): IP > Hotspot > Hotspot Setup on the port/bridge the ceiling AP is plugged into.
+# Step 2: paste this whole script. Re-pasting is safe: every "dske" item is replaced, nothing else is touched.
 # dske-sync    every ${WIFI_SYNC_SECONDS}s: report our hotspot users, apply the reply only when it is complete ("end").
 # dske-closing every day at ${closingGuardTime()}: removes every session user even when the API is unreachable.
 # API unreachable = nothing changes: seated customers keep internet up to their limit; emergency codes keep working.
 
 /system clock set time-zone-name=Africa/Cairo
 /system ntp client set enabled=yes
+
+# Hotspot behaviour: code login (username = password = code), remembered for the day, one device per code.
+/ip hotspot profile set [find where default=no] login-by=http-pap,cookie http-cookie-lifetime=12h use-radius=no
+/ip hotspot user profile set [find where default=yes] shared-users=1
+
+# Walled garden: open before login so customers can get their code from the app.
+/ip hotspot walled-garden remove [find where comment="dske"]
+/ip hotspot walled-garden ip remove [find where comment="dske"]
+${hosts.map((h) => `/ip hotspot walled-garden add dst-host=${h} comment="dske"
+/ip hotspot walled-garden ip add dst-host=${h} action=accept comment="dske"`).join("\n")}
+
+# Our Arabic/English login pages, downloaded from the API (re-run to refresh them).
+{
+:local dir [/ip hotspot profile get [:pick [find where default=no] 0] html-directory]
+/tool fetch url="${base}/api/wifi/login.html" check-certificate=yes-without-crl dst-path=($dir . "/login.html")
+/tool fetch url="${base}/api/wifi/alogin.html" check-certificate=yes-without-crl dst-path=($dir . "/alogin.html")
+}
 /system scheduler remove [find where name~"^dske-"]
 /system script remove [find where name~"^dske-"]
 
