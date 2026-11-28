@@ -2,6 +2,8 @@ import * as Linking from "expo-linking";
 import Constants from "expo-constants";
 import * as ReactNative from "react-native";
 
+import { serverAddress } from "@/lib/server-address";
+
 // Extract scheme from bundle ID (last segment timestamp, prefixed with "manus")
 // e.g., "space.manus.my.app.t20240115103045" -> "manus20240115103045"
 const bundleId = "space.manus.workspaceapp.t021972152125806";
@@ -38,6 +40,10 @@ export function getApiBaseUrl(): string {
   if (API_BASE_URL) {
     return API_BASE_URL.replace(/\/$/, "");
   }
+
+  // Test builds without a fixed address: the address typed on first launch (lib/server-address.ts).
+  const saved = ReactNative.Platform.OS !== "web" ? serverAddress() : null;
+  if (saved) return saved;
 
   // On web, derive from current hostname by replacing port 8081 with 3000
   if (ReactNative.Platform.OS === "web" && typeof window !== "undefined" && window.location) {

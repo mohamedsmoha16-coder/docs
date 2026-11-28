@@ -20,6 +20,12 @@ import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
 import { WorkspaceProvider } from "@/lib/workspace/store";
 import { OfflineBar } from "@/components/dske/offline-bar";
+import { ServerSetup } from "@/components/server-setup";
+import { API_BASE_URL } from "@/constants/oauth";
+import { loadServerAddress, onServerAddressChange, serverAddress } from "@/lib/server-address";
+
+/** Test builds have no fixed server address: the phone asks for it once (see components/server-setup.tsx). */
+const ASKS_FOR_SERVER = Platform.OS !== "web" && !API_BASE_URL;
 
 // Any render crash below the root shows the branded bilingual recovery screen instead of a blank app.
 export { CrashScreen as ErrorBoundary } from "@/components/dske/crash-screen";
@@ -54,6 +60,13 @@ export default function RootLayout() {
     return () => unsubscribe();
   }, [handleSafeAreaUpdate]);
 
+  const [server, setServer] = useState<"loading" | "needed" | "ready">(ASKS_FOR_SERVER ? "loading" : "ready");
+  useEffect(() => {
+    if (!ASKS_FOR_SERVER) return;
+    void loadServerAddress().then((address) => setServer(address ? "ready" : "needed"));
+    return onServerAddressChange(() => setServer(serverAddress() ? "ready" : "needed"));
+  }, []);
+
   // Create clients once and reuse them
   const [queryClient] = useState(
     () =>
@@ -68,7 +81,9 @@ export default function RootLayout() {
         },
       }),
   );
-  const [trpcClient] = useState(() => createTRPCClient());
+  // A new client per server address (and an empty cache) so nothing from one server leaks into another.
+  const address = server === "ready" ? serverAddress() ?? "" : "";
+  const trpcClient = useMemo(() => { queryClient.clear(); return createTRPCClient(); }, [queryClient, address]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Ensure minimum 8px padding for top and bottom on mobile
   const providerInitialMetrics = useMemo(() => {
@@ -83,7 +98,7 @@ export default function RootLayout() {
     };
   }, [initialInsets, initialFrame]);
 
-  const content = (
+  const content = server === "loading" ? null : server === "needed" ? <ServerSetup /> : (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <trpc.Provider client={trpcClient} queryClient={queryClient}>
         <QueryClientProvider client={queryClient}>

@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { Badge, Button, Card, Field, Header, HeroCard, Notice, Row, Screen, Segmented, SectionTitle, useFlash, useT } from "@/components/dske";
 import { useColors } from "@/hooks/use-colors";
+import { forgetServerAddress, serverAddress } from "@/lib/server-address";
 import { hidesStaff } from "@/lib/app-variant";
 import { useThemeContext } from "@/lib/theme-provider";
 import { trpc } from "@/lib/trpc";
@@ -111,6 +112,7 @@ export default function ProfileScreen() {
       </Card>
 
       {preferences}
+      {serverAddress() ? <Button label={`${t("serverChange")} · ${serverAddress()}`} variant="secondary" size="md" icon="server-outline" onPress={() => void forgetServerAddress()} /> : null}
       <Button label={t("signOut")} variant="danger" icon="log-out-outline" onPress={() => void account.signOut()} />
     </Screen>
   );
