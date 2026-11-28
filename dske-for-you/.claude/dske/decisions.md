@@ -80,6 +80,7 @@
 ## release
 - release.claims = never say APK/AAB/iOS/TestFlight is ready before a real build succeeds
 - release.auto_publish = off
+- release.testing = free first: local debug-signed Android APKs built in the sandbox (`pnpm android:apk`), iPhone via the web app (Add to Home Screen); no Google Play / Apple / EAS account until the owner decides (owner, 2026-11-28)
 - release.icons = six icons in assets/images, no baked rounded corners; logoUrl only as a valid HTTPS URL
 
 ## safety

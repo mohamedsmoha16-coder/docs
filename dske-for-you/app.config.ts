@@ -150,6 +150,8 @@ const config: ExpoConfig = {
       {
         android: {
           buildArchs: ["armeabi-v7a", "arm64-v8a"],
+          // Test builds may talk to a PC on the venue Wi-Fi over plain http; https builds stay strict.
+          usesCleartextTraffic: (process.env.EXPO_PUBLIC_API_BASE_URL ?? "").startsWith("http://"),
           minSdkVersion: 24,
         },
       },

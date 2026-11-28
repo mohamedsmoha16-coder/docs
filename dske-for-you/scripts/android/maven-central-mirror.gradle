@@ -1,0 +1,18 @@
+// Sandbox: Maven Central throttles this egress IP (429); use Google's official Maven Central mirror instead.
+def MIRROR = "https://maven-central.storage-download.googleapis.com/maven2/"
+def remap = { repos ->
+  repos.configureEach { r ->
+    if (r instanceof MavenArtifactRepository && (r.url.toString().contains("repo.maven.apache.org") || r.url.toString().contains("repo1.maven.org"))) r.url = MIRROR
+  }
+}
+beforeSettings { settings ->
+  remap(settings.pluginManagement.repositories)
+  settings.pluginManagement.repositories { maven { url MIRROR } ; gradlePluginPortal() }
+  remap(settings.dependencyResolutionManagement.repositories)
+  settings.buildscript.repositories { maven { url MIRROR } }
+  remap(settings.buildscript.repositories)
+}
+allprojects {
+  remap(buildscript.repositories)
+  remap(repositories)
+}

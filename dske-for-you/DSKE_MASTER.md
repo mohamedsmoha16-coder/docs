@@ -293,6 +293,7 @@ server read this file.
 ## release
 - release.claims = never say APK/AAB/iOS/TestFlight is ready before a real build succeeds
 - release.auto_publish = off
+- release.testing = free first: local debug-signed Android APKs built in the sandbox (`pnpm android:apk`), iPhone via the web app (Add to Home Screen); no Google Play / Apple / EAS account until the owner decides (owner, 2026-11-28)
 - release.icons = six icons in assets/images, no baked rounded corners; logoUrl only as a valid HTTPS URL
 
 ## safety
@@ -725,6 +726,17 @@ Not done / blocked: <items with the missing input>
 ## Web routes
 If indexable/previewable web routes are added, list them in `manus-routes.json`. Native Expo routes are not turned
 into a fake SPA.
+
+## Free local Android builds (owner decision: test for free before any store account)
+- `pnpm android:apk <customer|desk|owner> <api-url>` builds a signed, installable APK in the sandbox — no Expo,
+  Google or Apple account. Output: `dist/android/dske-<variant>-<date>.apk` (debug-key signed: testing only).
+- Needs Android SDK 36, build-tools 36.0.0, NDK 27.1.12297006 under `$ANDROID_HOME` (sdkmanager). Maven Central
+  throttles the sandbox (HTTP 429): the script passes `scripts/android/maven-central-mirror.gradle` (Google's mirror).
+- `expo prebuild` rewrites the `android`/`ios` npm scripts; the script restores package.json. `android/` is generated
+  and git-ignored — never edit it by hand; change app.config.ts instead.
+- An `http://` server address (a PC on the venue Wi-Fi) turns on cleartext for that build only; https builds stay strict.
+- Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
+  Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
 ~~~~
 
 **File: `.claude/skills/dske-router-lab/SKILL.md`**

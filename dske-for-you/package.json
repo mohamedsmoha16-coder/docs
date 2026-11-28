@@ -15,6 +15,7 @@
     "test": "vitest run",
     "gate": "node scripts/gate.mjs",
     "router:lab": "bash scripts/router-lab/lab.sh",
+    "android:apk": "bash scripts/android/build-apk.sh",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
     "android": "expo start --android",

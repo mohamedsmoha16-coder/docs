@@ -56,3 +56,9 @@ Protocol: `shared/wifi/protocol.ts`. Router simulator and chaos tests: `tests/he
 (Dske Desk, `.desk`) and `owner` (Dske Owner, `.owner`). Locally: `APP_VARIANT=desk pnpm dev:metro`. Builds (need EAS
 credentials, nothing is submitted automatically): `eas build --profile desk-preview` (APK) or `desk-production` (AAB).
 Icons for the staff apps: `pnpm icons` writes `assets/images/variants/<app>/`.
+
+## Free test builds (no accounts)
+`pnpm android:apk customer https://api.example.com` → `dist/android/dske-customer-<date>.apk`, installable on any
+Android phone (allow "install unknown apps"). Same for `desk` and `owner`. iPhone testing: open the web app in Safari →
+Share → Add to Home Screen. Store builds (EAS, Google Play, App Store) come later.
+
