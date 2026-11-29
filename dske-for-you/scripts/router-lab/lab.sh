@@ -71,7 +71,9 @@ C '/ip route add dst-address=1.1.1.1/32 gateway=10.5.50.1' >/dev/null
 check "customer device gets an address from the hotspot" "$(C '/ip address print count-only where interface=ether2')" "1"
 check "without a session, browsing lands on the login page" "$(browse)" "1"
 
-CODE=$(act open floor1); sleep 20
+CODE=$(act open floor1)
+check "the lab customer's session opens and gets an internet code" "$(echo "$CODE" | grep -cE '^[A-Z0-9]{8}$')" "1"
+sleep 20
 check "a new session's code reaches the router within one sync" "$(users_named "$CODE")" "1"
 C "/tool fetch url=\"http://10.5.50.1/login\" http-method=post http-data=\"username=ZZZZ2222&password=ZZZZ2222&dst=&popup=true\" output=none" >/dev/null
 check "a wrong code is refused" "$(R '/ip hotspot active print count-only')" "0"
@@ -85,7 +87,9 @@ rm -f "$LAB/down"; sleep 20
 check "API back: the ended session is removed" "$(users_named "$CODE")" "0"
 check "after the session, browsing lands on the login page again" "$(browse)" "1"
 
-CODE=$(act open floor2); touch "$LAB/corrupt"; sleep 35
+CODE=$(act open floor2)
+check "a second session gets its own code" "$(echo "$CODE" | grep -cE '^[A-Z0-9]{8}$')" "1"
+touch "$LAB/corrupt"; sleep 35
 check "a damaged reply is refused as a whole" "$(users_named "$CODE")" "0"
 rm -f "$LAB/corrupt"; sleep 20
 check "the next clean reply is applied" "$(users_named "$CODE")" "1"

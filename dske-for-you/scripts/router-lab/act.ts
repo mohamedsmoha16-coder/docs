@@ -32,7 +32,9 @@ async function main() {
   } else if (cmd === "emergency") {
     console.log((await createEmergencyCodes(owner, Number(a ?? 2), 60)).codes.join(" "));
   } else if (cmd === "open") {
-    await openSession(customer.id, a ?? "floor1");
+    // Staff open it with the hours override, so the lab gives the same result at any hour (a normal open after
+    // closing time is refused with outside_hours, and the lab once failed for that reason at 23:35 Cairo).
+    await openSession(customer.id, a ?? "floor1", { openedById: owner.id, overrideHours: true });
   } else if (cmd === "close") {
     await closeSession(customer.id, "customer");
   }
