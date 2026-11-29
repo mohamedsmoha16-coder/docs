@@ -1,5 +1,6 @@
 import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from "../../shared/const";
 import { isWorkspaceError } from "../../shared/workspace/errors";
+import { accountCopy } from "./copy/account";
 import { commonCopy } from "./copy/common";
 import { customerCopy } from "./copy/customer";
 import { errorCopy } from "./copy/errors";
@@ -9,7 +10,7 @@ import { tablesCopy } from "./copy/tables";
 import { wifiCopy } from "./copy/wifi";
 import type { Language } from "./data";
 
-export const copy = { ...commonCopy, ...customerCopy, ...staffCopy, ...insightsCopy, ...wifiCopy, ...tablesCopy } as const;
+export const copy = { ...commonCopy, ...accountCopy, ...customerCopy, ...staffCopy, ...insightsCopy, ...wifiCopy, ...tablesCopy } as const;
 export type CopyKey = keyof typeof copy;
 
 /** t("seatsLeft", "ar", { n: 3 }) → "3 مكان فاضي". */

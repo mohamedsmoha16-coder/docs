@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { accountCopy } from "@/lib/workspace/copy/account";
 import { commonCopy } from "@/lib/workspace/copy/common";
 import { customerCopy } from "@/lib/workspace/copy/customer";
 import { errorCopy } from "@/lib/workspace/copy/errors";
@@ -13,7 +14,7 @@ import { copy } from "@/lib/workspace/i18n";
 import { WORKSPACE_ERRORS } from "@/shared/workspace/errors";
 
 type Entry = { ar: string; en: string };
-const dictionaries: Record<string, Record<string, Entry>> = { commonCopy, customerCopy, staffCopy, insightsCopy, wifiCopy, tablesCopy, errorCopy };
+const dictionaries: Record<string, Record<string, Entry>> = { commonCopy, accountCopy, customerCopy, staffCopy, insightsCopy, wifiCopy, tablesCopy, errorCopy };
 /** Keys whose Arabic UI text is intentionally Latin (the language switch names the other language). */
 const LATIN_OK = new Set(["switchLang"]);
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -21,7 +22,7 @@ const ARABIC = /[؀-ۿ]/;
 
 describe("copy dictionaries (Arabic source + English)", () => {
   it("never defines the same key twice (a later spread would silently win)", () => {
-    const keys = [commonCopy, customerCopy, staffCopy, insightsCopy, wifiCopy, tablesCopy].flatMap((d) => Object.keys(d));
+    const keys = [commonCopy, accountCopy, customerCopy, staffCopy, insightsCopy, wifiCopy, tablesCopy].flatMap((d) => Object.keys(d));
     expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
     expect(Object.keys(copy)).toHaveLength(keys.length);
   });

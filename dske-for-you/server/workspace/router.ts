@@ -12,6 +12,7 @@ import { fail, requireDb } from "./core";
 import { customerLimiter, staffLimiter } from "./rate-limit";
 import { customerByCode, customerDashboard, deleteCustomer, requestStudent, setStudentStatus, updateProfile, userIdForCheckin } from "./customers";
 import { liveFloor, searchCustomers } from "./floor";
+import { issueResetCode } from "../auth/local-manage";
 import { advanceOrder, createOrder, kitchenBoard } from "./orders";
 import { ownerReport } from "./reports";
 import { closeSession, openSession, setSessionTable } from "./sessions";
@@ -70,6 +71,8 @@ const staffRouter = router({
   wifi: deskProcedure.query(() => wifiStatus()),
   search: deskProcedure.input(z.object({ q: z.string().max(60) })).query(({ input }) => searchCustomers(input.q)),
   setStudent: deskProcedure.input(z.object({ checkinId, verified: z.boolean() })).mutation(({ ctx, input }) => setStudentStatus(ctx.user.id, input.checkinId, input.verified)),
+  /** A single-use recovery code for a customer who forgot their password (staff check it is them first). Tiered by role. */
+  recoveryCode: deskProcedure.input(z.object({ checkinId })).mutation(({ ctx, input }) => issueResetCode(ctx.user, input.checkinId)),
   openSessionFor: deskProcedure.input(z.object({ checkinId, spaceCode, overrideHours: z.boolean().default(false), tableNo })).mutation(async ({ ctx, input }) => {
     // Only admin/owner may open outside business hours.
     if (input.overrideHours && !["admin", "owner"].includes(ctx.user.role)) fail("outside_hours", "FORBIDDEN");
@@ -93,7 +96,7 @@ const adminRouter = router({
   users: ownerProcedure.input(z.object({ search: z.string().max(80).optional() }).optional()).query(({ input }) => listUsers(input?.search)),
   setRole: ownerProcedure.input(z.object({ userId: z.number().int().positive(), role: z.enum(["user", "reception", "admin", "owner"]) })).mutation(({ ctx, input }) => setRole(ctx.user, input.userId, input.role)),
   setWalletReceiver: ownerProcedure.input(z.object({ phone: z.string().max(20) })).mutation(({ ctx, input }) => setWalletReceiver(ctx.user, input.phone)),
-  deleteCustomer: ownerProcedure.input(z.object({ checkinId, reason })).mutation(({ ctx, input }) => deleteCustomer(ctx.user.id, input.checkinId, input.reason)),
+  deleteCustomer: ownerProcedure.input(z.object({ checkinId, reason })).mutation(({ ctx, input }) => deleteCustomer(ctx.user, input.checkinId, input.reason)),
   exportPayments: ownerProcedure.input(z.object({ from: date, to: date })).query(({ input }) => exportPayments(input.from, input.to)),
   setTableCount: ownerProcedure.input(z.object({ count: z.number().int() })).mutation(({ ctx, input }) => setTableCount(ctx.user, input.count)),
   reports: ownerProcedure.input(z.object({ days: z.union([z.literal(7), z.literal(30)]) })).query(({ input }) => ownerReport(input.days)),

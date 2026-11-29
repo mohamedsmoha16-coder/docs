@@ -8,7 +8,7 @@ import { callerFor, describeDb, makeUser, outcome, resetDb } from "../helpers/in
 type Level = "public" | "customer" | "staff" | "admin";
 const MATRIX: Record<string, Level> = {
   "system.health": "public", "system.notifyOwner": "admin",
-  "auth.me": "public", "auth.logout": "public",
+  "auth.me": "public", "auth.logout": "public", "auth.register": "public", "auth.login": "public", "auth.changePassword": "customer", "auth.resetWithCode": "public",
   "workspace.catalog": "public",
   "workspace.me": "customer", "workspace.updateProfile": "customer", "workspace.requestStudent": "customer",
   "workspace.openSession": "customer", "workspace.closeSession": "customer", "workspace.createOrder": "customer",
@@ -18,7 +18,7 @@ const MATRIX: Record<string, Level> = {
   "workspace.staff.queue": "staff", "workspace.staff.inspectQr": "staff", "workspace.staff.settleCash": "staff",
   "workspace.staff.settleCashManual": "staff", "workspace.staff.approveTransfer": "staff", "workspace.staff.rejectTransfer": "staff",
   "workspace.staff.kitchen": "staff", "workspace.staff.advanceOrder": "staff", "workspace.staff.customer": "staff", "workspace.staff.floor": "staff", "workspace.staff.wifi": "staff", "workspace.staff.search": "staff",
-  "workspace.staff.setStudent": "staff", "workspace.staff.openSessionFor": "staff", "workspace.staff.closeSessionFor": "staff",
+  "workspace.staff.setStudent": "staff", "workspace.staff.recoveryCode": "staff", "workspace.staff.openSessionFor": "staff", "workspace.staff.closeSessionFor": "staff",
   "workspace.staff.bookingsDay": "staff", "workspace.staff.cancelBooking": "staff",
   "workspace.admin.overview": "admin", "workspace.admin.closeDay": "admin", "workspace.admin.ackAlert": "admin",
   "workspace.admin.setCapacity": "admin", "workspace.admin.menu": "admin", "workspace.admin.setMenuItem": "admin",

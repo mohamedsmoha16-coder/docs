@@ -1,6 +1,6 @@
 import { and, count, eq, gt, inArray, isNull, sum } from "drizzle-orm";
 
-import { users, workspaceBookings, workspaceCustomers, workspaceDayPasses, workspacePayments, workspaceSessions } from "../../drizzle/schema";
+import { users, type User, workspaceBookings, workspaceCustomers, workspaceDayPasses, workspaceLocalLogins, workspacePayments, workspaceSessions } from "../../drizzle/schema";
 import { cairoDate } from "../../lib/workspace/time";
 import { normalizeEgyptPhone } from "../../shared/workspace/checkout";
 import { customerWifi } from "../wifi/codes";
@@ -113,17 +113,24 @@ export async function setStudentStatus(staffId: number, checkinId: string, verif
   return { checkinId, studentStatus };
 }
 
-export async function deleteCustomer(adminId: number, checkinId: string, reason: string) {
+/** Whose account each role may delete. Staff accounts only by the owner; the owner's never (it would lock them out). */
+const DELETE_TIERS: Partial<Record<User["role"], User["role"][]>> = { admin: ["user"], owner: ["user", "reception", "admin"] };
+
+export async function deleteCustomer(actor: Pick<User, "id" | "role">, checkinId: string, reason: string) {
   if (reason.trim().length < 3) fail("reason_required");
   const db = await requireDb();
+  const adminId = actor.id;
   return db.transaction(async (tx) => {
     const { customer } = await customerByCheckinId(tx, checkinId);
     const userId = customer.userId;
+    const [target] = await tx.select({ role: users.role }).from(users).where(eq(users.id, userId)).limit(1);
+    if (!target || !(DELETE_TIERS[actor.role] ?? []).includes(target.role)) fail("delete_forbidden", "FORBIDDEN");
     const [active] = await tx.select({ n: count() }).from(workspaceSessions).where(and(eq(workspaceSessions.userId, userId), eq(workspaceSessions.status, "active")));
     if (Number(active?.n ?? 0) > 0) fail("customer_has_active_session", "CONFLICT");
     const [unpaid] = await tx.select({ n: count() }).from(workspacePayments).where(and(eq(workspacePayments.userId, userId), eq(workspacePayments.status, "pending"), inArray(workspacePayments.kind, ["session", "order"])));
     if (Number(unpaid?.n ?? 0) > 0) fail("customer_has_unpaid_balance", "CONFLICT");
     await tx.update(workspaceCustomers).set({ deletedAt: clock.now(), deletedReason: reason.trim().slice(0, 200) }).where(eq(workspaceCustomers.userId, userId));
+    await tx.delete(workspaceLocalLogins).where(eq(workspaceLocalLogins.userId, userId)); // ends its sessions; the number is free again
     await tx.update(workspaceBookings).set({ status: "cancelled" }).where(and(eq(workspaceBookings.userId, userId), eq(workspaceBookings.status, "booked"), gt(workspaceBookings.startsAt, clock.now())));
     await raiseAlert(tx, "customer_deleted", "warn", { checkinId, by: adminId, reason: reason.trim().slice(0, 200) });
     return { checkinId, deleted: true as const };

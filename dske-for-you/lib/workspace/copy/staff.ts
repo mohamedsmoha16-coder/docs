@@ -80,6 +80,7 @@ export const staffCopy = {
   alert_wallet_claim_pending: { ar: "تحويل مستني مراجعة", en: "Transfer waiting for review" },
   alert_stale_session_closed: { ar: "سيشن اتقفلت تلقائيًا بعد 12 ساعة", en: "Session auto-closed after 12 h" },
   alert_role_changed: { ar: "تغيير صلاحية", en: "Role changed" },
+  alert_login_reset: { ar: "كلمة سر جديدة من الاستقبال", en: "New password from the desk" },
   alert_wallet_receiver_changed: { ar: "تغيير رقم المحفظة", en: "Wallet number changed" },
   alert_capacity_changed: { ar: "تغيير السعة", en: "Capacity changed" },
   alert_menu_item_changed: { ar: "تعديل في المنيو", en: "Menu changed" },

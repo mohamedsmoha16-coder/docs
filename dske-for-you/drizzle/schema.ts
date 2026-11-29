@@ -184,6 +184,27 @@ export const workspaceWifiCodes = mysqlTable("workspace_wifi_codes", {
   exhaustedAt: timestamp("exhaustedAt"),
 }, (t) => [index("workspace_wifi_codes_kind").on(t.kind, t.revokedAt)]);
 
+/**
+ * Venue accounts: sign-in with an Egyptian mobile number + password on the venue's own server (no external login
+ * service). The users row keeps its OAuth shape (openId = "local:<uuid>", loginMethod = "phone").
+ * passwordHash = "scrypt$N$r$p$salt$hash" (base64url); five wrong passwords lock the number for 15 minutes.
+ * sessionVersion is carried in every session token; a password change, desk reset or owner promotion bumps it, which
+ * signs out every device that still holds an older token.
+ */
+export const workspaceLocalLogins = mysqlTable("workspace_local_logins", {
+  userId: int("userId").primaryKey().references(() => users.id),
+  phone: varchar("phone", { length: 11 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 160 }).notNull(),
+  failedCount: int("failedCount").default(0).notNull(),
+  lockedUntil: timestamp("lockedUntil"),
+  sessionVersion: int("sessionVersion").default(1).notNull(),
+  /** Desk recovery: a short-lived single-use code (stored hashed) that lets the customer choose a new password. */
+  resetCodeHash: varchar("resetCodeHash", { length: 160 }),
+  resetCodeUntil: timestamp("resetCodeUntil"),
+  passwordSetAt: timestamp("passwordSetAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 /** Small admin-editable settings (e.g. wallet.receiver). Readable only through authenticated procedures. */
 export const workspaceSettings = mysqlTable("workspace_settings", {
   key: varchar("key", { length: 64 }).primaryKey(),

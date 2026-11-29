@@ -35,6 +35,15 @@ Never drop and stop writing in the same change. Never edit a migration file that
 - Keep the `users` table's OAuth columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
   (phone, WhatsApp, customer type, verification) in a separate `workspace_customers` table keyed by `userId`.
 
+## Venue accounts (sign-in without an external service)
+- `workspace_local_logins` (userId → mobile, scrypt hash, lockout, `sessionVersion`); users rows get
+  `openId = local:<uuid>`, `loginMethod = phone`. Self sign-up is always role `user`.
+- Anything that changes a password, promotes, or deletes an account must bump `sessionVersion` (or delete the row):
+  `sdk.authenticateRequest` rejects a `local:` token whose `sv` differs, which is how old devices are signed out.
+- Password checks go through `attemptPassword` (atomic reservation before verifying); never read-then-write the
+  failure counter. The owner account is made only by `pnpm owner:create`; desk recovery codes and customer deletion follow
+  `ACCOUNT_TIERS` / `DELETE_TIERS` (the owner is never touched from the app). Staff never set or see a password.
+
 ## Roles and the permission matrix
 - Roles: `user` (customer), `reception`, `admin`, `owner` (the `complete` line used `staff` + `isActive` +
   `assignedSiteId`; pick one model when consolidating and migrate the enum with expand/contract).

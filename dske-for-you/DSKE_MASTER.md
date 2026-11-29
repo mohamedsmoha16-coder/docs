@@ -655,6 +655,15 @@ Never drop and stop writing in the same change. Never edit a migration file that
 - Keep the `users` table's OAuth columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
   (phone, WhatsApp, customer type, verification) in a separate `workspace_customers` table keyed by `userId`.
 
+## Venue accounts (sign-in without an external service)
+- `workspace_local_logins` (userId → mobile, scrypt hash, lockout, `sessionVersion`); users rows get
+  `openId = local:<uuid>`, `loginMethod = phone`. Self sign-up is always role `user`.
+- Anything that changes a password, promotes, or deletes an account must bump `sessionVersion` (or delete the row):
+  `sdk.authenticateRequest` rejects a `local:` token whose `sv` differs, which is how old devices are signed out.
+- Password checks go through `attemptPassword` (atomic reservation before verifying); never read-then-write the
+  failure counter. The owner account is made only by `pnpm owner:create`; desk recovery codes and customer deletion follow
+  `ACCOUNT_TIERS` / `DELETE_TIERS` (the owner is never touched from the app). Staff never set or see a password.
+
 ## Roles and the permission matrix
 - Roles: `user` (customer), `reception`, `admin`, `owner` (the `complete` line used `staff` + `isActive` +
   `assignedSiteId`; pick one model when consolidating and migrate the enum with expand/contract).
@@ -749,6 +758,7 @@ into a fake SPA.
   builds the emulator copy; `pnpm android:lab` installs it and drives first launch like a customer (server address →
   keyboard → connect → home) by reading the screen with uiautomator. It fails on an `[api] … failed` log line, an error
   card, Arabic text that does not start on the right (measured in screenshot pixels), or a keyboard over the field.
+  It then signs up a new venue account (mobile + password) and checks the signed-in home.
   Screenshots land in `dist/android/lab/`. Phone APKs (arm64) are built and sent only after the lab passes.
 - Failed calls on a phone: `adb logcat -s ReactNativeJS:W | grep "\[api\]"` (procedure + message, never data).
 - What the lab found that web tests could not: (1) RN on Android/iOS flips textAlign left/right inside RTL, so the
@@ -1610,6 +1620,7 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S16 Real RouterOS lab | `pnpm router:lab`: RouterOS CHR 7.16.2 in QEMU as the venue router + a second CHR as a customer device; the exact Admin script imported; lab CA keeps certificate checks as in production; outage / damaged-reply injection; new `dske-router-lab` skill wired into the contract and the PromptMaster hook | found and fixed 2 RouterOS-only bugs (`find where default=no` matches nothing → code login was never enabled; login-page download failed); 18/18 lab checks incl. real captive redirect, wrong/right code, cut-off after session end; 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S17–S18 Free Android builds | owner decision: test for free first (no Google/Apple/EAS account). `pnpm android:apk <customer\|desk\|owner> [api-url]` = expo prebuild + Gradle in the sandbox, debug-key signed, arm64; Maven Central mirror for HTTP 429; test builds ask for the server address on first launch (tested against `/api/health`, saved on the phone, Account > Change server) | aapt2/apksigner per variant: right package id, label, SDK 36, signed; address screen tested (invalid, unreachable, saved) |
 | S19 Android lab | `pnpm android:emulator` (Android 10 x86_64, no KVM) + `pnpm android:lab`: installs the real APK and drives first launch through uiautomator (address → keyboard → go key → home), RTL checked from screenshot pixels, logcat scanned for `[api] … failed`; phone APKs are built only after it passes | found and fixed 4 native-only bugs: RTL text flipped to the left; keyboard over inputs (edge-to-edge); tRPC client frozen before the address existed + cache cleared every render (React Compiler memo — new audit rule UI-COMPILER-MEMO-DEPS with self-test); tab labels read icon glyphs. Lab 7/7 |
+| S20 Venue accounts | sign-in without any external service: Egyptian mobile + password on the venue server (`workspace_local_logins`, additive migration 0008); scrypt hashes; atomic 5-attempt lockout (15 min, self-healing) + per-address limit; tokens carry a session version so a password change, desk reset, promotion or deletion signs out old devices; `pnpm owner:create` (refuses an existing number unless `--promote-existing`); desk single-use recovery codes (15 min, hashed; the customer chooses the password, staff never know it) and deletion, both by role tier (the owner can never be deleted from the app); customer change-password; first-start signing secret kept in the DB when JWT_SECRET is unset; `TRUST_PROXY` hop count | independent security review in two rounds: 3 blocking + 5 smaller findings fixed; 16 integration tests incl. a 25-way parallel guess burst, mutation-checked (each protection removed → tests fail), on MariaDB 10.11 and MySQL 8.0; permission matrix +2 procedures; web walkthrough AR/EN; Android lab sign-up |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).

@@ -8,11 +8,12 @@ import { users, type User } from "../../drizzle/schema";
 import { seedWorkspace } from "../../server/workspace/catalog";
 import { clock, requireDb } from "../../server/workspace/core";
 import { customerLimiter, staffLimiter } from "../../server/workspace/rate-limit";
+import { authLimiter } from "../../server/auth/local";
 
 export const hasDb = Boolean(process.env.TEST_DATABASE_URL);
 export const describeDb = hasDb ? describe : describe.skip;
 
-const TABLES = ["workspace_wifi_codes", "workspace_alerts", "workspace_payments", "workspace_day_passes", "workspace_orders", "workspace_checkouts", "workspace_bookings", "workspace_sessions", "workspace_customers", "workspace_settings", "workspace_menu_items", "workspace_spaces", "users"];
+const TABLES = ["workspace_wifi_codes", "workspace_alerts", "workspace_payments", "workspace_day_passes", "workspace_orders", "workspace_checkouts", "workspace_bookings", "workspace_sessions", "workspace_local_logins", "workspace_customers", "workspace_settings", "workspace_menu_items", "workspace_spaces", "users"];
 let migrated = false;
 
 export async function resetDb() {
@@ -25,6 +26,7 @@ export async function resetDb() {
   await seedWorkspace(db);
   customerLimiter.reset();
   staffLimiter.reset();
+  authLimiter.reset();
   setNow("2026-11-26T10:00:00Z"); // Thursday 12:00 Cairo — open
 }
 
@@ -51,7 +53,7 @@ export function callerFor(user: User | null) {
   const ctx: TrpcContext = {
     user,
     req: { protocol: "https", headers: {} } as TrpcContext["req"],
-    res: { clearCookie: () => undefined } as unknown as TrpcContext["res"],
+    res: { clearCookie: () => undefined, cookie: () => undefined } as unknown as TrpcContext["res"],
   };
   return appRouter.createCaller(ctx);
 }

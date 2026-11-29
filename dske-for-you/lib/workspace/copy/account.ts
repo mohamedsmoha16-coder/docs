@@ -1,0 +1,33 @@
+// Venue accounts: sign in / sign up with a mobile number + password. Arabic is the source text.
+export const accountCopy = {
+  accountTitle: { ar: "حسابك في Dske", en: "Your Dske account" },
+  accountHint: { ar: "حسابك محفوظ على سيرفر المكان نفسه: رقم موبايلك وكلمة سر، من غير رسايل ولا تكلفة.", en: "Your account lives on the venue's own server: your mobile number and a password — no texts, no cost." },
+  accountModeSignIn: { ar: "عندي حساب", en: "I have an account" },
+  accountModeRegister: { ar: "حساب جديد", en: "New account" },
+  accountName: { ar: "اسمك", en: "Your name" },
+  accountPhone: { ar: "رقم الموبايل", en: "Mobile number" },
+  accountPassword: { ar: "كلمة السر", en: "Password" },
+  accountPasswordHint: { ar: "8 حروف أو أرقام على الأقل.", en: "At least 8 characters." },
+  accountShowPassword: { ar: "اظهر كلمة السر", en: "Show password" },
+  accountHidePassword: { ar: "اخفي كلمة السر", en: "Hide password" },
+  accountSignInAction: { ar: "ادخل", en: "Sign in" },
+  accountRegisterAction: { ar: "اعمل الحساب وادخل", en: "Create account and sign in" },
+  accountForgot: { ar: "نسيت كلمة السر؟ الاستقبال يديك كود استرجاع بعد ما يتأكد منك، وتختار كلمة سر جديدة بنفسك.", en: "Forgot your password? The desk gives you a recovery code after checking it's you, and you choose a new password yourself." },
+  accountHaveCode: { ar: "معايا كود من الاستقبال", en: "I have a code from the desk" },
+  accountCodeTitle: { ar: "استرجاع الحساب بكود من الاستقبال", en: "Recover your account with a desk code" },
+  accountCode: { ar: "كود الاسترجاع", en: "Recovery code" },
+  accountCodeAction: { ar: "غيّر كلمة السر وادخل", en: "Set password and sign in" },
+  accountExternal: { ar: "دخول بحساب Manus", en: "Sign in with Manus" },
+  accountWelcome: { ar: "أهلًا {name}! انت دلوقتي داخل.", en: "Welcome, {name}! You're signed in." },
+  // The desk: a new password for a customer who forgot theirs.
+  resetPassword: { ar: "كود استرجاع", en: "Recovery code" },
+  resetPasswordConfirm: { ar: "اتأكدت إنه صاحب الحساب؟", en: "Checked it's really them?" },
+  resetPasswordBody: { ar: "شوف البطاقة أو اتأكد إن الرقم {phone} رقمه. هتديله كود يكتبه ويختار كلمة سر جديدة بنفسه، فإنت مش هتعرف كلمة السر.", en: "Check their ID or that {phone} is their number. They type the code and choose a new password themselves, so you never know it." },
+  resetPasswordDone: { ar: "كود الاسترجاع (بيظهر مرة واحدة، صالح {minutes} دقيقة)", en: "Recovery code (shown once, valid {minutes} minutes)" },
+  resetPasswordTell: { ar: "قول للعميل: «تسجيل الدخول» ← «معايا كود من الاستقبال»، ويكتب الكود ده وكلمة سر جديدة.", en: "Tell the customer: Sign in → “I have a code from the desk”, then type this code and a new password." },
+  // The customer: change password.
+  changePassword: { ar: "غيّر كلمة السر", en: "Change password" },
+  currentPassword: { ar: "كلمة السر الحالية", en: "Current password" },
+  newPassword: { ar: "كلمة السر الجديدة", en: "New password" },
+  passwordChanged: { ar: "اتغيرت. أي جهاز تاني كان داخل بحسابك خرج.", en: "Changed. Any other device signed in to your account was signed out." },
+} as const;

@@ -7,6 +7,8 @@ import type { User } from "../../drizzle/schema";
 import * as db from "../db";
 import { ENV } from "./env";
 import { currentSessionCookie } from "./cookies";
+import { localSessionVersion } from "../auth/local";
+import { ensureSessionSecret } from "../auth/secret";
 import type {
   ExchangeTokenRequest,
   ExchangeTokenResponse,
@@ -22,6 +24,8 @@ export type SessionPayload = {
   openId: string;
   appId: string;
   name: string;
+  /** Venue accounts only: must equal workspace_local_logins.sessionVersion (bumped on every password change). */
+  sv?: number;
 };
 
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
@@ -163,15 +167,17 @@ class SDKServer {
       openId: payload.openId,
       appId: payload.appId,
       name: payload.name,
+      ...(payload.sv !== undefined ? { sv: payload.sv } : {}),
     })
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setIssuedAt()
       .setExpirationTime(expirationSeconds)
       .sign(secretKey);
   }
 
   async verifySession(
     cookieValue: string | undefined | null,
-  ): Promise<{ openId: string; appId: string; name: string } | null> {
+  ): Promise<{ openId: string; appId: string; name: string; sv?: number } | null> {
     if (!cookieValue) {
       console.warn("[Auth] Missing session cookie");
       return null;
@@ -182,7 +188,7 @@ class SDKServer {
       const { payload } = await jwtVerify(cookieValue, secretKey, {
         algorithms: ["HS256"],
       });
-      const { openId, appId, name } = payload as Record<string, unknown>;
+      const { openId, appId, name, sv } = payload as Record<string, unknown>;
 
       if (!isNonEmptyString(openId) || !isNonEmptyString(appId) || !isNonEmptyString(name)) {
         console.warn("[Auth] Session payload missing required fields");
@@ -193,6 +199,7 @@ class SDKServer {
         openId,
         appId,
         name,
+        ...(typeof sv === "number" ? { sv } : {}),
       };
     } catch {
       console.warn("[Auth] Session verification failed");
@@ -223,6 +230,7 @@ class SDKServer {
   }
 
   async authenticateRequest(req: Request): Promise<AuthenticatedUser> {
+    if (!ENV.cookieSecret) await ensureSessionSecret().catch(() => undefined); // a server that started before its database
     // Regular authentication flow
     const authHeader = req.headers.authorization || req.headers.Authorization;
     let token: string | undefined;
@@ -249,6 +257,12 @@ class SDKServer {
     const sessionUserId = session.openId;
     const signedInAt = new Date();
     let user = await db.getUserByOpenId(sessionUserId);
+
+    // Venue accounts: a password change, desk reset or deletion ends every older session (and they never sync from OAuth).
+    if (sessionUserId.startsWith("local:")) {
+      const current = user ? await localSessionVersion(user.id) : null;
+      if (!user || current === null || session.sv !== current) throw ForbiddenError("Session ended");
+    }
 
     // If user not in DB, sync from OAuth server automatically
     if (!user) {

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import { ensureSessionSecret } from "../auth/secret";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
@@ -14,6 +15,10 @@ import { registerWifiRoutes } from "../wifi/http";
 async function startServer() {
   const app = express();
   const server = createServer(app);
+  // Client addresses (rate limits): 0 = direct connections (a venue PC on the LAN). Behind a proxy set TRUST_PROXY to
+  // the exact number of proxy hops; "true" would let any client fake its address with X-Forwarded-For.
+  const proxyHops = Number(process.env.TRUST_PROXY ?? 0);
+  if (Number.isInteger(proxyHops) && proxyHops > 0) app.set("trust proxy", proxyHops);
 
   app.use(createCorsMiddleware());
   app.use(clearLegacySessionCookie());
@@ -39,6 +44,10 @@ async function startServer() {
   );
 
   const port = parseInt(process.env.PORT || "3000");
+  // Venue accounts need a session signing secret: JWT_SECRET, or one generated once and kept in the database.
+  const secret = await ensureSessionSecret().catch((error) => { console.error("[auth] session secret unavailable", error instanceof Error ? error.message : error); return "unavailable" as const; });
+  console.log(`[auth] session secret: ${secret === "env" ? "from JWT_SECRET" : secret === "unavailable" ? "missing (no database yet)" : "kept in the database"}`);
+
   server.listen(port, () => {
     console.log("[api] server listening");
     startWorkspaceSweeper();

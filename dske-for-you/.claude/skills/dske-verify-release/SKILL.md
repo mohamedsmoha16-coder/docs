@@ -70,6 +70,7 @@ into a fake SPA.
   builds the emulator copy; `pnpm android:lab` installs it and drives first launch like a customer (server address →
   keyboard → connect → home) by reading the screen with uiautomator. It fails on an `[api] … failed` log line, an error
   card, Arabic text that does not start on the right (measured in screenshot pixels), or a keyboard over the field.
+  It then signs up a new venue account (mobile + password) and checks the signed-in home.
   Screenshots land in `dist/android/lab/`. Phone APKs (arm64) are built and sent only after the lab passes.
 - Failed calls on a phone: `adb logcat -s ReactNativeJS:W | grep "\[api\]"` (procedure + message, never data).
 - What the lab found that web tests could not: (1) RN on Android/iOS flips textAlign left/right inside RTL, so the

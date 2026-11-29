@@ -50,7 +50,6 @@ export default function HomeScreen() {
           <Row><Text style={{ color: c.copperLight, fontSize: 13, fontWeight: "800" }}>{status}</Text></Row>
           <Button label={t("signIn")} icon="log-in-outline" onPress={() => void account.signIn()} loading={account.loading} />
         </HeroCard>
-        {account.signInError ? <Notice text={t("loginUnavailable")} tone="warning" /> : null}
         {catalog.error ? <Notice text={err(catalog.error)} tone="error" action={t("retry")} onAction={() => void catalog.refetch()} /> : null}
         {spaces.length ? <PriceList spaces={spaces} /> : catalog.isLoading ? <Loading text={t("loading")} /> : null}
       </Screen>

@@ -51,6 +51,17 @@ export const WORKSPACE_ERRORS = [
   "owner_only",
   "api_url_not_https",
   "invalid_table",
+  "invalid_name",
+  "weak_password",
+  "phone_taken",
+  "wrong_login",
+  "login_locked",
+  "server_not_configured",
+  "no_password_login",
+  "reset_forbidden",
+  "account_exists",
+  "invalid_reset_code",
+  "delete_forbidden",
 ] as const;
 
 export type WorkspaceErrorCode = (typeof WORKSPACE_ERRORS)[number];

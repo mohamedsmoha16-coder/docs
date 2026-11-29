@@ -115,5 +115,27 @@ const failures = adb("logcat", "-d", "-s", "ReactNativeJS:W").split("\n").filter
 check("no API call failed on the phone", failures.length === 0, failures.slice(0, 3).join(" | "));
 check("the price list from the server is shown", !!find(els, /\d+ ج|EGP \d/)); // \b is ASCII-only in JS: never after Arabic
 
+// A new customer signs up with a venue account (mobile number + password) and lands on the signed-in home.
+const tap = (el) => adb("shell", "input", "tap", String(el.x), String(el.y));
+const type = (text) => adb("shell", "input", "text", text.replace(/ /g, "%s"));
+const phone = `0109${String(Date.now()).slice(-7)}`;
+tap(find(els, /^تسجيل الدخول$|^Sign in$/));
+els = await waitFor(/حساب جديد|New account/, 60);
+check("sign-in opens the venue account screen", !!els);
+tap(find(els, /حساب جديد|New account/));
+await sleep(2500);
+const fields = screen().filter((e) => /EditText/.test(e.cls)).sort((a, b) => a.top - b.top); // name, mobile, password
+for (const [field, value] of [[fields[0], "Lab Customer"], [fields[1], phone], [fields[2], "lab-pass-2026"]]) {
+  tap(field);
+  await sleep(1500);
+  type(value);
+}
+shot("04-sign-up");
+adb("shell", "input", "keyevent", "66"); // "go" on the password field submits
+els = await waitFor(/أهلاً Lab|Hello Lab/, 90);
+shot("05-signed-in");
+check("the new account is signed in and greeted on the home screen", !!els);
+check("signing up made no failed API call", !adb("logcat", "-d", "-s", "ReactNativeJS:W").includes("[api]"));
+
 console.log(`android lab: ${pass} passed, ${fail} failed — screenshots in ${OUT}/`);
 process.exit(fail > 0 ? 1 : 0);

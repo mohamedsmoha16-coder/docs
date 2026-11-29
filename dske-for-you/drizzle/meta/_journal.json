@@ -57,6 +57,13 @@
       "when": 1795876004902,
       "tag": "0007_expand_session_table",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1795976028328,
+      "tag": "0008_expand_local_logins",
+      "breakpoints": true
     }
   ]
 }

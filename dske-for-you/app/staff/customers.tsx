@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 
 import { Badge, Button, Card, Chip, EmptyState, Field, Header, HeroCard, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { CustomerSearch, LiveFloor } from "@/components/staff/floor";
+import { PasswordReset } from "@/components/staff/password-reset";
 import { Scanner } from "@/components/staff/scanner";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -58,6 +59,7 @@ export default function CustomersScreen() {
           {p.studentStatus === "verified"
             ? <Button label={t("removeStudent")} variant="onBrand" size="md" icon="close-circle-outline" loading={setStudent.isPending} onPress={() => setStudent.mutate({ checkinId: p.checkinId, verified: false })} />
             : <Button label={t("verifyStudent")} variant="onBrand" size="md" icon="school-outline" loading={setStudent.isPending} onPress={() => setStudent.mutate({ checkinId: p.checkinId, verified: true })} />}
+          <PasswordReset checkinId={p.checkinId} phone={p.phone} />
           {p.session ? (
             <Button label={t("endFor")} icon="stop-circle-outline" loading={closeFor.isPending} onPress={() => closeFor.mutate({ checkinId: p.checkinId })} />
           ) : (

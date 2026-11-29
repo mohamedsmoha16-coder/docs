@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useId, type ReactNode } from "react";
-import { ActivityIndicator, Platform, Pressable, Text, TextInput, View, type KeyboardTypeOptions, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, TextInput, View, type KeyboardTypeOptions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { useColors } from "@/hooks/use-colors";
@@ -117,9 +117,13 @@ export function Stepper({ value, onChange, max = 50, labelMore, labelLess }: { v
   );
 }
 
-export function Field({ label, value, onChangeText, placeholder, keyboardType, error, hint, autoCapitalize = "none", onFocus, onBlur, onSubmit, trailing, ltr }: {
+export function Field({ label, value, onChangeText, placeholder, keyboardType, error, hint, autoCapitalize = "none", onFocus, onBlur, onSubmit, trailing, ltr, secure, autoComplete }: {
   label: string; value: string; onChangeText: (v: string) => void; placeholder?: string; keyboardType?: KeyboardTypeOptions; error?: string | null; hint?: string;
-  autoCapitalize?: "none" | "characters"; onFocus?: () => void; onBlur?: () => void; trailing?: ReactNode; ltr?: boolean;
+  autoCapitalize?: "none" | "characters" | "words"; onFocus?: () => void; onBlur?: () => void; trailing?: ReactNode; ltr?: boolean;
+  /** Password entry (hidden text). */
+  secure?: boolean;
+  /** Lets the phone's password manager and autofill help ("tel", "name", "password", "new-password"). */
+  autoComplete?: TextInputProps["autoComplete"];
   /** The keyboard's action key ("go") runs this — the screen's button can sit under the keyboard on small phones. */
   onSubmit?: () => void;
 }) {
@@ -139,6 +143,8 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, e
           autoCorrect={false}
           onFocus={onFocus}
           onBlur={onBlur}
+          secureTextEntry={secure}
+          autoComplete={autoComplete}
           returnKeyType={onSubmit ? "go" : undefined}
           onSubmitEditing={onSubmit}
           accessibilityLabel={label}

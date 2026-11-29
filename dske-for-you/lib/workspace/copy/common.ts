@@ -12,7 +12,6 @@ export const commonCopy = {
   serverChange: { ar: "تغيير السيرفر", en: "Change server" },
   signInTitle: { ar: "سجّل دخولك علشان تبدأ", en: "Sign in to get started" },
   signInBody: { ar: "السيشن والطلبات والدفع بتتحفظ على حسابك بأمان، ومحدش يقدر يدفع أو يأكد باسمك.", en: "Sessions, orders and payments are saved to your account — nobody can pay or confirm in your name." },
-  loginUnavailable: { ar: "تسجيل الدخول مش متاح في النسخة دي.", en: "Sign-in isn't available in this build." },
   loading: { ar: "جارٍ التحميل…", en: "Loading…" },
   retry: { ar: "حاول تاني", en: "Try again" },
   offline: { ar: "مفيش اتصال بالسيرفر — ولا عملية اتبعتت.", en: "Can't reach the server — nothing was sent." },

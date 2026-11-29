@@ -26,6 +26,8 @@ const env = {
 export const OAUTH_PORTAL_URL = env.portal;
 export const OAUTH_SERVER_URL = env.server;
 export const APP_ID = env.appId;
+/** The external (Manus) login is configured in this build. Venue accounts (mobile + password) always work. */
+export const EXTERNAL_LOGIN = Boolean(env.portal && env.appId);
 export const OWNER_OPEN_ID = env.ownerId;
 export const OWNER_NAME = env.ownerName;
 export const API_BASE_URL = env.apiBaseUrl;

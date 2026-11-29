@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { Badge, Button, Card, Field, Header, HeroCard, Notice, Row, Screen, Segmented, SectionTitle, useFlash, useT } from "@/components/dske";
+import { ChangePassword } from "@/components/account/change-password";
 import { useColors } from "@/hooks/use-colors";
 import { forgetServerAddress, serverAddress } from "@/lib/server-address";
 import { hidesStaff } from "@/lib/app-variant";
@@ -51,7 +52,6 @@ export default function ProfileScreen() {
           <Text style={{ color: c.onBrandMuted, fontSize: 15, lineHeight: 22, textAlign: align }}>{t("signInBody")}</Text>
           <Button label={t("signIn")} icon="log-in-outline" onPress={() => void account.signIn()} />
         </HeroCard>
-        {account.signInError ? <Notice text={t("loginUnavailable")} tone="warning" /> : null}
         {preferences}
       </Screen>
     );
@@ -111,6 +111,7 @@ export default function ProfileScreen() {
         )}
       </Card>
 
+      {user.loginMethod === "phone" ? <ChangePassword /> : null}
       {preferences}
       {serverAddress() ? <Button label={`${t("serverChange")} · ${serverAddress()}`} variant="secondary" size="md" icon="server-outline" onPress={() => void forgetServerAddress()} /> : null}
       <Button label={t("signOut")} variant="danger" icon="log-out-outline" onPress={() => void account.signOut()} />
