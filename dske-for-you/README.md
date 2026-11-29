@@ -55,13 +55,16 @@ Integration tests run against a real MySQL/MariaDB and refuse any database whose
 - `.claude/` + `CLAUDE.md` + `DSKE_MASTER.md` — the engineering kit (locked decisions, skills, `dske-ops` MCP server, hooks).
 - `TODO.md` — status per area and the decisions still needed from the owner.
 
-## Internet control (MikroTik, no venue computer)
+## Internet control (MikroTik; the router enforces it, no computer needed for that)
 The router enforces access itself (Hotspot with local users) and syncs with `POST /api/wifi/sync` every 15 s over
 outbound HTTPS. API unreachable = nothing changes on the router: seated customers keep internet up to their limit,
 emergency codes keep working, and a router-local scheduler removes session users at closing.
-1. Set `PUBLIC_API_URL=https://…` on the API server.
+1. Hosted server: set `PUBLIC_API_URL=https://…`. Venue PC (no domain): nothing to set. The PC issues its own
+   certificates (`server/wifi/venue-tls.ts`, `data/tls`) and serves the router on `ROUTER_HTTPS_PORT` (3443). The
+   script installs that CA on the router, so certificate checking stays on. Open Admin at the PC's network address.
 2. Admin → Internet & router → "New router key + script" (owner only; the key is shown once) → paste in WinBox in Safe Mode.
 3. Validate on the real router, then the owner turns internet control on. It is OFF by default.
+Lab: `pnpm router:lab` (hosted) or `LAB_MODE=venue … pnpm router:lab` (see the `dske-router-lab` skill).
 Protocol: `shared/wifi/protocol.ts`. Router simulator and chaos tests: `tests/helpers/router-sim.ts`, `tests/integration/wifi*.test.ts`.
 
 ## Three apps from one codebase
