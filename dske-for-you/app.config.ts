@@ -113,7 +113,9 @@ const config: ExpoConfig = {
   },
   web: {
     bundler: "metro",
-    output: "static",
+    // Venue server (`pnpm venue:build`): one page, rendered in the browser, so text that depends on the time of day
+    // never mismatches a copy pre-rendered at build time. Hosted web builds keep pre-rendered pages.
+    output: process.env.EXPO_WEB_OUTPUT === "single" ? "single" : "static",
     favicon: "./assets/images/favicon.png",
   },
   plugins: [

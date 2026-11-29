@@ -1,7 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { ensureSessionSecret } from "../auth/secret";
-import { serveWebApp } from "./web-app";
+import { serveWebApp, webAppDir } from "./web-app";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
@@ -21,7 +21,7 @@ async function startServer() {
   const proxyHops = Number(process.env.TRUST_PROXY ?? 0);
   if (Number.isInteger(proxyHops) && proxyHops > 0) app.set("trust proxy", proxyHops);
 
-  app.use(createCorsMiddleware());
+  app.use(createCorsMiddleware(undefined, undefined, webAppDir() !== null)); // same-origin only when we serve the web app
   app.use(clearLegacySessionCookie());
 
   // API inputs are a few KB (codes, amounts, phone numbers); a small cap blocks memory-exhaustion requests.

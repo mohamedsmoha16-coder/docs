@@ -78,9 +78,21 @@ function configuredLocalExpoWebOrigins(): Set<string> {
   return origins;
 }
 
+/** The page and the API share scheme, host and port: the browser's own same-origin request, not cross-origin. */
+function isSameOrigin(origin: string, protocol: string, host: string | undefined) {
+  try {
+    const url = new URL(origin);
+    return !!host && url.protocol === `${protocol}:` && url.host === host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 export function createCorsMiddleware(
   allowedOrigins = trustedExpoWebOrigins(),
   localApiRequest = (hostname: string) => isLoopbackApiHost(hostname),
+  /** Venue mode: this server also serves the web app (server/_core/web-app.ts), so the app's own requests are same-origin. */
+  sameOriginAllowed = false,
 ): RequestHandler {
   return (req, res, next) => {
     const origin = req.headers.origin;
@@ -88,6 +100,12 @@ export function createCorsMiddleware(
 
     // Native Expo requests do not carry Origin and authenticate with a Bearer token.
     if (!origin) {
+      next();
+      return;
+    }
+    // Same-origin needs no CORS headers. A foreign page still sends its own Origin and stays refused, and a rebound
+    // host name cannot carry this address's session cookie, so this grants nothing a direct network client lacks.
+    if (sameOriginAllowed && isSameOrigin(origin, req.protocol, req.headers.host)) {
       next();
       return;
     }

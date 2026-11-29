@@ -5,10 +5,16 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import express, { type Express } from "express";
 
-export function serveWebApp(app: Express): string | null {
+/** The exported web app's folder when there is one (venue mode), else null. */
+export function webAppDir(): string | null {
   const dir = path.resolve(process.env.WEB_DIST ?? "dist/web");
+  return existsSync(path.join(dir, "index.html")) ? dir : null;
+}
+
+export function serveWebApp(app: Express): string | null {
+  const dir = webAppDir();
+  if (!dir) return null;
   const index = path.join(dir, "index.html");
-  if (!existsSync(index)) return null;
   app.use(express.static(dir, {
     extensions: ["html"],
     setHeaders: (res, file) => {
