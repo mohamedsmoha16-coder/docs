@@ -77,16 +77,19 @@ export function ConfirmSheet({ visible, title, body, confirmLabel, cancelLabel, 
   const { align, dir } = useT();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable onPress={onCancel} accessibilityRole="button" accessibilityLabel={cancelLabel} style={{ flex: 1, backgroundColor: alpha(c.brandDeep, 0.55), justifyContent: "flex-end" }}>
-        <Pressable onPress={() => undefined} style={{ backgroundColor: c.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, paddingBottom: 34, gap: 14, direction: dir, maxWidth: 640, width: "100%", alignSelf: "center" }}>
+      <View style={{ flex: 1, justifyContent: "flex-end" }}>
+        {/* Tap outside to close. A sibling of the sheet, not its parent: on the web a parent "button" around the sheet's
+            buttons is invalid HTML (nested <button>). Screen readers use the sheet's own cancel button instead. */}
+        <Pressable onPress={onCancel} disabled={loading} accessible={false} importantForAccessibility="no" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: alpha(c.brandDeep, 0.55) }} />
+        <View accessibilityViewIsModal style={{ backgroundColor: c.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 22, paddingBottom: 34, gap: 14, direction: dir, maxWidth: 640, width: "100%", alignSelf: "center" }}>
           <View style={{ alignSelf: "center", width: 44, height: 5, borderRadius: 3, backgroundColor: c.border }} />
           <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: "900", color: c.foreground, textAlign: align }}>{title}</Text>
           {body ? <Text style={{ fontSize: 15, lineHeight: 23, color: c.muted, textAlign: align }}>{body}</Text> : null}
           {children}
           <Button label={confirmLabel} onPress={onConfirm} variant={danger ? "danger" : "primary"} loading={loading} />
           <Button label={cancelLabel} onPress={onCancel} variant="secondary" disabled={loading} />
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }

@@ -18,12 +18,28 @@ let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : ` (${detail})`}`); ok ? pass++ : fail++; };
 
 /** On-screen elements: text, accessibility label, class and centre point. */
-function screen() {
+function dump() {
   adb("shell", "uiautomator", "dump", "/sdcard/ui.xml");
   const xml = adb("exec-out", "cat", "/sdcard/ui.xml");
   return [...xml.matchAll(/<node [^>]*?text="([^"]*)"[^>]*?class="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].map(
     ([, text, cls, desc, x1, y1, x2, y2]) => ({ text, desc, cls, top: +y1, bottom: +y2, x: (+x1 + +x2) >> 1, y: (+y1 + +y2) >> 1 }),
   );
+}
+// A software-CPU emulator sometimes freezes its own System UI ("isn't responding"). That dialog belongs to Android,
+// not to us: press "Wait" and look again. If our app is the one not responding, that is a real failure.
+const frozen = [];
+function screen() {
+  for (let i = 0; i < 4; i++) {
+    const els = dump();
+    const anr = els.find((e) => /isn.t responding|لا يستجيب/.test(e.text));
+    if (!anr) return els;
+    if (/Dske/.test(anr.text)) frozen.push(anr.text);
+    const wait = els.find((e) => /^(Wait|انتظار)$/.test(e.text));
+    if (!wait) return els;
+    adb("shell", "input", "tap", String(wait.x), String(wait.y));
+    execFileSync("sleep", ["3"]);
+  }
+  return dump();
 }
 const find = (els, re) => els.find((e) => re.test(e.text) || re.test(e.desc));
 async function waitFor(re, seconds = 120) {
@@ -137,5 +153,6 @@ shot("05-signed-in");
 check("the new account is signed in and greeted on the home screen", !!els);
 check("signing up made no failed API call", !adb("logcat", "-d", "-s", "ReactNativeJS:W").includes("[api]"));
 
+check("our app never froze (no 'isn't responding' for Dske)", frozen.length === 0, frozen.join(" | "));
 console.log(`android lab: ${pass} passed, ${fail} failed — screenshots in ${OUT}/`);
 process.exit(fail > 0 ? 1 : 0);
