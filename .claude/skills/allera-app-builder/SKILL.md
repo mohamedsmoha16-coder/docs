@@ -33,3 +33,10 @@ A request to create a working product, not a single function. For a single chang
 - Building all screens before any flow works end to end.
 - Declaring the app finished without running it.
 - Deploying without an explicit request.
+
+## Playbook
+- **Scope first (Amazon, Working Backwards):** before any code, write a one-page announcement of the product for its user, plus a short FAQ of the questions that user would ask. Get approval, then build. Source: https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes
+- **Releases (Google SRE, canarying):** roll out to a small share first, for a limited time, then evaluate before widening. Set the widen and rollback criteria before the release. Source: https://sre.google/workbook/canarying-releases/
+- **Performance gate (web.dev, Google):** at the 75th percentile, LCP at or below 2500 ms, INP at or below 200 ms, CLS at or below 0.1. Re-check the thresholds at the source if the date matters. Source: https://web.dev/articles/defining-core-web-vitals-thresholds
+- **APIs (Google AIP):** resource-oriented design, one topic per decision, and a written proposal for each significant change. Source: https://google.aip.dev/
+- **Architecture decisions (AWS ADR):** record each significant decision in `allera/adr/`. Once accepted, an ADR is not edited; a new ADR supersedes it.

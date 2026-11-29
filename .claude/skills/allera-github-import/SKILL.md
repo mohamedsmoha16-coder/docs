@@ -34,3 +34,8 @@ Any request to find or reuse code from GitHub.
 - Copying code with no license.
 - Running a repository's install script before reviewing it.
 - Choosing a repository by stars alone.
+
+## Playbook (OpenSSF Scorecard)
+- Run the OpenSSF Scorecard checks as an automated baseline before the manual health score. OpenSSF is a Linux Foundation project, **not Google**.
+- Scorecard checks are heuristics with known false positives and negatives. A low score is a reason to look closer, not a verdict.
+- Source: https://github.com/ossf/scorecard

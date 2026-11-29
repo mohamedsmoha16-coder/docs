@@ -5,8 +5,8 @@ description: "Discover and import Hugging Face models, datasets, Spaces, and too
 
 # Hugging Face import
 
-## Assumption
-"facehugger" in the user's request is read as **Hugging Face**. This is unconfirmed. Ask the user once to confirm before relying on it for anything beyond Hugging Face work. See `allera/ledger/mistakes.jsonl` M-0001.
+## Naming
+"facehugger" means **Hugging Face**. The user confirmed this (D-009). See `allera/registry/decisions.md`.
 
 ## When to use
 Any request to find, download, or evaluate a model, dataset, Space, or tool skill on Hugging Face.

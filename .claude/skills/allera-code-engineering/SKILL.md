@@ -30,3 +30,11 @@ Any change to source code, tests, build configuration, or repository structure.
 - Editing before reproducing.
 - Large rewrites when a small change is enough.
 - Claiming a fix without running the reproduction.
+
+## Playbook (Google Engineering Practices, official)
+- Review the design first: does the change do what was intended, and does it serve the user? Flag over-engineering and code the system does not use yet.
+- Split a change that is too large to understand into smaller ones.
+- Mark optional style comments with "Nit:" so they are clearly not mandatory.
+- Call out good practice, not only defects.
+- Testing: prefer hermetic tests that carry their own setup and teardown, and run larger end-to-end tests deliberately because they are slower.
+- Source: https://google.github.io/eng-practices/review/reviewer/looking-for.html
