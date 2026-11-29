@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One command for the whole release gate: types, lint, tests (unit + integration when TEST_DATABASE_URL is set),
-// the dske-ops MCP self-test, and dske_audit (fails on any P0). Prints a summary table; exit 1 if any step failed.
+// the dske-ops MCP self-test, dske_audit (fails on any P0), the master-kit check, and the dead-code check (knip). Prints a summary table; exit 1 if any step failed.
 // Run: pnpm gate        With integration tests: TEST_DATABASE_URL=mysql://…/xxx_test pnpm gate
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -13,6 +13,8 @@ const steps = [
   ["mcp self-test", "node", [`${kit}/selftest.mjs`]],
   ["dske_audit", "node", [`${kit}/audit-cli.mjs`, "."]],
   ["master kit", "node", ["scripts/check-master.mjs"]],
+  // quality.no_dead_code (owner, 2026-11-29): unused files, exports or libraries fail. Exceptions live in knip.jsonc.
+  ["dead code", "pnpm", ["-s", "exec", "knip", "--no-progress", "--reporter", "compact"]],
 ];
 
 if (!existsSync(`${kit}/node_modules`)) {

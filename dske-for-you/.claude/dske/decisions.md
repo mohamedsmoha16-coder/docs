@@ -83,6 +83,10 @@
 - release.testing = free first: local debug-signed Android APKs built in the sandbox (`pnpm android:apk`), iPhone via the web app (Add to Home Screen); no Google Play / Apple / EAS account until the owner decides (owner, 2026-11-28)
 - release.icons = six icons in assets/images, no baked rounded corners; logoUrl only as a valid HTTPS URL
 
+## process (binding for the whole session, applied automatically, not up for discussion — owner, 2026-11-29)
+- process.promptmaster = every request from the owner AND every task Claude starts for itself on this project goes through PromptMaster first (rewrite → waste → locks → receipt → execute), prepared against the latest state the hook prints (recent commits + open owner decisions); no step may skip it
+- quality.no_dead_code = no padding: code, files, exports or libraries that nothing uses are replaced with what is correct, or deleted when they have no use; `pnpm gate` fails on them (knip); a flagged item is kept only when verified as used (platform variants, CLI tools) and listed with its reason in knip.jsonc
+
 ## safety
 - safety.secrets = never in code, logs, commits, or prompts; never plant fake keys
 - safety.pii = never log customer phone numbers or names in plain server logs

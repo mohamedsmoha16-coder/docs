@@ -14,6 +14,11 @@ A coworking app that handles cash and wallet money cannot afford "I assumed". Mo
 that names no file, no done-condition, or quietly contradicts something the owner already decided. This loop fixes
 that before work starts, and costs a few lines of output.
 
+## Binding rule (owner, 2026-11-29 — `process.promptmaster`)
+Run this loop for every owner request AND before every task you start for yourself (a new slice, a fix you found, a
+follow-up). Prepare it against the latest state the hook prints (recent commits, open owner decisions) — never against
+memory of an older state. No step skips it. Pair it with `quality.no_dead_code`: what nothing uses is removed or replaced.
+
 ## The loop (run it, then do the work in the same turn)
 
 1. **Read** the raw request and the hook's `Signals:` block.

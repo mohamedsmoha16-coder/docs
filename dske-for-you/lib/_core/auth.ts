@@ -64,32 +64,6 @@ export async function removeSessionToken(): Promise<void> {
   }
 }
 
-export async function getUserInfo(): Promise<User | null> {
-  try {
-    console.log("[Auth] Getting user info...");
-
-    let info: string | null = null;
-    if (Platform.OS === "web") {
-      // Use localStorage for web
-      info = window.localStorage.getItem(USER_INFO_KEY);
-    } else {
-      // Use SecureStore for native
-      info = await SecureStore.getItemAsync(USER_INFO_KEY);
-    }
-
-    if (!info) {
-      console.log("[Auth] No user info found");
-      return null;
-    }
-    const user = JSON.parse(info);
-    console.log("[Auth] User info retrieved");
-    return user;
-  } catch {
-    console.error("[Auth] Failed to get user info");
-    return null;
-  }
-}
-
 export async function setUserInfo(user: User): Promise<void> {
   try {
     console.log("[Auth] Setting user info...");

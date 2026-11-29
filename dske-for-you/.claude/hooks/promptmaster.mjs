@@ -3,6 +3,7 @@
 // 1) Applies `lock: key = value` / `unlock key` when it is the first line of the prompt.
 // 2) Blocks prompts that contain a secret (exit 2: the prompt is erased and never reaches the model).
 // 3) Prints the locked decisions + the waste/lock signals it found; Claude Code adds stdout to the context.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -61,9 +62,27 @@ const SIGNALS = [
 ];
 for (const [re, msg] of SIGNALS) if (re.test(p)) notes.push(msg);
 
+// The latest state, so every request (and every task Claude starts for itself) is prepared against what was reached:
+// the last commits and the owner decisions still open in TODO.md. Never fails the hook.
+function latestState() {
+  const out = [];
+  try {
+    const log = execFileSync("git", ["log", "-3", "--format=%h %s"], { cwd: root, encoding: "utf8", timeout: 3000 }).trim();
+    if (log) out.push("Latest commits:", ...log.split("\n").map((l) => `  • ${l}`));
+  } catch { /* not a git checkout: skip */ }
+  try {
+    const todo = fs.readFileSync(path.join(root, "TODO.md"), "utf8");
+    const open = (todo.split("## قرارات مطلوبة من المالك")[1] ?? "").split("\n").filter((l) => /^\d+\. /.test(l));
+    if (open.length) out.push(`Owner decisions still open (TODO.md): ${open.length}`);
+  } catch { /* no TODO.md: skip */ }
+  return out;
+}
+
 console.log([
   "[DSKE PromptMaster — automatic]",
   "Apply the dske-promptmaster skill now: rewrite → audit waste → check locks → receipt (≤5 lines) → execute.",
+  "Binding (process.promptmaster): also run it before every task you start for yourself; no step skips it.",
+  ...latestState(),
   ...(notes.length ? ["Signals:", ...notes.map((n) => `  • ${n}`)] : ["Signals: none"]),
   `Locked decisions (${path.relative(root, file)}):`,
   ...decisions,

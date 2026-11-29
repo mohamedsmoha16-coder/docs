@@ -1,0 +1,37 @@
+// Dead-code check for `pnpm gate` (owner decision quality.no_dead_code): unused files, exports and libraries fail.
+// Anything listed below was checked by hand and is really used; each entry says why.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "app/**/*.{ts,tsx}",
+    "server/_core/index.ts",
+    "scripts/**/*.{ts,mjs,js}",
+    "tests/**/*.ts",
+    ".claude/**/*.mjs",
+    "drizzle.config.ts",
+    "app.config.ts",
+    "theme.config.js",
+    "tailwind.config.js",
+    "babel.config.js",
+    "metro.config.js"
+  ],
+  "project": ["**/*.{ts,tsx,mjs,js}"],
+  "ignore": [
+    "reference/**", // locked: read-only reference material (product.reference)
+    "dist/**",
+    "android/**",
+    "ios/**",
+    "components/ui/icon-symbol.ios.tsx", // iPhone version of icon-symbol.tsx (picked by Metro by file extension)
+    "hooks/use-color-scheme.web.ts" // web version of use-color-scheme.ts (picked by Metro by file extension)
+  ],
+  "ignoreDependencies": [
+    "expo-keep-awake", // installed for expo itself (expo lists it as a dependency)
+    "@expo/ngrok", // used by the Expo CLI for `expo start --tunnel`, never imported
+    "@modelcontextprotocol/sdk", // the dske-ops MCP kit has its own package.json under .claude/mcp/dske-ops
+    "babel-preset-expo", // ships with expo; babel.config.js names it
+    "playwright", // preinstalled in the build environment for scripts/make-icons.ts
+    "expo-updates" // inferred by knip from Expo config defaults; not referenced and not needed
+  ],
+  "drizzle": false, // drizzle.config.ts needs DATABASE_URL; it is listed as an entry above instead
+  "ignoreExportsUsedInFile": true // an export used inside its own file is real code, not padding
+}

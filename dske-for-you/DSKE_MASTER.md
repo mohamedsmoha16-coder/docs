@@ -157,10 +157,12 @@ nothing claimed that was not run, and the owner's decisions treated as law until
 
 When two sources conflict, say so in one line, follow the higher one, and record the conflict in `TODO.md`.
 
-## PromptMaster runs on every request
-A UserPromptSubmit hook prints `[DSKE PromptMaster — automatic]` with signals and the locks. For any non-trivial
-request, load the `dske-promptmaster` skill and run its loop before touching files. A `LOCK CONFLICT` signal means:
-stop, show the conflict and the lock, offer the closest compliant option, and wait.
+## PromptMaster runs on every request — and on every task you start yourself (binding: process.promptmaster)
+A UserPromptSubmit hook prints `[DSKE PromptMaster — automatic]` with the latest commits, the open owner decisions,
+signals and the locks. Load the `dske-promptmaster` skill and run its loop before touching files. The owner made this
+binding for the whole session (2026-11-29): it also applies to every slice or step you decide to start on your own —
+print its receipt first, against the latest state. A `LOCK CONFLICT` signal means: stop, show the conflict and the lock,
+offer the closest compliant option, and wait.
 
 ## Skills — load the one that matches before you start
 | Work touches… | Skill |
@@ -192,7 +194,8 @@ stop, show the conflict and the lock, offer the closest compliant option, and wa
 
 ## How a slice is done
 1. Pick the next slice from `DSKE_MASTER.md` §10 / `TODO.md`. State the intended diff in 3-5 bullets.
-2. Implement in small files (target ≤150 lines; split before 300). No abstraction without 3 real uses.
+2. Implement in small files (target ≤150 lines; split before 300). No abstraction without 3 real uses. No padding
+   (quality.no_dead_code): nothing unused stays — the gate's knip step fails on unused files, exports or libraries.
 3. Run `pnpm gate` (types, lint, tests, MCP self-test, `dske_audit`; set `TEST_DATABASE_URL` for the integration
    suites). Add or update a test for every rule you touched.
 4. For money, session, or permission diffs, have an independent reviewer subagent read the diff before you commit.
@@ -296,6 +299,10 @@ server read this file.
 - release.testing = free first: local debug-signed Android APKs built in the sandbox (`pnpm android:apk`), iPhone via the web app (Add to Home Screen); no Google Play / Apple / EAS account until the owner decides (owner, 2026-11-28)
 - release.icons = six icons in assets/images, no baked rounded corners; logoUrl only as a valid HTTPS URL
 
+## process (binding for the whole session, applied automatically, not up for discussion — owner, 2026-11-29)
+- process.promptmaster = every request from the owner AND every task Claude starts for itself on this project goes through PromptMaster first (rewrite → waste → locks → receipt → execute), prepared against the latest state the hook prints (recent commits + open owner decisions); no step may skip it
+- quality.no_dead_code = no padding: code, files, exports or libraries that nothing uses are replaced with what is correct, or deleted when they have no use; `pnpm gate` fails on them (knip); a flagged item is kept only when verified as used (platform variants, CLI tools) and listed with its reason in knip.jsonc
+
 ## safety
 - safety.secrets = never in code, logs, commits, or prompts; never plant fake keys
 - safety.pii = never log customer phone numbers or names in plain server logs
@@ -329,6 +336,11 @@ description: >-
 A coworking app that handles cash and wallet money cannot afford "I assumed". Most wasted turns come from a request
 that names no file, no done-condition, or quietly contradicts something the owner already decided. This loop fixes
 that before work starts, and costs a few lines of output.
+
+## Binding rule (owner, 2026-11-29 — `process.promptmaster`)
+Run this loop for every owner request AND before every task you start for yourself (a new slice, a fix you found, a
+follow-up). Prepare it against the latest state the hook prints (recent commits, open owner decisions) — never against
+memory of an older state. No step skips it. Pair it with `quality.no_dead_code`: what nothing uses is removed or replaced.
 
 ## The loop (run it, then do the work in the same turn)
 
@@ -1422,6 +1434,7 @@ pasted; otherwise prints the locks and signals that Claude Code adds to the cont
 // 1) Applies `lock: key = value` / `unlock key` when it is the first line of the prompt.
 // 2) Blocks prompts that contain a secret (exit 2: the prompt is erased and never reaches the model).
 // 3) Prints the locked decisions + the waste/lock signals it found; Claude Code adds stdout to the context.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -1480,9 +1493,27 @@ const SIGNALS = [
 ];
 for (const [re, msg] of SIGNALS) if (re.test(p)) notes.push(msg);
 
+// The latest state, so every request (and every task Claude starts for itself) is prepared against what was reached:
+// the last commits and the owner decisions still open in TODO.md. Never fails the hook.
+function latestState() {
+  const out = [];
+  try {
+    const log = execFileSync("git", ["log", "-3", "--format=%h %s"], { cwd: root, encoding: "utf8", timeout: 3000 }).trim();
+    if (log) out.push("Latest commits:", ...log.split("\n").map((l) => `  • ${l}`));
+  } catch { /* not a git checkout: skip */ }
+  try {
+    const todo = fs.readFileSync(path.join(root, "TODO.md"), "utf8");
+    const open = (todo.split("## قرارات مطلوبة من المالك")[1] ?? "").split("\n").filter((l) => /^\d+\. /.test(l));
+    if (open.length) out.push(`Owner decisions still open (TODO.md): ${open.length}`);
+  } catch { /* no TODO.md: skip */ }
+  return out;
+}
+
 console.log([
   "[DSKE PromptMaster — automatic]",
   "Apply the dske-promptmaster skill now: rewrite → audit waste → check locks → receipt (≤5 lines) → execute.",
+  "Binding (process.promptmaster): also run it before every task you start for yourself; no step skips it.",
+  ...latestState(),
   ...(notes.length ? ["Signals:", ...notes.map((n) => `  • ${n}`)] : ["Signals: none"]),
   `Locked decisions (${path.relative(root, file)}):`,
   ...decisions,

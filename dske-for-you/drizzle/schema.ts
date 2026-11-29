@@ -213,15 +213,7 @@ export const workspaceSettings = mysqlTable("workspace_settings", {
   updatedById: int("updatedById"),
 });
 
-export type WorkspaceWifiCode = typeof workspaceWifiCodes.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-export type WorkspaceCustomer = typeof workspaceCustomers.$inferSelect;
-export type WorkspaceSpace = typeof workspaceSpaces.$inferSelect;
 export type WorkspaceSession = typeof workspaceSessions.$inferSelect;
-export type WorkspaceOrder = typeof workspaceOrders.$inferSelect;
 export type WorkspaceCheckout = typeof workspaceCheckouts.$inferSelect;
-export type WorkspaceDayPass = typeof workspaceDayPasses.$inferSelect;
-export type WorkspacePayment = typeof workspacePayments.$inferSelect;
-export type WorkspaceBooking = typeof workspaceBookings.$inferSelect;
-export type WorkspaceAlert = typeof workspaceAlerts.$inferSelect;

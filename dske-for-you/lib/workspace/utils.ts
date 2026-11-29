@@ -50,19 +50,6 @@ export const statusLine = (hours: HoursRow[], now: Date, language: Language) => 
   return language === "ar" ? "مقفول — بنفتح في أقرب موعد متاح" : "Closed — opens at the next available time";
 };
 
-const FALLBACK_CODE = "WS1.demo-customer-001.000000";
-
-export async function makeCheckinCode(customerId: string): Promise<string> {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle || typeof TextEncoder === "undefined") return FALLBACK_CODE;
-  const digest = await subtle.digest("SHA-256", new TextEncoder().encode(`ws1:${customerId}`));
-  const checksum = [...new Uint8Array(digest)]
-    .slice(0, 3)
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-  return `WS1.${customerId}.${checksum}`;
-}
-
 export function formatClock(milliseconds: number) {
   const seconds = Math.max(0, Math.floor(milliseconds / 1000));
   const pad = (value: number) => String(value).padStart(2, "0");
