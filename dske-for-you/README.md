@@ -10,7 +10,7 @@ Expo + expo-router + React Native · Express + tRPC 11 · Drizzle (MySQL) · Nat
 
 ```bash
 pnpm install                      # then set the variables in the table below
-pnpm db:push                      # applies drizzle/0000…0004 (0004 is additive only)
+pnpm db:push                      # applies drizzle/0000…0008 (every change after 0003 is additive only)
 pnpm db:seed                      # spaces, 20-item menu, wallet receiver — idempotent, never overwrites prices
 pnpm dev:server                   # API on :3000 (sweeper closes overdue sessions and expires QR codes every minute)
 pnpm dev:metro                    # app on :8081 (web) — run as a separate process
@@ -19,9 +19,20 @@ pnpm dev:metro                    # app on :8081 (web) — run as a separate pro
 | Variable | Used for |
 |---|---|
 | `DATABASE_URL` | MySQL connection (required for every API call) |
-| `JWT_SECRET` / `MANUS_JWT_SECRET` | session cookie signing |
-| `MANUS_PROJECT_ID`, `OAUTH_SERVER_URL`, `OWNER_OPEN_ID` | Manus sign-in; the owner's openId signs in with the `owner` role |
+| `JWT_SECRET` / `MANUS_JWT_SECRET` | session signing (optional: without it the server generates one once and keeps it in the database) |
+| `TRUST_PROXY` | exact number of proxy hops in front of the API (default 0: direct connections, as on a venue PC) |
+| `MANUS_PROJECT_ID`, `OAUTH_SERVER_URL`, `OWNER_OPEN_ID` | optional external (Manus) sign-in; venue accounts work without it |
 | `EXPO_PUBLIC_API_BASE_URL` | API origin for the app when it is not derived from the host name |
+
+## Sign-in: venue accounts
+Customers sign up with an Egyptian mobile number + password kept on this server (`server/auth/`; no SMS, no external
+service). The owner account: `pnpm owner:create <mobile> "<name>"` on the server (an existing number needs
+`--promote-existing`). Staff are promoted by the owner in Admin. Forgot password: the desk issues a single-use recovery
+code (15 min); the customer types it with a new password of their own. Password changes sign out older devices.
+
+## Venue server (one computer, one address)
+`pnpm venue:build` (web app as a single page + server bundle) then `pnpm venue:start`: the API and the web app on
+:3000, so Android apps connect to `<pc-ip>:3000` and iPhones open it in Safari. Step-by-step (Arabic): `VENUE_SERVER.md`.
 
 ## Checks
 
@@ -58,7 +69,9 @@ credentials, nothing is submitted automatically): `eas build --profile desk-prev
 Icons for the staff apps: `pnpm icons` writes `assets/images/variants/<app>/`.
 
 ## Free test builds (no accounts)
-`pnpm android:apk customer https://api.example.com` → `dist/android/dske-customer-<date>.apk`, installable on any
-Android phone (allow "install unknown apps"). Same for `desk` and `owner`. iPhone testing: open the web app in Safari →
+`pnpm android:apk customer [https://api.example.com]` → `dist/android/dske-customer-<date>.apk`, installable on any
+Android phone (allow "install unknown apps"); without an address the app asks for the server on first launch. Same for
+`desk` and `owner`. Before sending one: `pnpm android:emulator` + `ABIS=x86_64 pnpm android:apk customer` +
+`pnpm android:lab` (first launch, RTL, keyboard, sign-up, no failed API call). iPhone testing: the web app in Safari →
 Share → Add to Home Screen. Store builds (EAS, Google Play, App Store) come later.
 
