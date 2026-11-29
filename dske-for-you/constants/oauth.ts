@@ -17,7 +17,6 @@ const env = {
   server: extra.oauthServerUrl ?? process.env.EXPO_PUBLIC_OAUTH_SERVER_URL ?? "",
   appId: extra.appId ?? process.env.EXPO_PUBLIC_APP_ID ?? "",
   ownerId: process.env.EXPO_PUBLIC_OWNER_OPEN_ID ?? "",
-  ownerName: process.env.EXPO_PUBLIC_OWNER_NAME ?? "",
   apiBaseUrl: extra.apiBaseUrl ?? process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
   // Each app variant has its own scheme (app.config.ts) so sign-in returns to the app that started it.
   deepLinkScheme: (Array.isArray(Constants.expoConfig?.scheme) ? Constants.expoConfig?.scheme[0] : Constants.expoConfig?.scheme) ?? schemeFromBundleId,
@@ -29,7 +28,6 @@ export const APP_ID = env.appId;
 /** The external (Manus) login is configured in this build. Venue accounts (mobile + password) always work. */
 export const EXTERNAL_LOGIN = Boolean(env.portal && env.appId);
 export const OWNER_OPEN_ID = env.ownerId;
-export const OWNER_NAME = env.ownerName;
 export const API_BASE_URL = env.apiBaseUrl;
 
 /**

@@ -136,13 +136,6 @@ export const MENU_ITEMS: MenuItem[] = [
   { id: "other-3", categoryId: "other", nameAr: "فيوري", nameEn: "Fury", descriptionAr: "", descriptionEn: "", price: 25 },
 ];
 
-export const DEMO_PROFILE: WorkspaceProfile = {
-  name: "زائر مساحة العمل",
-  phone: "01000000000",
-  email: "demo@workspace.invalid",
-  customerType: "student",
-};
-
 export const EGP = (amount: number, language: Language = "ar") => {
   const rounded = Math.round(amount * 100) / 100;
   const value = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);

@@ -55,5 +55,4 @@ export async function rotateRouterKey(actor: { id: number }, apiUrl: string, tru
   return { key, script };
 }
 
-export const wifiEnabledFor = async () => (await getSetting(await requireDb(), WIFI_SETTINGS.enabled)) === "on";
 

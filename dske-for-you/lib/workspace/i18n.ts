@@ -30,4 +30,3 @@ export function errorText(error: unknown, language: Language): string {
   return errorCopy.unknown[language];
 }
 
-export const isUnauthenticated = (error: unknown) => error instanceof Error && error.message === UNAUTHED_ERR_MSG;

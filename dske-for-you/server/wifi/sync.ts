@@ -86,4 +86,3 @@ export async function checkRouterHeartbeat(now = clock.now()) {
   return true;
 }
 
-export { sha256 as hashRouterKey };

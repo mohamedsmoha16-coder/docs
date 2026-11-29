@@ -137,9 +137,3 @@ export async function deleteCustomer(actor: Pick<User, "id" | "role">, checkinId
   });
 }
 
-export async function customerNames(ids: number[]) {
-  if (!ids.length) return new Map<number, string>();
-  const db = await requireDb();
-  const rows = await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, ids));
-  return new Map(rows.map((r) => [r.id, r.name ?? "—"]));
-}
