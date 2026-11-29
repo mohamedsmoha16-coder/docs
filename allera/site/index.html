@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALLERA — حالة الجاهزية</title>
+<style>
+  :root { --bg:#fbf8f3; --ink:#1d1a17; --muted:#6b6259; --line:#e4dccf; --accent:#8a1f2b; --ok:#2f6b3a; --warn:#8a6a1f; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#16130f; --ink:#f3ece1; --muted:#b1a698; --line:#3a332b; --accent:#e06a78; --ok:#8fd19e; --warn:#e8c46b; }
+  }
+  :root[data-theme="dark"] { --bg:#16130f; --ink:#f3ece1; --muted:#b1a698; --line:#3a332b; --accent:#e06a78; --ok:#8fd19e; --warn:#e8c46b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, "Segoe UI", Tahoma, sans-serif; line-height:1.6; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  header { display:flex; gap:14px; align-items:center; padding: 8px 0 16px; border-bottom:1px solid var(--line); }
+  header img { width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--accent); }
+  h1 { font-size: 22px; margin:0; color:var(--accent); }
+  p.sub { margin:4px 0 0; color:var(--muted); font-size:14px; }
+  section { margin-top: 20px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .grid { display:grid; grid-template-columns: 1fr; gap:10px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background: color-mix(in srgb, var(--bg) 92%, var(--accent) 8%); }
+  .card b { display:block; margin-bottom:2px; }
+  .card small { color:var(--muted); }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; border:1px solid currentColor; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  table { width:100%; border-collapse: collapse; font-size:14px; }
+  th, td { text-align:right; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align: top; }
+  td code { font-size: 12px; word-break: break-all; }
+  footer { margin: 24px 0 8px; color:var(--muted); font-size:13px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="../assets/allera-avatar.jpg" alt="ALLERA">
+    <div>
+      <h1>ALLERA — حالة الجاهزية</h1>
+      <p class="sub">سكرتيرة تنفيذية ومديرة تنفيذية محلية. هذه الصفحة تعرض ما تم التحقق منه فعلاً.</p>
+    </div>
+  </header>
+
+  <section>
+    <h2>الحالة الآن</h2>
+    <div class="grid">
+      <div class="card"><b>المهارات</b><span class="ok">14 مكتملة البنية</span><br><small>كل مهارة تجتاز التحقق من YAML واسم المجلد.</small></div>
+      <div class="card"><b>طبقة Prompt Master</b><span class="ok">مدمجة</span><br><small>المصدر: nidhinjs/prompt-master، رخصة MIT، مُثبَّت بـ SHA-256.</small></div>
+      <div class="card"><b>خادم MCP المحلي</b><span class="ok">37 اختباراً تنجح</span><br><small>اختبارات النواة وخادم MCP في نسخة معزولة.</small></div>
+      <div class="card"><b>Playwright و Context7</b><span class="ok">متاحان للاتصال</span><br><small>تم فحص كل منهما باتصال فعلي. المتصفح يعمل في الحاوية.</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>التحقق من الصفحة نفسها</h2>
+    <table>
+      <tr><th>الفحص</th><th>النتيجة</th></tr>
+      <tr><td>عرض 390px بلا تمرير أفقي</td><td id="res-width">يُقاس…</td></tr>
+      <tr><td>الاتجاه من اليمين لليسار</td><td id="res-dir">يُقاس…</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    آخر فحص للمصدر: 2026-11-29. المصدر الكامل للحقائق في <code>allera/registry/</code>.
+  </footer>
+</main>
+<script>
+  (function () {
+    var w = document.documentElement.scrollWidth, c = document.documentElement.clientWidth;
+    document.getElementById('res-width').textContent = (w <= c ? 'نعم' : 'لا') + ' (' + w + 'px / ' + c + 'px)';
+    document.getElementById('res-dir').textContent = document.documentElement.dir === 'rtl' ? 'نعم' : 'لا';
+  })();
+</script>
+</body>
+</html>

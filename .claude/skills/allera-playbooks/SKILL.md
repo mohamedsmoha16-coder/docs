@@ -22,6 +22,8 @@ Before acting, whenever the task matches a situation in `allera/registry/playboo
 | Scoping a new product or app | 9 | Amazon, Working Backwards (PR/FAQ) |
 | Designing an agent or automation | 10 | Anthropic, Building Effective Agents |
 | Web page speed and experience | 11 | web.dev, Core Web Vitals (Google) |
+| Writing developer documentation | 12 | Google Developer Documentation Style Guide |
+| Choosing a library license | 13 | Google Open Source license policy |
 
 ## Steps
 1. Match the task to one row above. If two rows apply, follow both and note the overlap.
