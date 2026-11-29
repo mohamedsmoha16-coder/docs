@@ -62,6 +62,7 @@ export const WORKSPACE_ERRORS = [
   "account_exists",
   "invalid_reset_code",
   "delete_forbidden",
+  "router_address_unknown",
 ] as const;
 
 export type WorkspaceErrorCode = (typeof WORKSPACE_ERRORS)[number];

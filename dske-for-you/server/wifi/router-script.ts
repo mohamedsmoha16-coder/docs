@@ -1,3 +1,5 @@
+import { X509Certificate } from "node:crypto";
+
 import { DEFAULT_HOURS } from "../../lib/workspace/utils";
 import { WIFI_SYNC_SECONDS } from "../../shared/wifi/protocol";
 
@@ -15,7 +17,30 @@ function closingGuardTime() {
  * No venue computer: the router talks to the API itself, outbound HTTPS only (no port forwarding, no static IP).
  * Must be validated on the real router in Safe Mode before customers use it.
  */
-export function routerScript(opts: { apiUrl: string; routerKey: string; openHosts?: string[] }) {
+/**
+ * A venue server without a public domain uses its own CA (server/wifi/venue-tls.ts). The script carries that CA and
+ * installs it, so certificate checking stays on. Only a well-formed PEM with our CA name is accepted: it is pasted
+ * into a RouterOS string, where a quote or "$" would change the script.
+ */
+function trustBlock(pem: string) {
+  if (!/^-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]+-----END CERTIFICATE-----\s*$/.test(pem)) throw new Error("router_script_bad_ca");
+  const cn = /CN=(Dske Venue CA [0-9a-f]{6})/.exec(new X509Certificate(pem).subject)?.[1];
+  if (!cn) throw new Error("router_script_bad_ca");
+  const file = `dske-venue-ca-${cn.slice(-6)}.crt`;
+  const body = pem.trim().replace(/\r/g, "").split("\n").join("\\n");
+  return `
+# This venue's own certificate authority (the server has no public domain). Certificate checking stays on: a server
+# that is not signed by this CA is refused. An older Dske venue CA (a replaced PC) is no longer trusted.
+/certificate remove [find where common-name~"^Dske Venue CA" and common-name!="${cn}"]
+:if ([:len [/certificate find where common-name="${cn}"]] = 0) do={
+  :if ([:len [/file find where name="${file}"]] = 0) do={ /file add name=${file} contents="${body}\\n" }
+  :delay 1s
+  /certificate import file-name=${file} passphrase=""
+}
+`;
+}
+
+export function routerScript(opts: { apiUrl: string; routerKey: string; openHosts?: string[]; trustCaPem?: string }) {
   const base = opts.apiUrl.replace(/\/+$/, "");
   const url = `${base}/api/wifi/sync`;
   // Reachable before a code is typed: the API (the app gets the code from it), plus the app and sign-in hosts.
@@ -32,7 +57,7 @@ export function routerScript(opts: { apiUrl: string; routerKey: string; openHost
 
 /system clock set time-zone-name=Africa/Cairo
 /system ntp client set enabled=yes
-
+${opts.trustCaPem ? trustBlock(opts.trustCaPem) : ""}
 # Hotspot behaviour: code login (username = password = code), remembered for the day, one device per code.
 # (Validated on RouterOS 7.16.2: "find where default=no" matches nothing, so we target each server's own profile.)
 :foreach h in=[/ip hotspot find] do={ /ip hotspot profile set [/ip hotspot profile find where name=[/ip hotspot get $h profile]] login-by=http-pap,cookie http-cookie-lifetime=12h use-radius=no }

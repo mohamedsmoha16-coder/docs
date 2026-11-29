@@ -4,6 +4,7 @@ import { adminProcedure, protectedProcedure, publicProcedure, router, staffProce
 import { acknowledgeAlert, allMenuItems, closeDay, exportPayments, listUsers, ownerOverview, setCapacity, setMenuItem, setRole, setTableCount, setWalletReceiver } from "./admin";
 import { rotateRouterKey, setWifiEnabled, setWifiSsid, wifiStatus } from "../wifi/admin";
 import { createEmergencyCodes, revokeEmergencyCode } from "../wifi/codes";
+import { activeVenueTls } from "../wifi/venue-tls";
 import { automationStatus, setOwnerPush } from "./automation";
 import { cancelBooking, createBooking, myBookings, roomsDay } from "./bookings";
 import { publicCatalog } from "./catalog";
@@ -29,14 +30,25 @@ const ownerProcedure = adminProcedure.use(({ ctx, type, next }) => { guard(staff
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 /** Router key and internet on/off are the owner's alone (admins see status and manage emergency codes). */
 const ownerOnly = (user: { role: string }) => { if (user.role !== "owner") fail("owner_only", "FORBIDDEN"); };
-/** The URL the venue router will call: PUBLIC_API_URL when set, else this request's host. Must be HTTPS. */
-function publicApiUrl(req: { protocol: string; get?: (name: string) => string | undefined; headers: Record<string, unknown> }) {
+/**
+ * Where the venue router will call, always HTTPS. PUBLIC_API_URL when set (a hosted server); else, on a venue PC, this
+ * PC's network address on the venue HTTPS port, with the venue CA the script must install; else this request's host.
+ */
+function routerApi(req: { protocol: string; get?: (name: string) => string | undefined; headers: Record<string, unknown> }): { url: string; caPem?: string } {
   const configured = process.env.PUBLIC_API_URL?.trim();
+  const tls = activeVenueTls();
+  if (!configured && tls) {
+    const asked = (req.get?.("host") ?? "").replace(/:\d+$/, "");
+    const lan = tls.ips.filter((ip) => ip !== "127.0.0.1");
+    const ip = lan.includes(asked) ? asked : lan.length === 1 ? lan[0] : null;
+    if (!ip) fail("router_address_unknown", "PRECONDITION_FAILED"); // opened as localhost on a PC with several networks
+    return { url: `https://${ip}:${tls.port}`, caPem: tls.caPem };
+  }
   const host = req.get?.("x-forwarded-host") ?? req.get?.("host");
   const proto = req.get?.("x-forwarded-proto")?.split(",")[0]?.trim() ?? req.protocol;
   const url = configured || (host ? `${proto}://${host}` : "");
   if (!/^https:\/\//.test(url)) fail("api_url_not_https", "PRECONDITION_FAILED");
-  return url;
+  return { url };
 }
 const checkoutId = z.string().uuid();
 const checkinId = z.string().uuid();
@@ -104,7 +116,7 @@ const adminRouter = router({
   setOwnerPush: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => setOwnerPush(ctx.user, input.on)),
   wifiEnable: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => { ownerOnly(ctx.user); return setWifiEnabled(ctx.user, input.on); }),
   wifiSsid: ownerProcedure.input(z.object({ ssid: z.string().max(40) })).mutation(({ ctx, input }) => setWifiSsid(ctx.user, input.ssid)),
-  wifiRotateKey: ownerProcedure.mutation(({ ctx }) => { ownerOnly(ctx.user); return rotateRouterKey(ctx.user, publicApiUrl(ctx.req)); }),
+  wifiRotateKey: ownerProcedure.mutation(({ ctx }) => { ownerOnly(ctx.user); const api = routerApi(ctx.req); return rotateRouterKey(ctx.user, api.url, api.caPem); }),
   wifiEmergencyCreate: ownerProcedure.input(z.object({ count: z.number().int(), minutes: z.number().int() })).mutation(({ ctx, input }) => createEmergencyCodes(ctx.user, input.count, input.minutes)),
   wifiEmergencyRevoke: ownerProcedure.input(z.object({ id: z.number().int().positive() })).mutation(({ ctx, input }) => revokeEmergencyCode(ctx.user, input.id)),
 });

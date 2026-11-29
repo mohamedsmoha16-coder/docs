@@ -3,6 +3,7 @@ import express from "express";
 import { ensureSessionSecret } from "../auth/secret";
 import { serveWebApp, webAppDir } from "./web-app";
 import { createServer } from "http";
+import { createServer as createHttpsServer } from "https";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
@@ -12,6 +13,7 @@ import { createCorsMiddleware } from "./cors";
 import { clearLegacySessionCookie } from "./cookies";
 import { startWorkspaceSweeper } from "../workspace/sweeper";
 import { registerWifiRoutes } from "../wifi/http";
+import { ensureVenueTls, setActiveVenueTls } from "../wifi/venue-tls";
 
 async function startServer() {
   const app = express();
@@ -56,6 +58,20 @@ async function startServer() {
     console.log("[api] server listening");
     startWorkspaceSweeper();
   });
+
+  // Venue mode: the router reaches this PC over HTTPS with the venue's own certificate (no public domain needed).
+  // VENUE_TLS=on|off overrides; it is on by default when this server serves the web app.
+  if ((process.env.VENUE_TLS ?? (web ? "on" : "off")) === "on") {
+    try {
+      const tls = ensureVenueTls();
+      createHttpsServer({ key: tls.keyPem, cert: tls.certPem }, app).listen(tls.port, () => {
+        setActiveVenueTls(tls);
+        console.log(`[router] HTTPS for the venue router on :${tls.port} — addresses ${tls.ips.join(", ")} — venue CA ${tls.caFingerprint.slice(0, 16)}…`);
+      });
+    } catch (error) {
+      console.error("[router] venue HTTPS not started:", error instanceof Error ? error.message : error);
+    }
+  }
 }
 
 startServer().catch(() => {

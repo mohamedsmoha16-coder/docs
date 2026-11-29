@@ -1,7 +1,11 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { hotspotLoggedInPage, hotspotLoginPage } from "@/server/wifi/login-page";
 import { routerScript } from "@/server/wifi/router-script";
+import { ensureVenueTls } from "@/server/wifi/venue-tls";
 import { COMMAND_LINE_LENGTH, formatCommands, formatRouterReport, isWifiCode, parseCommands, parseRouterReport, type RouterCommand } from "@/shared/wifi/protocol";
 import { RouterSim } from "./helpers/router-sim";
 
@@ -74,6 +78,31 @@ describe("RouterOS script generator", () => {
     // RouterOS 7.16.2 (lab): "find where default=no" matches nothing; every hotspot server's own profile is targeted.
     expect(script.split("\n").filter((l) => !l.trimStart().startsWith("#")).join("\n")).not.toMatch(/default=(no|yes)/);
     expect(script).toContain(":foreach h in=[/ip hotspot find] do={ /ip hotspot profile set");
+  });
+});
+
+describe("router script on a venue PC (own certificate authority, no public domain)", () => {
+  const key = "k".repeat(43);
+  const tls = ensureVenueTls({ dir: mkdtempSync(path.join(tmpdir(), "dske-ca-")), ips: ["127.0.0.1", "192.168.88.20"] });
+  const cn = /CN=(Dske Venue CA [0-9a-f]{6})/.exec(new (require("node:crypto").X509Certificate)(tls.caPem).subject)![1];
+
+  it("installs the venue CA from inside the script, once, and keeps certificate checking on", () => {
+    const script = routerScript({ apiUrl: "https://192.168.88.20:3443", routerKey: key, trustCaPem: tls.caPem });
+    const add = script.split("\n").find((l) => l.includes("/file add name=dske-venue-ca-"))!;
+    expect(add).toContain(`contents="-----BEGIN CERTIFICATE-----\\n`); // one script line; RouterOS turns \n into new lines
+    for (const line of tls.caPem.trim().split(/\r?\n/)) expect(add).toContain(line); // forge writes \r\n; the script drops \r
+    expect(add).not.toMatch(/\r/);
+    expect(script).toContain(`:if ([:len [/certificate find where common-name="${cn}"]] = 0) do={`); // re-pasting is safe
+    expect(script).toContain(`/certificate remove [find where common-name~"^Dske Venue CA" and common-name!="${cn}"]`); // a replaced PC's CA
+    expect(script).toContain("check-certificate=yes-without-crl");
+    expect(script.indexOf("/certificate import")).toBeLessThan(script.indexOf("/tool fetch")); // trusted before first use
+    expect(script).not.toMatch(/:parse|\/system reset|\/file remove|check-certificate=no/);
+  });
+
+  it("refuses certificate text that could change the script, or a CA that is not ours", () => {
+    const bad = [tls.caPem.replace("MII", 'M"II'), tls.caPem.replace("MII", "$MII"), "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n", tls.certPem.replace(/[\s\S]*/, tls.certPem)];
+    for (const pem of bad) expect(() => routerScript({ apiUrl: "https://192.168.88.20:3443", routerKey: key, trustCaPem: pem })).toThrow();
+    expect(routerScript({ apiUrl: "https://api.dske.example", routerKey: key })).not.toContain("/certificate"); // hosted: public CA
   });
 });
 

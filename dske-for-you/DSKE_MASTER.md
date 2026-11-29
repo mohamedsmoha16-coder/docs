@@ -797,6 +797,15 @@ switched on), and the login-page download failed for the same reason.
   refused as a whole, closing guard clears sessions and keeps emergency codes.
 - Outage / damage are simulated by `scripts/router-lab/proxy.mjs`: `touch $LAB_DIR/down` or `$LAB_DIR/corrupt`.
 
+## Venue mode (a venue PC, no public domain)
+The venue server issues its own certificates (`server/wifi/venue-tls.ts`: a CA made once in `data/tls`, a server
+certificate for the PC's addresses) and serves HTTPS for the router on `ROUTER_HTTPS_PORT` (3443). The router script
+embeds that CA and installs it (`/file add` + `/certificate import`, once; older Dske venue CAs removed), so
+`check-certificate=yes-without-crl` stays on. Run: API with `VENUE_TLS=on ROUTER_HTTPS_PORT=3543
+VENUE_TLS_EXTRA_IPS=10.0.2.2 VENUE_TLS_DIR=<dir>`, then `LAB_MODE=venue VENUE_TLS_DIR=<dir> pnpm router:lab`. The router
+trusts nothing beforehand; extra checks: CA installed and trusted, re-paste clean (one CA), the server's own HTTPS port
+reachable with checking on. Probe on 7.16.2 also proved a server not signed by the venue CA is refused.
+
 ## Rules
 - Never point the lab at a production database (`act.ts` refuses).
 - A failing lab check blocks the change, same as a P0 in `dske_audit`. Fix the script, add a unit assertion in

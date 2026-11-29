@@ -24,7 +24,9 @@ async function main() {
   const owner = await labUser("router-lab-owner", "owner");
   const customer = await labUser("router-lab-customer", "user");
   if (cmd === "key") {
-    const { script } = await rotateRouterKey(owner, a!);
+    // Venue mode: the script carries the venue CA, exactly as Admin makes it on a venue PC.
+    const caPem = process.env.LAB_MODE === "venue" ? fs.readFileSync(`${process.env.VENUE_TLS_DIR}/ca.crt`, "utf8") : undefined;
+    const { script } = await rotateRouterKey(owner, a!, caPem);
     await setWifiEnabled(owner, true);
     fs.writeFileSync(b!, script);
   } else if (cmd === "emergency") {

@@ -44,11 +44,11 @@ export async function setWifiSsid(actor: { id: number }, ssid: string) {
 }
 
 /** New router key (the old one stops working at once). The key is shown once, inside the ready-to-paste script. */
-export async function rotateRouterKey(actor: { id: number }, apiUrl: string) {
+export async function rotateRouterKey(actor: { id: number }, apiUrl: string, trustCaPem?: string) {
   const key = randomBytes(32).toString("base64url");
   const openHosts = [process.env.PUBLIC_APP_URL, process.env.MANUS_OAUTH_PORTAL_URL ?? process.env.VITE_OAUTH_PORTAL_URL, process.env.MANUS_OAUTH_API_URL ?? process.env.OAUTH_SERVER_URL]
     .flatMap((u) => { try { return u ? [new URL(u).hostname] : []; } catch { return []; } });
-  const script = routerScript({ apiUrl, routerKey: key, openHosts });
+  const script = routerScript({ apiUrl, routerKey: key, openHosts, trustCaPem });
   const db = await requireDb();
   await putSetting(db, WIFI_SETTINGS.keyHash, sha256(key), actor.id);
   await raiseAlert(db, "router_key_rotated", "critical", { by: actor.id });

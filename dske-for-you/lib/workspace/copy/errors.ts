@@ -49,6 +49,7 @@ export const errorCopy: Record<WorkspaceErrorCode | "unauthenticated" | "forbidd
   invalid_ssid: { ar: "اسم الواي فاي لازم يكون من 2 لـ 32 حرف.", en: "The Wi-Fi name must be 2–32 characters." },
   invalid_emergency_codes: { ar: "من 1 لـ 50 كود، والمدة من 30 دقيقة لـ 12 ساعة.", en: "1–50 codes, 30 minutes to 12 hours each." },
   owner_only: { ar: "العملية دي للمالك بس.", en: "Only the owner can do this." },
+  router_address_unknown: { ar: "افتح «الإدارة» من عنوان الكمبيوتر على الشبكة (مثلًا 192.168.1.20:3000) علشان السكريبت يعرف العنوان اللي الراوتر هيكلمه.", en: "Open Admin from the PC's network address (e.g. 192.168.1.20:3000) so the script knows which address the router should call." },
   api_url_not_https: { ar: "عنوان السيرفر لازم يكون HTTPS علشان الراوتر يتصل بأمان.", en: "The server address must be HTTPS so the router connects securely." },
   invalid_table: { ar: "رقم الترابيزة مش صحيح للمكان ده.", en: "That table number isn't valid here." },
   invalid_name: { ar: "اكتب اسمك (من حرفين لـ 60 حرف).", en: "Enter your name (2 to 60 characters)." },

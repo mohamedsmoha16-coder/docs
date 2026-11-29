@@ -69,3 +69,6 @@ Thumbs.db
 
 # Venue database backups (customer data + the session signing key): never committed
 backups/
+
+# Venue certificates and keys (server/wifi/venue-tls.ts): never committed
+data/
