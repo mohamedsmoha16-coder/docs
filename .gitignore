@@ -106,3 +106,7 @@ tmp/
 
 # Localized content from translation repositories
 translations/
+
+# ALLERA (local state and model weights: never commit)
+allera/state/
+allera/models/
