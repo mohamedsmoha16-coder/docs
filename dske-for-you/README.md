@@ -31,8 +31,10 @@ service). The owner account: `pnpm owner:create <mobile> "<name>"` on the server
 code (15 min); the customer types it with a new password of their own. Password changes sign out older devices.
 
 ## Venue server (one computer, one address)
-`pnpm venue:build` (web app as a single page + server bundle) then `pnpm venue:start`: the API and the web app on
-:3000, so Android apps connect to `<pc-ip>:3000` and iPhones open it in Safari. Step-by-step (Arabic): `VENUE_SERVER.md`.
+`pnpm db:migrate` (apply migrations only; `db:push` also generates them and is for development), `pnpm venue:build`
+(web app as a single page + server bundle), then `pnpm venue:start`: the API and the web app on :3000, so Android apps
+connect to `<pc-ip>:3000` and iPhones open it in Safari. `pnpm venue:backup`: gzip SQL dump into `backups/` (newest 30;
+`BACKUP_DIR`, `BACKUP_KEEP`). Step-by-step (Arabic): `VENUE_SERVER.md`.
 
 ## Checks
 
