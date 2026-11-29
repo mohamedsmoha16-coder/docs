@@ -132,20 +132,21 @@ check("no API call failed on the phone", failures.length === 0, failures.slice(0
 check("the price list from the server is shown", !!find(els, /\d+ ج|EGP \d/)); // \b is ASCII-only in JS: never after Arabic
 
 // A new customer signs up with a venue account (mobile number + password) and lands on the signed-in home.
-const tap = (el) => adb("shell", "input", "tap", String(el.x), String(el.y));
+// A missing element is a failed check (and the lab goes on to its summary), never a crash of the lab itself.
+const tap = (el, what = "the next button") => { if (!el) { check(`found ${what} on screen`, false); return false; } adb("shell", "input", "tap", String(el.x), String(el.y)); return true; };
 const type = (text) => adb("shell", "input", "text", text.replace(/ /g, "%s"));
 const phone = `0109${String(Date.now()).slice(-7)}`;
-tap(find(els, /^تسجيل الدخول$|^Sign in$/));
+tap(find(els ?? [], /^تسجيل الدخول$|^Sign in$/), "the sign-in button");
 els = await waitFor(/حساب جديد|New account/, 60);
 check("sign-in opens the venue account screen", !!els);
-tap(find(els, /حساب جديد|New account/));
+tap(find(els ?? [], /حساب جديد|New account/), "the new-account tab");
 await sleep(2500);
 // Fields move when the keyboard opens (the screen scrolls), so each one is found again with the keyboard closed.
 const hideKeyboard = async () => { if (keyboardTop() !== null) { adb("shell", "input", "keyevent", "4"); await sleep(1500); } };
 for (const [index, value] of [[0, "Lab Customer"], [1, phone], [2, "lab-pass-2026"]]) {
   await hideKeyboard();
   const field = screen().filter((e) => /EditText/.test(e.cls)).sort((a, b) => a.top - b.top)[index]; // name, mobile, password
-  tap(field);
+  tap(field, `sign-up field ${index + 1}`);
   await sleep(1500);
   type(value);
 }
@@ -159,7 +160,7 @@ check("the new account is signed in and greeted on the home screen", !!els);
 check("signing up made no failed API call", !adb("logcat", "-d", "-s", "ReactNativeJS:W").includes("[api]"));
 
 // The Account tab shows which build is on the phone.
-tap(find(screen(), /^حسابي$|^Account$/));
+tap(find(screen(), /^حسابي$|^Account$/), "the Account tab");
 await sleep(4000);
 for (let i = 0; i < 6; i++) { adb("shell", "input", "swipe", "360", "1000", "360", "250", "300"); await sleep(700); } // to the bottom
 els = await waitFor(/رقم البناء|build \d/, 60);
