@@ -44,13 +44,13 @@ describe("copy dictionaries (Arabic source + English)", () => {
   });
 
   it("labels every alert kind the server can raise", () => {
+    // Every server folder, recursively: a new folder (like server/auth) is covered without editing this test.
     const kinds = new Set<string>();
-    for (const sub of ["workspace", "wifi"]) {
-      const dir = join(__dirname, "..", "server", sub);
-      for (const file of readdirSync(dir).filter((f) => f.endsWith(".ts"))) {
-        for (const m of readFileSync(join(dir, file), "utf8").matchAll(/raiseAlert\(\w+, "([a-z_]+)"/g)) kinds.add(m[1]);
-      }
+    const server = join(__dirname, "..", "server");
+    for (const file of readdirSync(server, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts"))) {
+      for (const m of readFileSync(join(server, file), "utf8").matchAll(/raiseAlert\(\w+, "([a-z_]+)"/g)) kinds.add(m[1]);
     }
+    expect(kinds).toContain("login_reset"); // raised in server/auth, outside the folders this test used to scan
     expect(kinds.size).toBeGreaterThan(10);
     expect([...kinds].filter((k) => !(`alert_${k}` in copy))).toEqual([]);
   });
