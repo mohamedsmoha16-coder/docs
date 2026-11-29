@@ -140,12 +140,17 @@ els = await waitFor(/حساب جديد|New account/, 60);
 check("sign-in opens the venue account screen", !!els);
 tap(find(els, /حساب جديد|New account/));
 await sleep(2500);
-const fields = screen().filter((e) => /EditText/.test(e.cls)).sort((a, b) => a.top - b.top); // name, mobile, password
-for (const [field, value] of [[fields[0], "Lab Customer"], [fields[1], phone], [fields[2], "lab-pass-2026"]]) {
+// Fields move when the keyboard opens (the screen scrolls), so each one is found again with the keyboard closed.
+const hideKeyboard = async () => { if (keyboardTop() !== null) { adb("shell", "input", "keyevent", "4"); await sleep(1500); } };
+for (const [index, value] of [[0, "Lab Customer"], [1, phone], [2, "lab-pass-2026"]]) {
+  await hideKeyboard();
+  const field = screen().filter((e) => /EditText/.test(e.cls)).sort((a, b) => a.top - b.top)[index]; // name, mobile, password
   tap(field);
   await sleep(1500);
   type(value);
 }
+const typed = screen().filter((e) => /EditText/.test(e.cls)).sort((a, b) => a.top - b.top).map((e) => e.text);
+check("each sign-up field holds its own value", typed[0] === "Lab Customer" && typed[1] === phone, JSON.stringify(typed));
 shot("04-sign-up");
 adb("shell", "input", "keyevent", "66"); // "go" on the password field submits
 els = await waitFor(/أهلاً Lab|Hello Lab/, 90);

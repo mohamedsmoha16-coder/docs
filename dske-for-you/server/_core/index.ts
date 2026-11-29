@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { ensureSessionSecret } from "../auth/secret";
+import { serveWebApp } from "./web-app";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
@@ -44,6 +45,9 @@ async function startServer() {
   );
 
   const port = parseInt(process.env.PORT || "3000");
+  const web = serveWebApp(app);
+  if (web) console.log(`[web] serving the web app from ${web}`);
+
   // Venue accounts need a session signing secret: JWT_SECRET, or one generated once and kept in the database.
   const secret = await ensureSessionSecret().catch((error) => { console.error("[auth] session secret unavailable", error instanceof Error ? error.message : error); return "unavailable" as const; });
   console.log(`[auth] session secret: ${secret === "env" ? "from JWT_SECRET" : secret === "unavailable" ? "missing (no database yet)" : "kept in the database"}`);
