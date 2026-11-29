@@ -9,6 +9,9 @@ VARIANT="${1:-customer}"; API="${2:-${EXPO_PUBLIC_API_BASE_URL:-}}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$ROOT"
 export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}" ANDROID_SDK_ROOT="${ANDROID_HOME:-/opt/android-sdk}"
 export APP_VARIANT="$VARIANT" NODE_ENV=production EXPO_PUBLIC_API_BASE_URL="$API" CI=1
+# Build number = minutes since 2026-01-01 UTC: always higher than the last build, so a new APK installs over the old
+# one (same debug key) and keeps the phone's sign-in and server address.
+export APP_BUILD_NUMBER="${APP_BUILD_NUMBER:-$(( ($(date -u +%s) - 1767225600) / 60 ))}"
 cp package.json "$ROOT/.package.json.bak"   # expo prebuild rewrites the android/ios scripts; keep ours
 npx expo prebuild --platform android --clean --no-install >/dev/null
 mv -f "$ROOT/.package.json.bak" package.json

@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -115,6 +116,20 @@ export default function ProfileScreen() {
       {preferences}
       {serverAddress() ? <Button label={`${t("serverChange")} · ${serverAddress()}`} variant="secondary" size="md" icon="server-outline" onPress={() => void forgetServerAddress()} /> : null}
       <Button label={t("signOut")} variant="danger" icon="log-out-outline" onPress={() => void account.signOut()} />
+      <AppVersion />
     </Screen>
   );
 }
+
+/** Which build is on this phone (the owner installs many test builds). */
+function AppVersion() {
+  const c = useColors();
+  const { t } = useT();
+  const build = Constants.expoConfig?.android?.versionCode;
+  return (
+    <Text selectable style={{ fontSize: 12, color: c.muted, textAlign: "center" }}>
+      {build && build > 1 ? t("appVersion", { version: Constants.expoConfig?.version ?? "1.0.0", build }) : t("appVersionOnly", { version: Constants.expoConfig?.version ?? "1.0.0" })}
+    </Text>
+  );
+}
+

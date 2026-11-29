@@ -62,6 +62,10 @@ into a fake SPA.
 - Without an api-url the app asks for the server address on first launch (`components/server-setup.tsx`), tests
   `/api/health`, saves it on the phone, and Account > "Change server" resets it. Builds with an https address skip
   this and stay strict about cleartext; builds without one (or with http://) allow a PC on the venue Wi-Fi.
+- Every build gets versionCode = minutes since 2026-01-01 (`APP_BUILD_NUMBER`), shown under Account. All builds are
+  signed with Expo's fixed debug key, so a new APK installs over the old one and keeps the phone's sign-in and server
+  address (the Android lab checks this). That key is public: anyone can sign an app that installs over ours. Before
+  APKs go to customers, sign with a private release key the owner keeps (never generated or stored by Claude).
 - Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
   Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
 

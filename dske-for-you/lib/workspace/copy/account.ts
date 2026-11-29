@@ -29,4 +29,6 @@ export const accountCopy = {
   currentPassword: { ar: "كلمة السر الحالية", en: "Current password" },
   newPassword: { ar: "كلمة السر الجديدة", en: "New password" },
   passwordChanged: { ar: "اتغيرت. أي جهاز تاني كان داخل بحسابك خرج.", en: "Changed. Any other device signed in to your account was signed out." },
+  appVersion: { ar: "الإصدار {version} · رقم البناء {build}", en: "Version {version} · build {build}" },
+  appVersionOnly: { ar: "الإصدار {version}", en: "Version {version}" },
 } as const;

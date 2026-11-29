@@ -76,7 +76,8 @@ Icons for the staff apps: `pnpm icons` writes `assets/images/variants/<app>/`.
 ## Free test builds (no accounts)
 `pnpm android:apk customer [https://api.example.com]` → `dist/android/dske-customer-<date>.apk`, installable on any
 Android phone (allow "install unknown apps"); without an address the app asks for the server on first launch. Same for
-`desk` and `owner`. Before sending one: `pnpm android:emulator` + `ABIS=x86_64 pnpm android:apk customer` +
+`desk` and `owner`. Each build has a higher versionCode and installs over the previous one (same debug key), keeping
+the phone's sign-in; before customers get APKs, sign with a private release key. Before sending one: `pnpm android:emulator` + `ABIS=x86_64 pnpm android:apk customer` +
 `pnpm android:lab` (first launch, RTL, keyboard, sign-up, no failed API call). iPhone testing: the web app in Safari →
 Share → Add to Home Screen. Store builds (EAS, Google Play, App Store) come later.
 

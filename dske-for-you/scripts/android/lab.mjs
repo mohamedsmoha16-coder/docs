@@ -158,6 +158,21 @@ shot("05-signed-in");
 check("the new account is signed in and greeted on the home screen", !!els);
 check("signing up made no failed API call", !adb("logcat", "-d", "-s", "ReactNativeJS:W").includes("[api]"));
 
+// The Account tab shows which build is on the phone.
+tap(find(screen(), /^حسابي$|^Account$/));
+await sleep(4000);
+for (let i = 0; i < 6; i++) { adb("shell", "input", "swipe", "360", "1000", "360", "250", "300"); await sleep(700); } // to the bottom
+els = await waitFor(/رقم البناء|build \d/, 60);
+check("Account shows the version and build number", !!els && !!find(els, /رقم البناء \d+|build \d+/));
+shot("06-account-version");
+
+// An update (the same app installed over itself, as Android does with a newer APK) keeps the phone's data:
+// it opens signed in, without asking for the server address again.
+adb("install", "-r", apk);
+adb("shell", "am", "start", "-W", "-n", `${PKG}/.MainActivity`);
+els = await waitFor(/أهلاً Lab|Hello Lab|عنوان السيرفر|Server address/, 120);
+check("an update keeps the server address and the sign-in", !!els && !!find(els, /أهلاً Lab|Hello Lab/), els ? "" : "nothing on screen");
+shot("07-after-update");
 check("our app never froze (no 'isn't responding' for Dske)", frozen.length === 0, frozen.join(" | "));
 console.log(`android lab: ${pass} passed, ${fail} failed — screenshots in ${OUT}/`);
 process.exit(fail > 0 ? 1 : 0);

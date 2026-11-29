@@ -96,6 +96,9 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
+    // Each free test build gets a higher number (scripts/android/build-apk.sh), so it installs over the previous one
+    // and the Account screen shows which build is on the phone. 1 outside those builds.
+    versionCode: Number(process.env.APP_BUILD_NUMBER) || 1,
     permissions: ["POST_NOTIFICATIONS"],
     intentFilters: [
       {
