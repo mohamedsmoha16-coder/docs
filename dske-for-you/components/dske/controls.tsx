@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, TextInput, View, type KeyboardTypeOptions, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
@@ -129,10 +129,12 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, e
 }) {
   const c = useColors();
   const { align } = useT();
+  // Focus shows on the field's own frame (dark copper, ≥ 5.8:1 in both themes) instead of the browser's inner box.
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontSize: 13, fontWeight: "800", color: c.foreground, textAlign: align }}>{label}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: error ? c.error : c.border, backgroundColor: c.surface, paddingHorizontal: 14, gap: 8 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: error ? c.error : focused ? c.primaryText : c.border, backgroundColor: c.surface, paddingHorizontal: 14, gap: 8 }}>
         <TextInput
           value={value}
           onChangeText={onChangeText}
@@ -141,14 +143,14 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, e
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
-          onFocus={onFocus}
-          onBlur={onBlur}
+          onFocus={() => { setFocused(true); onFocus?.(); }}
+          onBlur={() => { setFocused(false); onBlur?.(); }}
           secureTextEntry={secure}
           autoComplete={autoComplete}
           returnKeyType={onSubmit ? "go" : undefined}
           onSubmitEditing={onSubmit}
           accessibilityLabel={label}
-          style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: "700", color: c.foreground, paddingVertical: 12, textAlign: ltr ? "left" : align, writingDirection: ltr ? "ltr" : undefined }}
+          style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: "700", color: c.foreground, paddingVertical: 12, textAlign: ltr ? "left" : align, writingDirection: ltr ? "ltr" : undefined, ...(Platform.OS === "web" ? ({ outlineStyle: "none" } as object) : null) }}
         />
         {trailing}
       </View>
