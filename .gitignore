@@ -114,3 +114,8 @@ allera/models/
 # ALLERA runtime artifacts (never commit)
 allera/core/__pycache__/
 allera/core/state/
+
+# ALLERA app and core runtime state (never commit)
+allera/app/state/
+allera/core/memory.sqlite3
+allera/app/status.generated.json

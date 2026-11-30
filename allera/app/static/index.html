@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALLERA</title>
+<link rel="icon" href="/assets/allera-avatar.jpg" type="image/jpeg">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <img src="/assets/allera-avatar.jpg" alt="ALLERA" width="64" height="64">
+    <div>
+      <h1>ALLERA</h1>
+      <p class="sub">سكرتيرة تنفيذية محلية. تعمل بلا أي مفتاح أو توكن.</p>
+    </div>
+  </header>
+
+  <section class="card" aria-labelledby="h-status">
+    <h2 id="h-status">الحالة</h2>
+    <div id="status" class="status" role="status">جارٍ التحميل…</div>
+  </section>
+
+  <section class="card" aria-labelledby="h-ask">
+    <h2 id="h-ask">اسأل النموذج المحلي</h2>
+    <form id="ask-form">
+      <label for="ask-text">سؤالك</label>
+      <textarea id="ask-text" rows="3" maxlength="4000" required></textarea>
+      <button type="submit">إرسال</button>
+    </form>
+    <div id="ask-out" class="out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-tasks">
+    <h2 id="h-tasks">المهام</h2>
+    <form id="task-form" class="row">
+      <label for="task-title" class="sr">عنوان المهمة</label>
+      <input id="task-title" type="text" maxlength="200" placeholder="عنوان المهمة" required>
+      <label for="task-priority" class="sr">الأولوية</label>
+      <select id="task-priority">
+        <option value="low">منخفضة</option>
+        <option value="normal" selected>عادية</option>
+        <option value="high">عالية</option>
+        <option value="urgent">عاجلة</option>
+      </select>
+      <button type="submit">أضف</button>
+    </form>
+    <ul id="task-list" class="list"></ul>
+    <div id="task-err" class="err" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-calc">
+    <h2 id="h-calc">الحاسبة</h2>
+    <form id="calc-form" class="row">
+      <label for="calc-expr" class="sr">التعبير الحسابي</label>
+      <input id="calc-expr" type="text" maxlength="256" placeholder="مثال: (12 + 8) * 3" required dir="ltr">
+      <button type="submit">احسب</button>
+    </form>
+    <div id="calc-out" class="out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-scan">
+    <h2 id="h-scan">فحص الأسرار</h2>
+    <form id="scan-form">
+      <label for="scan-text">الصق النص للفحص</label>
+      <textarea id="scan-text" rows="3" maxlength="4000" dir="ltr" required></textarea>
+      <button type="submit">افحص</button>
+    </form>
+    <div id="scan-out" class="out" aria-live="polite"></div>
+  </section>
+
+  <footer class="foot">الحالة الفعلية تُولَّد من فحوص حقيقية، وتظهر في البطاقة أعلاه.</footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
