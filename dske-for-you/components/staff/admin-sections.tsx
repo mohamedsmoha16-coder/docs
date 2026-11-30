@@ -105,11 +105,19 @@ export function MenuPricesSection({ onError }: { onError: (e: unknown) => void }
   const menu = trpc.workspace.admin.menu.useQuery();
   const utils = trpc.useUtils();
   const [prices, setPrices] = useState<Record<string, string>>({});
+  // Closed by default: the full menu is dozens of rows, and Admin's other tools (tables, wallet, roles) sit below it.
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const save = trpc.workspace.admin.setMenuItem.useMutation({ onSuccess: () => { void utils.workspace.admin.menu.invalidate(); void utils.workspace.catalog.invalidate(); }, onError });
+  const term = search.trim().toLowerCase();
+  const items = (menu.data ?? []).filter((m) => !term || m.nameAr.toLowerCase().includes(term) || m.nameEn.toLowerCase().includes(term));
   return (
     <Card>
       <SectionTitle title={t("menuPrices")} icon="cafe-outline" />
-      {(menu.data ?? []).map((m) => (
+      <Text style={{ fontSize: 13.5, color: c.muted, textAlign: align }}>{t("menuItemsCount", { n: menu.data?.length ?? 0 })}</Text>
+      <Button label={open ? t("menuPricesClose") : t("menuPricesEdit")} variant="secondary" size="md" icon={open ? "chevron-up-outline" : "create-outline"} onPress={() => setOpen(!open)} />
+      {open ? <Field label={t("menuSearch")} value={search} onChangeText={setSearch} /> : null}
+      {(open ? items : []).map((m) => (
         <Row key={m.code} style={{ paddingVertical: 6, borderTopWidth: 1, borderColor: c.border, alignItems: "flex-end" }}>
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={{ fontSize: 14, fontWeight: "800", color: m.active ? c.foreground : c.muted, textAlign: align }}>{lang === "ar" ? m.nameAr : m.nameEn}</Text>

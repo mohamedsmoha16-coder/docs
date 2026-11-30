@@ -6,7 +6,7 @@
 // APK (ABIS=x86_64 pnpm android:apk desk). Usage: DATABASE_URL=… pnpm android:lab:desk [apk]
 import { execFileSync } from "node:child_process";
 
-import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, screen, shot, signIn, sleep, tap, type, waitFor, waitForPrintPreview } from "./lab-kit.mjs";
+import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, returnToApp, screen, scrollToFind, shot, signIn, sleep, tap, type, waitFor, waitForPrintPreview } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.desk`;
 const API = "http://127.0.0.1:3000/api/trpc";
@@ -79,7 +79,8 @@ check("turning them off removes the persistent notification", !/Dske بيتاب�
 await call("workspace.closeSession", {}, customer.sessionToken);
 const invoice = await call("workspace.createCheckout", { method: "cash", includeDues: true }, customer.sessionToken);
 tap(find(screen(), /^الاستقبال$|^Desk$/), "the Desk tab");
-els = await waitFor(/^Lab Diner$/, 60);
+await waitFor(/قائمة الانتظار|Queue/, 60);
+els = await scrollToFind(/^Lab Diner$/);
 tap(find(els ?? [], /^Lab Diner$/), "the customer's invoice in the queue");
 // The invoice opens under the scanner: scroll (from the side margin) until its amount field and confirm button show.
 const amountField = (now) => { const label = find(now, /المبلغ المستلم|Amount received/); return label && now.filter((e) => /EditText/.test(e.cls) && e.top > label.top).sort((x, y) => x.top - y.top)[0]; };
@@ -99,8 +100,7 @@ tap(find(screen(), /اطبع الإيصال|Print the receipt/), "the print-rece
 const preview = await waitForPrintPreview();
 check("the receipt opens Android's print screen, with its page drawn in the preview", !!preview && preview.some((t) => /^Page \d+ of \d+$|^\d+\/\d+$/.test(t)), preview?.slice(0, 8).join(" | ") ?? "no print preview");
 shot("desk-05-print");
-adb("shell", "input", "keyevent", "4");
-await sleep(2000);
+check("back from the print screen to the app", await returnToApp(PKG));
 
 // On again, then the staff password changes elsewhere: the watch sees the ended session and stops by itself.
 tap(find(screen(), /^حسابي$|^Account$/), "the Account tab");

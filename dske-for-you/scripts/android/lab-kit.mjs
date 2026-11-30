@@ -146,6 +146,21 @@ export async function returnToApp(pkg) {
   return waitForActivity(mine, 20);
 }
 
+/**
+ * Finds an element the way a person does on a long screen: back to the top, then down until it shows. Swipes run along
+ * the side margin, so they never tap anything. Returns the screen's elements once found, or null.
+ */
+export async function scrollToFind(re, maxSwipes = 12) {
+  for (let i = 0; i < 4; i++) { adb("shell", "input", "swipe", "20", "400", "20", "1000", "300"); await sleep(500); }
+  for (let i = 0; i <= maxSwipes; i++) {
+    const els = screen();
+    if (find(els, re)) return els;
+    adb("shell", "input", "swipe", "20", "1000", "20", "450", "600");
+    await sleep(900);
+  }
+  return null;
+}
+
 /** Android's print screen has drawn its preview of our page (not only opened): returns its texts, or null. */
 export async function waitForPrintPreview(seconds = 120) {
   if (!(await waitForActivity(/printspooler/, 60))) return null;

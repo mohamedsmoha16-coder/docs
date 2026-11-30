@@ -40,7 +40,7 @@ check("back from the print screen to the app", await returnToApp(PKG));
 // Admin → export the month's payments: a real .csv file goes to the share sheet.
 tap(find(screen(), /^الإدارة$|^Admin$/), "the Admin tab");
 // Measure and tap only once the overview has loaded: alerts and revenue appear above the export and move it.
-check("Admin loads its overview", !!(await waitFor(/إيراد النهارده|Today's revenue/, 90)));
+check("Admin loads its overview", !!(await waitFor(/تنبيهات محتاجة مراجعة|Alerts to review/, 90))); // shown only once the overview has data
 let swipes = 0;
 for (; swipes < 12 && !find(screen(), /CSV/); swipes++) { await hideKeyboard(); adb("shell", "input", "swipe", "20", "1000", "20", "300", "600"); await sleep(900); }
 check("the CSV export sits near the top of Admin (at most 3 swipes)", swipes <= 3, `${swipes} swipes`);
