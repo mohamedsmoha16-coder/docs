@@ -149,7 +149,7 @@ export async function returnToApp(pkg) {
 /** Android's print screen has drawn its preview of our page (not only opened): returns its texts, or null. */
 export async function waitForPrintPreview(seconds = 120) {
   if (!(await waitForActivity(/printspooler/, 60))) return null;
-  const els = await waitFor(/^Page \d+ of \d+$|Select a printer|Save as PDF/, seconds);
+  const els = await waitFor(/^Page \d+ of \d+$/, seconds); // the page itself, not the dialog around a "Preparing preview…"
   return els ? els.map((e) => e.text || e.desc).filter(Boolean) : null;
 }
 

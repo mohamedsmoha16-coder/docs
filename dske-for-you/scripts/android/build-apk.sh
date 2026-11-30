@@ -19,6 +19,12 @@ mv -f "$ROOT/.package.json.bak" package.json
   -PreactNativeArchitectures="${ABIS:-arm64-v8a}" --no-daemon --console=plain -q)
 BUILT=android/app/build/outputs/apk/release/app-release.apk
 node scripts/android/check-permissions.mjs "$BUILT" "$VARIANT"   # stops here if the app asks for anything it does not use
+# The barcode scanner (Google ML Kit) belongs in the apps that may use the camera, and only there.
+SCANNER=$( (unzip -l "$BUILT" | grep -c "libbarhopper") || true)
+case "$VARIANT" in
+  desk|owner) [ "$SCANNER" -gt 0 ] || { echo "The $VARIANT app is missing the barcode scanner it needs"; exit 1; } ;;
+  *) [ "$SCANNER" -eq 0 ] || { echo "The $VARIANT app carries a barcode scanner it can never use"; exit 1; } ;;
+esac
 # Our expo-print fix (patches/, expo/expo#52422) must be compiled in. Expo links a prebuilt copy of the library unless
 # package.json lists it under expo.autolinking.android.buildFromSource, and that copy would silently drop the fix.
 MAP=android/app/build/outputs/mapping/release/mapping.txt

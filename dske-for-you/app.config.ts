@@ -25,6 +25,8 @@ const variant = VARIANTS[variantName];
 const NEVER_USED = ["RECORD_AUDIO", "SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "USE_BIOMETRIC", "USE_FINGERPRINT", "FOREGROUND_SERVICE_MEDIA_PLAYBACK"];
 // Desk and Owner only: the desk's QR camera and the background order alerts (modules/desk-alerts).
 const STAFF_ONLY = ["CAMERA", "POST_NOTIFICATIONS", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "WAKE_LOCK"];
+// Only these apps may use the camera, so only they carry Google's barcode-scanning library (ML Kit, about 5 MB).
+const hasScanner = variantName === "desk" || variantName === "owner";
 const blockedPermissions = [...NEVER_USED, ...(variantName === "customer" || variantName === "dev" ? STAFF_ONLY : [])].map((p) => `android.permission.${p}`);
 
 const env = {
@@ -94,9 +96,8 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-asset",
-    // The desk scans payment QR codes; it never records video or sound. Only the Desk and Owner apps may use the camera
-    // (CAMERA is blocked in the others), so only they carry Google's barcode-scanning library (about 5 MB).
-    ["expo-camera", { cameraPermission: "السماح لتطبيق Dske for you باستخدام كاميرا الاستقبال لمسح باركود الدفع.", microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: variantName === "desk" || variantName === "owner" }],
+    // The desk scans payment QR codes; it never records video or sound. CAMERA is blocked outside Desk and Owner.
+    ["expo-camera", { cameraPermission: "السماح لتطبيق Dske for you باستخدام كاميرا الاستقبال لمسح باركود الدفع.", microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: hasScanner }],
     "expo-router",
     // Only the alert chime plays, in the foreground: no microphone, no background playback.
     ["expo-audio", { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
@@ -125,6 +126,9 @@ const config: ExpoConfig = {
           // crash report from a phone can still be read (scripts/android/build-apk.sh).
           enableMinifyInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
+          // Without the scanner, the camera module still names ML Kit classes it never runs (the camera cannot open
+          // there): tell R8 they are absent on purpose. The build guard checks each app has the scanner only if it should.
+          ...(hasScanner ? {} : { extraProguardRules: "-dontwarn com.google.mlkit.**\n-dontwarn com.google.android.gms.tasks.**" }),
         },
       },
     ],
