@@ -6,7 +6,7 @@
 // APK (ABIS=x86_64 pnpm android:apk desk). Usage: DATABASE_URL=… pnpm android:lab:desk [apk]
 import { execFileSync } from "node:child_process";
 
-import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, screen, shot, signIn, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
+import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, screen, shot, signIn, sleep, tap, type, waitFor, waitForPrintPreview } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.desk`;
 const API = "http://127.0.0.1:3000/api/trpc";
@@ -96,7 +96,8 @@ const paidLine = new RegExp(`Lab Diner · ${invoice.total} ج|Lab Diner · EGP $
 for (let i = 0; i < 3 && !find(screen(), paidLine); i++) { adb("shell", "input", "swipe", "20", "500", "20", "800", "600"); await sleep(900); }
 check("the receipt card names the customer who paid and the server's total", !!find(screen(), paidLine));
 tap(find(screen(), /اطبع الإيصال|Print the receipt/), "the print-receipt button");
-check("the receipt opens Android's print screen", await waitForActivity(/printspooler/, 40));
+const preview = await waitForPrintPreview();
+check("the receipt opens Android's print screen, with its page drawn in the preview", !!preview && preview.some((t) => /^Page \d+ of \d+$|^\d+\/\d+$/.test(t)), preview?.slice(0, 8).join(" | ") ?? "no print preview");
 shot("desk-05-print");
 adb("shell", "input", "keyevent", "4");
 await sleep(2000);

@@ -6,7 +6,7 @@
 // Owner APK (ABIS=x86_64 pnpm android:apk owner). Usage: DATABASE_URL=… pnpm android:lab:owner [apk]
 import { execFileSync } from "node:child_process";
 
-import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, screen, shot, signIn, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
+import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, returnToApp, screen, shot, signIn, sleep, tap, type, waitFor, waitForActivity, waitForPrintPreview } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.owner`;
 
@@ -32,10 +32,10 @@ els = (await waitFor(/اطبع أو احفظ PDF|Print or save as PDF/, 60)) ?? 
 shot("owner-01-day-close");
 check("the owner sees today's day close", !!els && !!find(els, /النهارده|Today/));
 tap(find(els ?? [], /اطبع أو احفظ PDF|Print or save as PDF/), "the day-close print button");
-check("the day close opens Android's print screen", await waitForActivity(/printspooler/, 40));
+const preview = await waitForPrintPreview();
+check("the day close opens Android's print screen, with its page drawn in the preview", !!preview && preview.some((t) => /^Page \d+ of \d+$|^\d+\/\d+$/.test(t)), preview?.slice(0, 8).join(" | ") ?? "no print preview");
 shot("owner-02-print");
-adb("shell", "input", "keyevent", "4");
-await sleep(2500);
+check("back from the print screen to the app", await returnToApp(PKG));
 
 // Admin → export the month's payments: a real .csv file goes to the share sheet.
 tap(find(screen(), /^الإدارة$|^Admin$/), "the Admin tab");
@@ -47,8 +47,7 @@ check("the CSV export sits near the top of Admin (at most 3 swipes)", swipes <= 
 tap(find(screen(), /CSV/), "the CSV export button");
 check("the CSV export opens the phone's share sheet with a file", await waitForActivity(/ChooserActivity|ResolverActivity/, 40));
 shot("owner-03-share");
-adb("shell", "input", "keyevent", "4");
-await sleep(2500);
+check("back from the share sheet to the app", await returnToApp(PKG));
 
 // Roles: only staff are listed until the owner searches; the customer's mobile number finds them.
 const searchField = (now) => { const label = find(now, /دوّر بالاسم أو رقم الموبايل|Search by name or mobile number/); return label && now.filter((e) => /EditText/.test(e.cls) && e.top > label.top).sort((x, y) => x.top - y.top)[0]; };

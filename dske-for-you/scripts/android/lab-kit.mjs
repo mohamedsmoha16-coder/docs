@@ -132,6 +132,27 @@ export async function waitForActivity(re, seconds = 30) {
   return false;
 }
 
+/**
+ * Leaves a system screen (print screen, share sheet) with Back and waits until our app is really in front again; on a
+ * slow emulator a later swipe could otherwise land on the share sheet and open another app.
+ */
+export async function returnToApp(pkg) {
+  const mine = new RegExp(`${pkg.replace(/\./g, "\\.")}/\\.MainActivity`);
+  for (let i = 0; i < 3; i++) {
+    adb("shell", "input", "keyevent", "4");
+    if (await waitForActivity(mine, 10)) return true;
+  }
+  adb("shell", "am", "start", "-n", `${pkg}/.MainActivity`); // as a person would from the recent apps
+  return waitForActivity(mine, 20);
+}
+
+/** Android's print screen has drawn its preview of our page (not only opened): returns its texts, or null. */
+export async function waitForPrintPreview(seconds = 120) {
+  if (!(await waitForActivity(/printspooler/, 60))) return null;
+  const els = await waitFor(/^Page \d+ of \d+$|Select a printer|Save as PDF/, seconds);
+  return els ? els.map((e) => e.text || e.desc).filter(Boolean) : null;
+}
+
 export const failedApiCalls = () => adb("logcat", "-d", "-s", "ReactNativeJS:W").split("\n").filter((l) => l.includes("[api]"));
 
 export function finish(label = "android lab") {
