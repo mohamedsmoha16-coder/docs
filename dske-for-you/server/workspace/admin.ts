@@ -92,8 +92,9 @@ export async function listUsers(search?: string) {
   const db = await requireDb();
   const term = search?.trim();
   const phone = term ? normalizeEgyptPhone(term) ?? term.replace(/\D/g, "") : "";
+  const literal = (text: string) => `%${text.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`; // "%" or "_" typed in a search matches itself
   const match = term
-    ? or(like(users.name, `%${term}%`), like(users.email, `%${term}%`), ...(phone.length >= 4 ? [like(workspaceLocalLogins.phone, `%${phone}%`)] : []))
+    ? or(like(users.name, literal(term)), like(users.email, literal(term)), ...(phone.length >= 4 ? [like(workspaceLocalLogins.phone, literal(phone))] : []))
     : inArray(users.role, ["reception", "admin", "owner"]);
   return db.select({ id: users.id, name: users.name, email: users.email, phone: workspaceLocalLogins.phone, role: users.role, lastSignedIn: users.lastSignedIn })
     .from(users).leftJoin(workspaceLocalLogins, eq(workspaceLocalLogins.userId, users.id))

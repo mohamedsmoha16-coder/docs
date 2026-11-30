@@ -93,6 +93,7 @@ await hideKeyboard();
 tap(find(screen(), /تأكيد يدوي|Confirm manually/), "the manual confirm button");
 els = await waitFor(/اطبع الإيصال|Print the receipt/, 60);
 check("a confirmed payment offers its printed receipt", !!els);
+check("the receipt card names the customer who paid and the server's total", !!els && !!find(els, new RegExp(`Lab Diner · ${invoice.total} ج|Lab Diner · EGP ${invoice.total}`)));
 tap(find(els ?? [], /اطبع الإيصال|Print the receipt/), "the print-receipt button");
 check("the receipt opens Android's print screen", await waitForActivity(/printspooler/, 40));
 shot("desk-05-print");

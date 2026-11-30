@@ -2,7 +2,7 @@ import { and, asc, eq, gt, inArray, or } from "drizzle-orm";
 
 import { users, workspaceCheckouts, workspaceCustomers, workspaceDayPasses, workspacePayments, type WorkspaceCheckout } from "../../drizzle/schema";
 import { normalizeEgyptPhone, normalizeReference, parseCashQr, sameAmount, transferRefKey, WALLET_SUBMIT_TTL_MS } from "../../shared/workspace/checkout";
-import { checkoutView, tokenMatches } from "./checkout";
+import { checkoutView, parseLines, tokenMatches } from "./checkout";
 import { affected, clock, fail, isDuplicateKey, money, num, raiseAlert, requireDb, type Tx } from "./core";
 
 type Staff = { id: number; role: string };
@@ -13,7 +13,10 @@ async function lockByBarcode(tx: Tx, barcode: string) {
   return checkout;
 }
 
-/** Marks the checkout, its payments and its day passes paid in the caller's transaction. */
+/**
+ * Marks the checkout, its payments and its day passes paid in the caller's transaction, and returns the receipt: read
+ * from the row this transaction locked and settled, never from what a staff screen happens to show.
+ */
 async function settle(tx: Tx, checkout: WorkspaceCheckout, staff: Staff, method: "cash" | "wallet", received: number, from: WorkspaceCheckout["status"]) {
   const now = clock.now();
   const result = await tx
@@ -23,6 +26,11 @@ async function settle(tx: Tx, checkout: WorkspaceCheckout, staff: Staff, method:
   if (affected(result) !== 1) fail("already_settled", "CONFLICT");
   await tx.update(workspacePayments).set({ status: "paid", method, paidAt: now }).where(and(eq(workspacePayments.checkoutId, checkout.id), eq(workspacePayments.status, "pending")));
   await tx.update(workspaceDayPasses).set({ status: "active" }).where(and(eq(workspaceDayPasses.checkoutId, checkout.id), eq(workspaceDayPasses.status, "awaiting_cash")));
+  const [customer] = await tx.select({ name: users.name }).from(users).where(eq(users.id, checkout.userId));
+  return {
+    checkoutId: checkout.barcode, method, total: num(checkout.total), paidAt: now, customerName: customer?.name ?? "—",
+    lines: parseLines(checkout.itemsJson).map(({ labelAr, labelEn, amount }) => ({ labelAr, labelEn, amount })),
+  };
 }
 
 function assertCashPayable(checkout: WorkspaceCheckout, received: number) {
@@ -40,9 +48,9 @@ export async function settleCashByQr(staff: Staff, qrPayload: string, receivedAm
     const checkout = await lockByBarcode(tx, parsed.checkoutId);
     if (!tokenMatches(parsed.token, checkout.tokenHash)) fail("invalid_qr");
     assertCashPayable(checkout, receivedAmount);
-    await settle(tx, checkout, staff, "cash", receivedAmount, "awaiting_cash");
+    const receipt = await settle(tx, checkout, staff, "cash", receivedAmount, "awaiting_cash");
     await raiseAlert(tx, "cash_settled", "info", { checkoutId: checkout.barcode, total: num(checkout.total), by: staff.id, via: "qr" });
-    return { checkoutId: checkout.barcode, status: "paid" as const, total: num(checkout.total) };
+    return { checkoutId: checkout.barcode, status: "paid" as const, total: num(checkout.total), receipt };
   });
 }
 
@@ -52,9 +60,9 @@ export async function settleCashManual(staff: Staff, checkoutId: string, receive
   return db.transaction(async (tx) => {
     const checkout = await lockByBarcode(tx, checkoutId);
     assertCashPayable(checkout, receivedAmount);
-    await settle(tx, checkout, staff, "cash", receivedAmount, "awaiting_cash");
+    const receipt = await settle(tx, checkout, staff, "cash", receivedAmount, "awaiting_cash");
     await raiseAlert(tx, "cash_settled_manual", "warn", { checkoutId: checkout.barcode, total: num(checkout.total), by: staff.id, via: "manual" });
-    return { checkoutId: checkout.barcode, status: "paid" as const, total: num(checkout.total) };
+    return { checkoutId: checkout.barcode, status: "paid" as const, total: num(checkout.total), receipt };
   });
 }
 
@@ -91,9 +99,9 @@ export async function approveTransfer(staff: Staff, checkoutId: string, received
     if (checkout.status === "paid") fail("already_settled", "CONFLICT");
     if (checkout.status !== "transfer_submitted") fail("checkout_not_payable", "CONFLICT");
     if (!sameAmount(receivedAmount, num(checkout.total))) fail("amount_must_match");
-    await settle(tx, checkout, staff, "wallet", receivedAmount, "transfer_submitted");
+    const receipt = await settle(tx, checkout, staff, "wallet", receivedAmount, "transfer_submitted");
     await raiseAlert(tx, "wallet_approved", "warn", { checkoutId: checkout.barcode, total: num(checkout.total), reference: checkout.transferRef, by: staff.id });
-    return { checkoutId: checkout.barcode, status: "paid" as const };
+    return { checkoutId: checkout.barcode, status: "paid" as const, total: num(checkout.total), receipt };
   });
 }
 

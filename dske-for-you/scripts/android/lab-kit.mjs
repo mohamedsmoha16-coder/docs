@@ -17,7 +17,10 @@ export const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "
 
 /** On-screen elements: text, accessibility label, class and centre point. */
 function dump() {
-  adb("shell", "uiautomator", "dump", "/sdcard/ui.xml");
+  // uiautomator runs one instance at a time and can fail on a busy software-CPU emulator: try again before giving up.
+  for (let attempt = 1; ; attempt++) {
+    try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); break; } catch (error) { if (attempt >= 3) throw error; execFileSync("sleep", ["3"]); }
+  }
   const xml = adb("exec-out", "cat", "/sdcard/ui.xml");
   return [...xml.matchAll(/<node [^>]*?text="([^"]*)"[^>]*?class="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].map(
     ([, text, cls, desc, x1, y1, x2, y2]) => ({ text, desc, cls, top: +y1, bottom: +y2, x: (+x1 + +x2) >> 1, y: (+y1 + +y2) >> 1 }),

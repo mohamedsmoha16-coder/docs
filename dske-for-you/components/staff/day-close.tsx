@@ -23,15 +23,25 @@ export function DayCloseCard() {
   const today = cairoDate(new Date());
   const [date, setDate] = useState(today);
   const [printError, setPrintError] = useState<unknown>(null);
-  const day = trpc.workspace.admin.closeDay.useQuery({ date });
+  const [printing, setPrinting] = useState(false);
+  const day = trpc.workspace.admin.closeDay.useQuery({ date }, { refetchInterval: 60_000 });
   const spaces = useCatalog().data?.spaces ?? [];
   const spaceName = (code: string) => { const s = spaces.find((x) => x.code === code); return s ? (lang === "ar" ? s.nameAr : s.nameEn) : code; };
   const back = forward === "chevron-back" ? "chevron-forward" : "chevron-back";
 
+  /** Prints the day as the server has it now (fetched again), never numbers from when the tab was opened. */
   const print = async () => {
-    if (!day.data) return;
     setPrintError(null);
-    try { await printHtml(dayCloseHtml(day.data, spaceName, lang, new Date())); } catch (e) { setPrintError(e); }
+    setPrinting(true);
+    try {
+      const fresh = await day.refetch();
+      if (fresh.isError || !fresh.data) throw fresh.error ?? new Error("unknown"); // a failed refetch keeps the old data: never print it
+      await printHtml(dayCloseHtml(fresh.data, spaceName, lang, new Date()));
+    } catch (e) {
+      setPrintError(e);
+    } finally {
+      setPrinting(false);
+    }
   };
 
   return (
@@ -50,7 +60,7 @@ export function DayCloseCard() {
             {day.data.byMethod.map((m) => <Badge key={m.method} label={`${m.method === "cash" ? t("viaCash") : t("viaWallet")} · ${money(m.total)} (${m.count})`} tone="info" />)}
             <Badge label={t("dayOrders", { n: day.data.orders })} tone="neutral" icon="cafe-outline" />
           </Row>
-          <Button label={t("printPdf")} variant="secondary" size="md" icon="print-outline" onPress={() => void print()} />
+          <Button label={t("printPdf")} variant="secondary" size="md" icon="print-outline" loading={printing} onPress={() => void print()} />
         </>
       ) : null}
       {printError ? <Notice text={err(printError)} tone="error" /> : null}

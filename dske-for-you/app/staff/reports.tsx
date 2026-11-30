@@ -15,6 +15,7 @@ function Reports() {
   const c = useColors();
   const { t, money, err, lang, align } = useT();
   const [period, setPeriod] = useState<Period>("7");
+  const utils = trpc.useUtils();
   const report = trpc.workspace.admin.reports.useQuery({ days: period === "7" ? 7 : 30 }, { refetchInterval: 60_000 });
   const spaces = useCatalog().data?.spaces ?? [];
   const spaceName = (code: string) => { const s = spaces.find((x) => x.code === code); return s ? (lang === "ar" ? s.nameAr : s.nameEn) : code; };
@@ -22,7 +23,7 @@ function Reports() {
   const g = r?.totals.growth;
 
   return (
-    <Screen onRefresh={() => void report.refetch()} refreshing={report.isRefetching}>
+    <Screen onRefresh={() => { void report.refetch(); void utils.workspace.admin.closeDay.invalidate(); }} refreshing={report.isRefetching}>
       <Header title={t("tabReports")} caption={t("reportsCaption")} />
       <DayCloseCard />
       <Segmented<Period> value={period} onChange={setPeriod} options={[{ value: "7", label: t("last7"), icon: "calendar-outline" }, { value: "30", label: t("last30"), icon: "calendar-number-outline" }]} />

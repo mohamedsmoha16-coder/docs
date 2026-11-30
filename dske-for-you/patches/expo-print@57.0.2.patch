@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/expo/modules/print/PrintModule.kt b/android/src/main/java/expo/modules/print/PrintModule.kt
-index 719d2969772d8a99faf0025fabc145f1f969c6f7..a1f108a6a598b005b71706554fbf5d1c80b6bd53 100644
+index 719d2969772d8a99faf0025fabc145f1f969c6f7..493ec8c8856281a7f54e12c1135e593a58779c3d 100644
 --- a/android/src/main/java/expo/modules/print/PrintModule.kt
 +++ b/android/src/main/java/expo/modules/print/PrintModule.kt
 @@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
@@ -22,32 +22,51 @@ index 719d2969772d8a99faf0025fabc145f1f969c6f7..a1f108a6a598b005b71706554fbf5d1c
    override fun definition() = ModuleDefinition {
      Name("ExpoPrint")
  
-@@ -54,10 +60,12 @@ class PrintModule : Module() {
+@@ -54,11 +60,18 @@ class PrintModule : Module() {
            // Renders HTML to PDF and then prints
            try {
              val renderTask = PrintPDFRenderTask(context, options)
+-            renderTask.render(
+-              null,
+-              null,
+-              createPrintCallbacks(options, continuation)
+-            )
 +            activeRenderTasks.add(renderTask)
 +            continuation.invokeOnCancellation { activeRenderTasks.remove(renderTask) }
-             renderTask.render(
-               null,
-               null,
--              createPrintCallbacks(options, continuation)
-+              createPrintCallbacks(options, continuation) { activeRenderTasks.remove(renderTask) }
-             )
++            try {
++              renderTask.render(
++                null,
++                null,
++                createPrintCallbacks(options, continuation) { activeRenderTasks.remove(renderTask) }
++              )
++            } catch (e: Exception) {
++              activeRenderTasks.remove(renderTask) // render never started, so no callback will release it
++              throw e
++            }
            } catch (e: Exception) {
              continuation.resumeWithException(UnexpectedPrintException("There was an error while trying to print HTML ", e))
-@@ -100,18 +108,21 @@ class PrintModule : Module() {
+           }
+@@ -100,18 +113,26 @@ class PrintModule : Module() {
      return withContext(Dispatchers.Main) {
        return@withContext suspendCancellableCoroutine { continuation ->
          val renderTask = PrintPDFRenderTask(context, options)
+-        renderTask.render(
+-          outputFile,
+-          fileDescriptor,
+-          createPrintToFileCallbacks(options, continuation)
+-        )
 +        activeRenderTasks.add(renderTask)
 +        continuation.invokeOnCancellation { activeRenderTasks.remove(renderTask) }
-         renderTask.render(
-           outputFile,
-           fileDescriptor,
--          createPrintToFileCallbacks(options, continuation)
-+          createPrintToFileCallbacks(options, continuation) { activeRenderTasks.remove(renderTask) }
-         )
++        try {
++          renderTask.render(
++            outputFile,
++            fileDescriptor,
++            createPrintToFileCallbacks(options, continuation) { activeRenderTasks.remove(renderTask) }
++          )
++        } catch (e: Exception) {
++          activeRenderTasks.remove(renderTask) // render never started, so no callback will release it
++          throw e
++        }
        }
      }
    }
@@ -60,7 +79,7 @@ index 719d2969772d8a99faf0025fabc145f1f969c6f7..a1f108a6a598b005b71706554fbf5d1c
          val uri = FileUtils.uriFromFile(outputFile).toString()
          var base64: String? = null
          if (options.base64) {
-@@ -127,19 +138,22 @@ class PrintModule : Module() {
+@@ -127,19 +148,22 @@ class PrintModule : Module() {
        }
  
        override fun onRenderError(exception: CodedException) {

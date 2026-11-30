@@ -27,25 +27,27 @@ export default function DeskScreen() {
   const [selected, setSelected] = useState<{ item: QueueItem; qrPayload: string | null } | null>(null);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  const [receipt, setReceipt] = useState<ReceiptData | null>(null); // the last payment this desk confirmed
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null); // the last payment this desk confirmed, as the server settled it
+  const [printing, setPrinting] = useState(false);
   const queue = trpc.workspace.staff.queue.useQuery(undefined, { refetchInterval: typing ? false : 10_000 });
   const { kitchenMuted, setKitchenMuted, deskAlerts } = useWorkspace();
   const sound = useAlertSound(kitchenMuted || (deskAlerts && !!backgroundAlerts));
   useArrivals(queue.data, (q) => `${q.checkoutId}:${q.status}`, (fresh) => { show(`${t("newPayment")} (${fresh.length})`, "info"); sound(); });
 
   const done = (text: string) => { show(text); setSelected(null); setAmount(""); setReason(""); void utils.workspace.staff.queue.invalidate(); };
-  /** A confirmed payment: remember it for its printed receipt. */
-  const paid = () => {
-    const it = selected?.item;
-    if (it) setReceipt({ checkoutId: it.checkoutId, method: it.method, total: it.total, lines: it.lines, customerName: it.customer.name, paidAt: new Date() });
-    done(t("confirmed"));
-  };
+  /** A confirmed payment: its receipt is what the server settled (customer, lines, total, time), not what the screen shows. */
+  const paid = (result: { receipt: ReceiptData }) => { setReceipt(result.receipt); done(t("confirmed")); };
+  const forgetReceipt = () => setReceipt(null); // a new confirmation starts: the previous receipt is no longer "the last one"
   const onError = (e: unknown) => show(err(e), "error");
   const inspect = utils.workspace.staff.inspectQr;
   const [inspecting, setInspecting] = useState(false);
-  const settleQr = trpc.workspace.staff.settleCash.useMutation({ onSuccess: paid, onError });
-  const settleManual = trpc.workspace.staff.settleCashManual.useMutation({ onSuccess: paid, onError });
-  const approve = trpc.workspace.staff.approveTransfer.useMutation({ onSuccess: paid, onError });
+  const settleQr = trpc.workspace.staff.settleCash.useMutation({ onMutate: forgetReceipt, onSuccess: paid, onError });
+  const settleManual = trpc.workspace.staff.settleCashManual.useMutation({ onMutate: forgetReceipt, onSuccess: paid, onError });
+  const approve = trpc.workspace.staff.approveTransfer.useMutation({ onMutate: forgetReceipt, onSuccess: paid, onError });
+  const printReceipt = async (r: ReceiptData) => {
+    setPrinting(true);
+    try { await printHtml(receiptHtml(r, lang)); } catch (e) { onError(e); } finally { setPrinting(false); }
+  };
   const reject = trpc.workspace.staff.rejectTransfer.useMutation({ onSuccess: () => done(t("st_awaiting_transfer")), onError });
 
   const onScan = async (code: string) => {
@@ -65,16 +67,17 @@ export default function DeskScreen() {
   const typed = Number(amount.replace(",", "."));
   const matches = !!item && amount.trim() !== "" && sameAmount(typed, item.total);
   const busy = settleQr.isPending || settleManual.isPending || approve.isPending || reject.isPending;
+  const locked = busy || inspecting; // a confirm or a QR lookup is in flight: the open invoice cannot change under it
 
   return (
     <Screen onRefresh={() => void queue.refetch()} refreshing={queue.isRefetching}>
       <Header title={t("tabDesk")} caption={t("opsTitle")} action={<Row gap={8}><IconButton label={kitchenMuted ? t("unmute") : t("mute")} icon={kitchenMuted ? "volume-mute-outline" : "volume-high-outline"} active={kitchenMuted} onPress={() => setKitchenMuted(!kitchenMuted)} />{APP_VARIANT === "customer" ? <IconButton label={t("backToApp")} icon="arrow-undo-outline" onPress={() => router.replace("/(tabs)/profile")} /> : null}</Row>} />
       {flash ? <Notice text={flash.text} tone={flash.tone} /> : null}
-      <Scanner title={t("scan")} hint={t("scanHint")} placeholder="DSKE-CASH/1:…" onCode={(code) => void onScan(code)} busy={inspecting} />
+      <Scanner title={t("scan")} hint={t("scanHint")} placeholder="DSKE-CASH/1:…" onCode={(code) => void onScan(code)} busy={locked} />
       {receipt && !selected ? (
         <Card>
           <Text style={{ fontSize: 14.5, fontWeight: "800", color: c.foreground, textAlign: align }}>{t("lastPaid", { name: receipt.customerName, amount: money(receipt.total) })}</Text>
-          <Button label={t("printReceipt")} variant="secondary" size="md" icon="print-outline" onPress={() => void printHtml(receiptHtml(receipt, lang)).catch(onError)} />
+          <Button label={t("printReceipt")} variant="secondary" size="md" icon="print-outline" loading={printing} onPress={() => void printReceipt(receipt)} />
         </Card>
       ) : null}
 
@@ -103,19 +106,19 @@ export default function DeskScreen() {
                 {item.status === "awaiting_cash" ? (
                   <>
                     {!selected?.qrPayload ? <Notice text={t("manualFlag")} tone="warning" /> : null}
-                    <Button label={selected?.qrPayload ? t("settleCash") : t("settleManual")} icon="checkmark-circle" disabled={!matches} loading={busy}
+                    <Button label={selected?.qrPayload ? t("settleCash") : t("settleManual")} icon="checkmark-circle" disabled={!matches || inspecting} loading={busy}
                       onPress={() => selected?.qrPayload ? settleQr.mutate({ qrPayload: selected.qrPayload, receivedAmount: typed }) : settleManual.mutate({ checkoutId: item.checkoutId, receivedAmount: typed })} />
                   </>
                 ) : (
                   <>
-                    <Button label={t("approve")} icon="checkmark-done-circle" disabled={!matches} loading={approve.isPending} onPress={() => approve.mutate({ checkoutId: item.checkoutId, receivedAmount: typed })} />
+                    <Button label={t("approve")} icon="checkmark-done-circle" disabled={!matches || locked} loading={approve.isPending} onPress={() => approve.mutate({ checkoutId: item.checkoutId, receivedAmount: typed })} />
                     <Field label={t("rejectReason")} value={reason} onChangeText={setReason} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} />
-                    <Button label={t("reject")} variant="danger" icon="close-circle" disabled={reason.trim().length < 3} loading={reject.isPending} onPress={() => reject.mutate({ checkoutId: item.checkoutId, reason })} />
+                    <Button label={t("reject")} variant="danger" icon="close-circle" disabled={reason.trim().length < 3 || locked} loading={reject.isPending} onPress={() => reject.mutate({ checkoutId: item.checkoutId, reason })} />
                   </>
                 )}
               </>
             ) : <Badge label={t(`st_${item.status}` as "st_paid")} tone="neutral" />}
-            <Button label={t("close")} variant="ghost" size="sm" onPress={() => setSelected(null)} />
+            <Button label={t("close")} variant="ghost" size="sm" disabled={locked} onPress={() => setSelected(null)} />
           </Card>
         </View>
       ) : null}
@@ -123,7 +126,7 @@ export default function DeskScreen() {
       <SectionTitle title={`${t("queue")} · ${queue.data?.length ?? 0}`} icon="list-outline" action={t("refresh")} onAction={() => void queue.refetch()} />
       {queue.error ? <Notice text={err(queue.error)} tone="error" /> : null}
       {queue.data?.length ? queue.data.map((q) => (
-        <Pressable key={q.checkoutId} onPress={() => { setSelected({ item: q as QueueItem, qrPayload: null }); setAmount(""); }} accessibilityRole="button" accessibilityLabel={`${q.customer.name} ${money(q.total)}`}>
+        <Pressable key={q.checkoutId} disabled={locked} onPress={() => { setSelected({ item: q as QueueItem, qrPayload: null }); setAmount(""); }} accessibilityRole="button" accessibilityState={{ disabled: locked }} accessibilityLabel={`${q.customer.name} ${money(q.total)}`}>
           <Card style={{ paddingVertical: 14, borderColor: selected?.item.checkoutId === q.checkoutId ? c.primary : c.border }}>
             <Row style={{ justifyContent: "space-between" }}>
               <View style={{ gap: 4, flexShrink: 1 }}>

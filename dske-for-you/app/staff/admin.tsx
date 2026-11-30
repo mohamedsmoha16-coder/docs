@@ -34,8 +34,10 @@ function AdminConsole() {
   const tableTotal = trpc.workspace.catalog.useQuery().data?.tables.count;
   const setWalletReceiver = trpc.workspace.admin.setWalletReceiver.useMutation({ onSuccess: () => { show(t("saved")); setWallet(""); void refresh(); }, onError });
 
+  const [exporting, setExporting] = useState(false);
   const exportCsv = async () => {
     const today = cairoDate(new Date());
+    setExporting(true);
     try {
       const result = await utils.workspace.admin.exportPayments.fetch({ from: `${today.slice(0, 8)}01`, to: today });
       if (Platform.OS === "web" && typeof document !== "undefined") {
@@ -53,6 +55,8 @@ function AdminConsole() {
       show(t("exportReady", { n: result.count }));
     } catch (e) {
       onError(e);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -66,10 +70,11 @@ function AdminConsole() {
         <>
           <AlertsSection alerts={data.alerts} onAck={(id) => ack.mutate({ id })} acking={ack.isPending ? ack.variables?.id ?? null : null} />
           <RevenueHero day={data.day} pendingPayments={data.pendingPayments} openOrders={data.openOrders} />
-          <Button label={t("exportCsv")} variant="secondary" icon="download-outline" onPress={() => void exportCsv()} />
-          <OccupancySection spaces={data.occupancy.filter((s) => s.kind !== "classroom")} saving={capacity.isPending} onSave={(spaceCode, cap) => capacity.mutate({ spaceCode, capacity: cap })} />
         </>
       )}
+      {/* Next to the revenue, and outside the overview: the month's payments still export when the overview cannot load. */}
+      <Button label={t("exportCsv")} variant="secondary" icon="download-outline" loading={exporting} onPress={() => void exportCsv()} />
+      {data ? <OccupancySection spaces={data.occupancy.filter((s) => s.kind !== "classroom")} saving={capacity.isPending} onSave={(spaceCode, cap) => capacity.mutate({ spaceCode, capacity: cap })} /> : null}
       <AutomationSection onError={onError} onSaved={() => show(t("saved"))} />
       <WifiAdmin onError={onError} onSaved={() => show(t("saved"))} />
       <MenuPricesSection onError={onError} />

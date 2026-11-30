@@ -1,7 +1,12 @@
 import type { WorkspaceErrorCode } from "../../../shared/workspace/errors";
 
+/** Errors raised on the phone itself (printing), not by the server. */
+export const CLIENT_ERRORS = ["print_blocked", "print_busy"] as const;
+type ClientErrorCode = (typeof CLIENT_ERRORS)[number];
+export const isClientError = (message: string): message is ClientErrorCode => (CLIENT_ERRORS as readonly string[]).includes(message);
+
 /** One message per server error code, so the app never shows a raw code or an English stack message. */
-export const errorCopy: Record<WorkspaceErrorCode | "unauthenticated" | "forbidden" | "unknown", { ar: string; en: string }> = {
+export const errorCopy: Record<WorkspaceErrorCode | ClientErrorCode | "unauthenticated" | "forbidden" | "unknown", { ar: string; en: string }> = {
   database_unavailable: { ar: "الخدمة مش متاحة دلوقتي. جرّب كمان شوية.", en: "The service is unavailable right now. Try again shortly." },
   customer_deleted: { ar: "الحساب ده اتقفل. كلّم الاستقبال.", en: "This account was closed. Please talk to reception." },
   space_not_found: { ar: "المكان ده مش متاح.", en: "That space isn't available." },
@@ -66,6 +71,8 @@ export const errorCopy: Record<WorkspaceErrorCode | "unauthenticated" | "forbidd
   login_locked: { ar: "محاولات غلط كتير. استنى ربع ساعة وجرّب تاني، أو كلّم الاستقبال.", en: "Too many wrong attempts. Wait 15 minutes and try again, or ask the desk." },
   room_booked: { ar: "الكلاس روم دي محجوزة لعميل تاني في الوقت ده.", en: "This classroom is booked by another customer right now." },
   owner_push_unavailable: { ar: "خدمة إشعارات المالك مش متفعلة على السيرفر.", en: "The owner notification service isn't configured on the server." },
+  print_blocked: { ar: "المتصفح منع صفحة الطباعة. اسمح بالنوافذ المنبثقة للموقع ده وجرّب تاني.", en: "The browser blocked the print page. Allow pop-ups for this site and try again." },
+  print_busy: { ar: "فيه طباعة لسه شغّالة. خلّصها أو اقفلها الأول.", en: "Another print is still open. Finish or close it first." },
   unauthenticated: { ar: "سجّل دخولك الأول.", en: "Please sign in first." },
   forbidden: { ar: "مش مسموح لحسابك بالعملية دي.", en: "Your account can't do that." },
   unknown: { ar: "حصلت مشكلة ومفيش حاجة اتغيرت. جرّب تاني.", en: "Something went wrong and nothing changed. Try again." },

@@ -20,7 +20,7 @@ describeDb("roles, admin and bookings (real MariaDB)", () => {
 
   it("the Roles list shows the staff by default and finds a customer by the mobile number they sign in with", async () => {
     const owner = callerFor(await makeUser("owner", "Venue Owner"));
-    const desk = await makeUser("reception", "Desk Sara");
+    await makeUser("reception", "Desk Sara");
     await makeUser("user", "Email Customer");
     const { user: mona } = await callerFor(null).auth.register({ name: "Mona Adel", phone: "01001234567", password: "qahwa-2026" });
     const names = (rows: { name: string | null }[]) => rows.map((r) => r.name).sort();
@@ -32,7 +32,8 @@ describeDb("roles, admin and bookings (real MariaDB)", () => {
     }
     expect(names(await owner.workspace.admin.users({ search: "Sara" }))).toEqual(["Desk Sara"]);
     expect((await owner.workspace.admin.users({ search: "100" })).map((r) => r.id)).not.toContain(mona.id); // under 4 digits never matches by phone
-    expect(desk.role).toBe("reception");
+    expect(await owner.workspace.admin.users({ search: "%" })).toEqual([]); // a typed "%" is a character, not "everyone"
+    expect(await owner.workspace.admin.users({ search: "_" })).toEqual([]);
   });
 
   it("validates the wallet receiver and menu prices", async () => {
