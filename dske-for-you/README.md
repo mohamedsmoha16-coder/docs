@@ -67,17 +67,20 @@ emergency codes keep working, and a router-local scheduler removes session users
 Lab: `pnpm router:lab` (hosted) or `LAB_MODE=venue … pnpm router:lab` (see the `dske-router-lab` skill).
 Protocol: `shared/wifi/protocol.ts`. Router simulator and chaos tests: `tests/helpers/router-sim.ts`, `tests/integration/wifi*.test.ts`.
 
-## Three apps from one codebase
+## Four apps from one codebase
 `APP_VARIANT` picks the app at build time (`app.config.ts`): `customer` (Dske for you, original identifiers), `desk`
-(Dske Desk, `.desk`) and `owner` (Dske Owner, `.owner`). Locally: `APP_VARIANT=desk pnpm dev:metro`. Builds (need EAS
+(Dske Desk, `.desk`), `owner` (Dske Owner, `.owner`) and `dev` (Dske Dev, `.dev`: the owner's system console for the
+venue server — server, database migrations, session key, router HTTPS and sync, backups and "back up now", log
+problems; owner-only on the server; APK only, never a store build). Locally: `APP_VARIANT=desk pnpm dev:metro`. Builds (need EAS
 credentials, nothing is submitted automatically): `eas build --profile desk-preview` (APK) or `desk-production` (AAB).
-Icons for the staff apps: `pnpm icons` writes `assets/images/variants/<app>/`.
+Icons for the staff apps: `pnpm icons` writes `assets/images/variants/<app>/` (`pnpm icons variants/dev` renders one app only).
 
 ## Free test builds (no accounts)
 `pnpm android:apk customer [https://api.example.com]` → `dist/android/dske-customer-<date>.apk`, installable on any
 Android phone (allow "install unknown apps"); without an address the app asks for the server on first launch. Same for
-`desk` and `owner`. Each build has a higher versionCode and installs over the previous one (same debug key), keeping
+`desk`, `owner` and `dev`. Each build has a higher versionCode and installs over the previous one (same debug key), keeping
 the phone's sign-in; before customers get APKs, sign with a private release key. Before sending one: `pnpm android:emulator` + `ABIS=x86_64 pnpm android:apk customer` +
-`pnpm android:lab` (first launch, RTL, keyboard, sign-up, no failed API call). iPhone testing: the web app in Safari →
+`pnpm android:lab` (first launch, RTL, keyboard, sign-up, no failed API call); Desk: `pnpm android:lab:desk`
+(background order alerts end to end); Dev: `pnpm android:lab:dev` (system console + a real backup). iPhone testing: the web app in Safari →
 Share → Add to Home Screen. Store builds (EAS, Google Play, App Store) come later.
 

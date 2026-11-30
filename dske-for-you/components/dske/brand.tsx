@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 
 import { APP_VARIANT } from "@/lib/app-variant";
+import { VARIANT_BRAND } from "@/shared/app-variants";
 import { useColors } from "@/hooks/use-colors";
 import { R4 } from "./brand-geometry";
 
@@ -40,7 +41,7 @@ export function Wordmark({ onBrand = false, caption }: { onBrand?: boolean; capt
       <BrandMark size={38} />
       <View>
         <Text style={{ fontSize: 16, fontWeight: "800", letterSpacing: 0.2, color: onBrand ? c.onBrand : c.foreground }}>
-          Dske <Text style={{ color: onBrand ? c.copperLight : c.primaryText, fontWeight: "700" }}>{APP_VARIANT === "desk" ? "Desk" : APP_VARIANT === "owner" ? "Owner" : "for you"}</Text>
+          Dske <Text style={{ color: onBrand ? c.copperLight : c.primaryText, fontWeight: "700" }}>{VARIANT_BRAND[APP_VARIANT]}</Text>
         </Text>
         {caption ? <Text style={{ fontSize: 11, fontWeight: "600", color: onBrand ? c.onBrandMuted : c.muted }}>{caption}</Text> : null}
       </View>

@@ -40,6 +40,7 @@ function variantJobs() {
   const palettes = {
     desk: { bg: c.primary.light, bgDeep: c.primaryDeep.light, copper: c.brand.light, copperLight: "#2A3947" }, // copper tile, navy mark
     owner: { bg: c.brandDeep.light, bgDeep: "#000000", copper: c.copperLight.light, copperLight: c.background.light }, // black tile, gold-ivory mark
+    dev: { bg: c.success.light, bgDeep: "#103327", copper: c.background.light, copperLight: c.copperLight.light }, // green tile, ivory mark
   };
   return Object.entries(palettes).flatMap(([name, p]) => [
     { file: `variants/${name}/icon.png`, size: 1024, svg: r4Svg({ size: 1024, ...p, rounded: false, frame: true }) },
@@ -53,9 +54,11 @@ function variantJobs() {
   ]);
 }
 
+/** `pnpm icons` renders every icon; `pnpm icons variants/dev` only the files under that folder (the others stay byte-identical). */
 async function main() {
+  const only = process.argv[2];
   const browser = await chromium.launch();
-  for (const job of jobs) {
+  for (const job of jobs.filter((j) => !only || j.file.startsWith(only))) {
     fs.mkdirSync(path.dirname(path.join(out, job.file)), { recursive: true });
     const page = await browser.newPage({ viewport: { width: job.size, height: job.size } });
     await page.setContent(`<html><body style="margin:0;background:transparent">${job.svg}</body></html>`);
@@ -64,6 +67,7 @@ async function main() {
     console.log(`wrote assets/images/${job.file} (${job.size}px)`);
   }
   await browser.close();
+  if (only) return;
   fs.writeFileSync(path.join(out, "r4-mark.svg"), r4Svg({ size: 512, ...brand, rounded: true, frame: true }));
   console.log("wrote assets/images/r4-mark.svg");
 }

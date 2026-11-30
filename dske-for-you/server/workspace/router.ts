@@ -16,6 +16,8 @@ import { liveFloor, searchCustomers } from "./floor";
 import { issueResetCode } from "../auth/local-manage";
 import { advanceOrder, createOrder, kitchenBoard } from "./orders";
 import { staffPulse } from "./pulse";
+import { runBackupNow } from "../system/backup";
+import { systemStatus } from "../system/status";
 import { ownerReport } from "./reports";
 import { closeSession, openSession, setSessionTable } from "./sessions";
 import { approveTransfer, inspectCashQr, receptionQueue, rejectTransfer, settleCashByQr, settleCashManual, submitTransfer } from "./settlement";
@@ -117,6 +119,9 @@ const adminRouter = router({
   reports: ownerProcedure.input(z.object({ days: z.union([z.literal(7), z.literal(30)]) })).query(({ input }) => ownerReport(input.days)),
   automation: ownerProcedure.query(() => automationStatus()),
   setOwnerPush: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => setOwnerPush(ctx.user, input.on)),
+  /** Developer app: the venue server's health and a backup on demand. The owner's alone. */
+  systemStatus: ownerProcedure.query(({ ctx }) => { ownerOnly(ctx.user); return systemStatus(); }),
+  runBackup: ownerProcedure.mutation(({ ctx }) => { ownerOnly(ctx.user); return runBackupNow(); }),
   wifiEnable: ownerProcedure.input(z.object({ on: z.boolean() })).mutation(({ ctx, input }) => { ownerOnly(ctx.user); return setWifiEnabled(ctx.user, input.on); }),
   wifiSsid: ownerProcedure.input(z.object({ ssid: z.string().max(40) })).mutation(({ ctx, input }) => setWifiSsid(ctx.user, input.ssid)),
   wifiRotateKey: ownerProcedure.mutation(({ ctx }) => { ownerOnly(ctx.user); const api = routerApi(ctx.req); return rotateRouterKey(ctx.user, api.url, api.caPem); }),

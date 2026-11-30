@@ -24,7 +24,7 @@ const MATRIX: Record<string, Level> = {
   "workspace.admin.users": "admin", "workspace.admin.setRole": "admin", "workspace.admin.setWalletReceiver": "admin",
   "workspace.admin.deleteCustomer": "admin", "workspace.admin.exportPayments": "admin",
   "workspace.admin.reports": "admin", "workspace.admin.setTableCount": "admin", "workspace.admin.automation": "admin", "workspace.admin.setOwnerPush": "admin",
-  "workspace.admin.wifiEnable": "admin", "workspace.admin.wifiSsid": "admin", "workspace.admin.wifiRotateKey": "admin", "workspace.admin.wifiEmergencyCreate": "admin", "workspace.admin.wifiEmergencyRevoke": "admin",
+  "workspace.admin.systemStatus": "admin", "workspace.admin.runBackup": "admin", "workspace.admin.wifiEnable": "admin", "workspace.admin.wifiSsid": "admin", "workspace.admin.wifiRotateKey": "admin", "workspace.admin.wifiEmergencyCreate": "admin", "workspace.admin.wifiEmergencyRevoke": "admin",
 };
 const LEVEL_RANK: Record<Level, number> = { public: 0, customer: 1, staff: 2, admin: 3 };
 const ROLE_RANK = { anonymous: 0, user: 1, reception: 2, admin: 3, owner: 3 } as const;

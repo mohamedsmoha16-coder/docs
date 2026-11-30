@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { customerAppHidesStaff, resolveVariant, staffTabsFor } from "@/shared/app-variants";
+import { customerAppHidesStaff, resolveVariant, staffTabsFor, VARIANT_BRAND } from "@/shared/app-variants";
 
 const ORIGINAL_ID = "space.manus.workspaceapp.t021972152125806";
 const ORIGINAL_SCHEME = "manus021972152125806";
@@ -27,9 +27,9 @@ describe("three apps from one codebase", () => {
     }
   });
 
-  it("gives Desk and Owner their own name, identifiers, sign-in scheme and existing icons", async () => {
+  it("gives Desk, Owner and Dev their own name, identifiers, sign-in scheme and existing icons", async () => {
     const seen = new Set([ORIGINAL_ID, ORIGINAL_SCHEME]);
-    for (const [variant, name] of [["desk", "Dske Desk"], ["owner", "Dske Owner"]] as const) {
+    for (const [variant, name] of [["desk", "Dske Desk"], ["owner", "Dske Owner"], ["dev", "Dske Dev"]] as const) {
       const cfg = await configFor(variant);
       expect(cfg.name).toBe(name);
       expect(cfg.ios?.bundleIdentifier).toBe(`${ORIGINAL_ID}.${variant}`);
@@ -42,13 +42,20 @@ describe("three apps from one codebase", () => {
     await expect(configFor("kiosk")).rejects.toThrow(/Unknown APP_VARIANT/);
   });
 
+  it("each app's header names the app installed on the phone (Dske for you, Desk, Owner, Dev)", async () => {
+    for (const variant of ["customer", "desk", "owner", "dev"] as const) expect((await configFor(variant)).name).toBe(`Dske ${VARIANT_BRAND[variant]}`);
+  });
+
   it("routes each app to its own screens", () => {
     expect(resolveVariant("desk")).toBe("desk");
     expect(resolveVariant(undefined)).toBe("customer");
     expect(resolveVariant("admin")).toBe("customer");
-    expect(staffTabsFor("desk", true)).toEqual({ reports: false, admin: false, initial: "index" });
-    expect(staffTabsFor("owner", false)).toEqual({ reports: true, admin: true, initial: "reports" }); // the server still requires admin/owner
-    expect(staffTabsFor("customer", true)).toEqual({ reports: true, admin: true, initial: "index" });
+    expect(staffTabsFor("desk", true)).toEqual({ counter: true, reports: false, admin: false, system: false, initial: "index" });
+    expect(staffTabsFor("owner", false)).toEqual({ counter: true, reports: true, admin: true, system: false, initial: "reports" }); // the server still requires admin/owner
+    expect(staffTabsFor("customer", true)).toEqual({ counter: true, reports: true, admin: true, system: false, initial: "index" });
+    // Dske Dev: the venue server's system console only — no desk, kitchen, customers, reports or admin tabs.
+    expect(staffTabsFor("dev", true)).toEqual({ counter: false, reports: false, admin: false, system: true, initial: "system" });
+    expect(resolveVariant("dev")).toBe("dev");
     expect(customerAppHidesStaff("customer", "android")).toBe(true);
     expect(customerAppHidesStaff("customer", "web")).toBe(false);
     expect(customerAppHidesStaff("desk", "ios")).toBe(false);
@@ -63,6 +70,8 @@ describe("three apps from one codebase", () => {
         expect(profile.env?.APP_VARIANT ?? eas.build[profile.extends ?? ""]?.env?.APP_VARIANT).toBe(variant);
       }
     }
+    expect(eas.build["dev-preview"]?.env?.APP_VARIANT).toBe("dev"); // the owner installs it from an APK…
+    expect(eas.build["dev-production"]).toBeUndefined(); // …and it is never built for a store
     expect(eas.submit).toBeUndefined(); // release.auto_publish = off
   });
 });

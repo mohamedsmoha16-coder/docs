@@ -49,6 +49,7 @@ export const WORKSPACE_ERRORS = [
   "invalid_ssid",
   "invalid_emergency_codes",
   "owner_only",
+  "backup_running",
   "api_url_not_https",
   "invalid_table",
   "invalid_name",

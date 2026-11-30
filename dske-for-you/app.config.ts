@@ -5,25 +5,27 @@ import type { ExpoConfig } from "expo/config";
 const bundleId = "space.manus.workspaceapp.t021972152125806";
 const customerScheme = "manus021972152125806";
 
-// One codebase, three apps (APP_VARIANT at build time). The customer app keeps the ORIGINAL identifiers forever;
+// One codebase, four apps (APP_VARIANT at build time). The customer app keeps the ORIGINAL identifiers forever;
 // the staff apps add a suffix, their own deep-link scheme (so sign-in returns to the right app) and their own icons.
-type Variant = "customer" | "desk" | "owner";
+type Variant = "customer" | "desk" | "owner" | "dev";
 const VARIANTS: Record<Variant, { name: string; idSuffix: string; scheme: string; icons: string; splashBg: string }> = {
   customer: { name: "Dske for you", idSuffix: "", scheme: customerScheme, icons: "./assets/images", splashBg: "#101820" },
   desk: { name: "Dske Desk", idSuffix: ".desk", scheme: "dskedesk", icons: "./assets/images/variants/desk", splashBg: "#B9794A" },
   owner: { name: "Dske Owner", idSuffix: ".owner", scheme: "dskeowner", icons: "./assets/images/variants/owner", splashBg: "#05080C" },
+  // The owner's system console for the venue server: installed from an APK, never published to a store.
+  dev: { name: "Dske Dev", idSuffix: ".dev", scheme: "dskedev", icons: "./assets/images/variants/dev", splashBg: "#103327" },
 };
 const variantName = (process.env.APP_VARIANT ?? "customer") as Variant;
-if (!(variantName in VARIANTS)) throw new Error(`Unknown APP_VARIANT "${variantName}" (customer | desk | owner)`);
+if (!(variantName in VARIANTS)) throw new Error(`Unknown APP_VARIANT "${variantName}" (customer | desk | owner | dev)`);
 const variant = VARIANTS[variantName];
 
 // Permissions: each app asks only for what it uses (scripts/android/check-permissions.mjs fails the build otherwise).
 // Libraries add these on their own, and nothing in the apps needs them: no recording, no file access, no biometrics,
 // no drawing over other apps, no background media.
 const NEVER_USED = ["RECORD_AUDIO", "SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "USE_BIOMETRIC", "USE_FINGERPRINT", "FOREGROUND_SERVICE_MEDIA_PLAYBACK"];
-// Staff apps only: the desk's QR camera and the background order alerts (modules/desk-alerts).
+// Desk and Owner only: the desk's QR camera and the background order alerts (modules/desk-alerts).
 const STAFF_ONLY = ["CAMERA", "POST_NOTIFICATIONS", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "WAKE_LOCK"];
-const blockedPermissions = [...NEVER_USED, ...(variantName === "customer" ? STAFF_ONLY : [])].map((p) => `android.permission.${p}`);
+const blockedPermissions = [...NEVER_USED, ...(variantName === "customer" || variantName === "dev" ? STAFF_ONLY : [])].map((p) => `android.permission.${p}`);
 
 const env = {
   appName: variant.name,

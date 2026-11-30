@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Free local Android build (no Expo/Google account): APK for one app variant, installable on any Android phone.
-# Usage: pnpm android:apk <customer|desk|owner> [api-url]   e.g. pnpm android:apk desk https://api.example.com
+# Usage: pnpm android:apk <customer|desk|owner|dev> [api-url]   e.g. pnpm android:apk desk https://api.example.com
 # Without an api-url the app asks for the server address on first launch and saves it on the phone.
 # Needs: JDK 17+, Android SDK (platform 36, build-tools 36.0.0, NDK 27.1.12297006) in $ANDROID_HOME.
 # Output: dist/android/dske-<variant>-<date>.apk  (signed with the standard debug key: for testing, not for the store)

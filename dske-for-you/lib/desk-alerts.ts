@@ -5,8 +5,8 @@ import type { Language } from "@/lib/workspace/data";
 import { copy } from "@/lib/workspace/i18n";
 import { DeskAlerts, type AlertTexts } from "@/modules/desk-alerts";
 
-/** Background order alerts exist in the staff apps on Android only (never in the customer app). */
-export const backgroundAlerts = APP_VARIANT !== "customer" ? DeskAlerts : null;
+/** Background order alerts exist in the Desk and Owner apps on Android only (never in the customer or developer app). */
+export const backgroundAlerts = APP_VARIANT === "desk" || APP_VARIANT === "owner" ? DeskAlerts : null;
 
 /** The alert texts in the staff member's language; `{n}` stays for the count. */
 export function alertTexts(language: Language): AlertTexts {

@@ -30,7 +30,7 @@ function StaffTabs() {
   const tabs = staffTabsFor(APP_VARIANT, isAdmin);
   const bottom = Platform.OS === "web" ? 10 : Math.max(insets.bottom, 8);
   return (
-    <StaffGate admin={APP_VARIANT === "owner"}>
+    <StaffGate admin={APP_VARIANT === "owner" || APP_VARIANT === "dev"}>
       <Tabs
         initialRouteName={tabs.initial}
         screenOptions={{
@@ -42,11 +42,12 @@ function StaffTabs() {
           tabBarLabelStyle: { fontSize: 11.5, fontWeight: "800" },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: t("tabDesk"), tabBarAccessibilityLabel: t("tabDesk"), tabBarIcon: icon("cash", "cash-outline") }} />
-        <Tabs.Screen name="kitchen" options={{ title: t("tabKitchen"), tabBarAccessibilityLabel: t("tabKitchen"), tabBarIcon: icon("restaurant", "restaurant-outline") }} />
-        <Tabs.Screen name="customers" options={{ title: t("tabCustomers"), tabBarAccessibilityLabel: t("tabCustomers"), tabBarIcon: icon("people", "people-outline") }} />
+        <Tabs.Screen name="index" options={{ title: t("tabDesk"), tabBarAccessibilityLabel: t("tabDesk"), href: tabs.counter ? undefined : null, tabBarIcon: icon("cash", "cash-outline") }} />
+        <Tabs.Screen name="kitchen" options={{ title: t("tabKitchen"), tabBarAccessibilityLabel: t("tabKitchen"), href: tabs.counter ? undefined : null, tabBarIcon: icon("restaurant", "restaurant-outline") }} />
+        <Tabs.Screen name="customers" options={{ title: t("tabCustomers"), tabBarAccessibilityLabel: t("tabCustomers"), href: tabs.counter ? undefined : null, tabBarIcon: icon("people", "people-outline") }} />
         <Tabs.Screen name="reports" options={{ title: t("tabReports"), tabBarAccessibilityLabel: t("tabReports"), href: tabs.reports ? undefined : null, tabBarIcon: icon("analytics", "analytics-outline") }} />
         <Tabs.Screen name="admin" options={{ title: t("tabAdmin"), tabBarAccessibilityLabel: t("tabAdmin"), href: tabs.admin ? undefined : null, tabBarIcon: icon("shield-checkmark", "shield-checkmark-outline") }} />
+        <Tabs.Screen name="system" options={{ title: t("tabSystem"), tabBarAccessibilityLabel: t("tabSystem"), href: tabs.system ? undefined : null, tabBarIcon: icon("hardware-chip", "hardware-chip-outline") }} />
         {/* Staff apps only: the customer build has its own Account tab. */}
         <Tabs.Screen name="account" options={{ title: t("tabAccount"), tabBarAccessibilityLabel: t("tabAccount"), href: APP_VARIANT === "customer" ? null : undefined, tabBarIcon: icon("person-circle", "person-circle-outline") }} />
       </Tabs>
