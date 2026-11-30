@@ -60,7 +60,6 @@
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.3",
     "expo-system-ui": "~57.0.4",
-    "expo-video": "~57.0.4",
     "express": "^4.22.1",
     "jose": "6.1.0",
     "mysql2": "^3.16.0",

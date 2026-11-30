@@ -17,6 +17,14 @@ const variantName = (process.env.APP_VARIANT ?? "customer") as Variant;
 if (!(variantName in VARIANTS)) throw new Error(`Unknown APP_VARIANT "${variantName}" (customer | desk | owner)`);
 const variant = VARIANTS[variantName];
 
+// Permissions: each app asks only for what it uses (scripts/android/check-permissions.mjs fails the build otherwise).
+// Libraries add these on their own, and nothing in the apps needs them: no recording, no file access, no biometrics,
+// no drawing over other apps, no background media.
+const NEVER_USED = ["RECORD_AUDIO", "SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "USE_BIOMETRIC", "USE_FINGERPRINT", "FOREGROUND_SERVICE_MEDIA_PLAYBACK"];
+// Staff apps only: the desk's QR camera and the background order alerts (modules/desk-alerts).
+const STAFF_ONLY = ["CAMERA", "POST_NOTIFICATIONS", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE", "WAKE_LOCK"];
+const blockedPermissions = [...NEVER_USED, ...(variantName === "customer" ? STAFF_ONLY : [])].map((p) => `android.permission.${p}`);
+
 const env = {
   appName: variant.name,
   appSlug: "dske-for-you",
@@ -59,7 +67,8 @@ const config: ExpoConfig = {
     // Each free test build gets a higher number (scripts/android/build-apk.sh), so it installs over the previous one
     // and the Account screen shows which build is on the phone. 1 outside those builds.
     versionCode: Number(process.env.APP_BUILD_NUMBER) || 1,
-    permissions: [], // nothing posts notifications: in-app alerts poll the server
+    permissions: [],
+    blockedPermissions,
     intentFilters: [
       {
         action: "VIEW",
@@ -83,21 +92,11 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-asset",
-    ["expo-camera", { cameraPermission: "السماح لتطبيق Dske for you باستخدام كاميرا الاستقبال لمسح باركود الدفع." }],
+    // The desk scans payment QR codes; it never records video or sound.
+    ["expo-camera", { cameraPermission: "السماح لتطبيق Dske for you باستخدام كاميرا الاستقبال لمسح باركود الدفع.", microphonePermission: false, recordAudioAndroid: false }],
     "expo-router",
-    [
-      "expo-audio",
-      {
-        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
-      },
-    ],
-    [
-      "expo-video",
-      {
-        supportsBackgroundPlayback: true,
-        supportsPictureInPicture: true,
-      },
-    ],
+    // Only the alert chime plays, in the foreground: no microphone, no background playback.
+    ["expo-audio", { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     [
       "expo-splash-screen",
       {

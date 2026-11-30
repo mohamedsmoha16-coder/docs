@@ -17,8 +17,10 @@ npx expo prebuild --platform android --clean --no-install >/dev/null
 mv -f "$ROOT/.package.json.bak" package.json
 (cd android && ./gradlew assembleRelease -I "$ROOT/scripts/android/maven-central-mirror.gradle" \
   -PreactNativeArchitectures="${ABIS:-arm64-v8a}" --no-daemon --console=plain -q)
+BUILT=android/app/build/outputs/apk/release/app-release.apk
+node scripts/android/check-permissions.mjs "$BUILT" "$VARIANT"   # stops here if the app asks for anything it does not use
 mkdir -p dist/android
 OUT="dist/android/dske-$VARIANT-$(date +%Y%m%d-%H%M).apk"
-cp android/app/build/outputs/apk/release/app-release.apk "$OUT"
+cp "$BUILT" "$OUT"
 "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$OUT" | grep -E "^package:|^application-label:" | sed "s/ platformBuild.*//"
 echo "APK: $OUT ($(du -h "$OUT" | cut -f1)) — server: ${API:-asked on first launch}"
