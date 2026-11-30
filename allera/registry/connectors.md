@@ -30,7 +30,7 @@ mabl · Cloudflare plugin · Linear · Notion · Atlassian · Datadog · PagerDu
 ## ب. خادم ALLERA المحلي (من الملفات المدمجة)
 | الخادم | الأدوات | الاختبار | الحالة |
 |---|---|---|---|
-| `allera_mcp_server.py` (في الملف المدمج) | 20 أداة، بعضها للقراءة فقط | **37/37 pytest** مع `mcp>=2.3` في بيئة مؤقتة | ⬜ غير مسجّل في عميل بعد |
+| `allera_mcp_server.py` (في الملف المدمج) | 20 أداة، بعضها للقراءة فقط | اختبارات تُولَّد في `allera/app/status.generated.json` | ⬜ غير مسجّل في عميل بعد |
 
 ## ج. موصلات تم بحثها ولم تُفعَّل بعد
 | الموصل | المصدر الرسمي | ما يقدمه | الحالة | ملاحظات التحقق |
@@ -58,7 +58,7 @@ mabl · Cloudflare plugin · Linear · Notion · Atlassian · Datadog · PagerDu
 |---|---|---|
 | Playwright MCP | ✅ قابل للاتصال، الإصدار مثبّت `@playwright/mcp@0.0.86` | 25 أداة، وتنقّل ناجح بلا رأس (headless) |
 | Context7 | ✅ قابل للاتصال عبر HTTP بلا مفتاح | أداتان: `resolve-library-id` و`query-docs` |
-| خادم ALLERA المحلي | ✅ منقول إلى `allera/core/`، ومسجّل في `.mcp.json` بوسيلة stdio | 37/37 pytest، و34/34 selftest في نسخة معزولة |
+| خادم ALLERA المحلي | ✅ منقول إلى `allera/core/`، ومسجّل في `.mcp.json` بوسيلة stdio | نتائج الفحوص في `allera/app/status.generated.json` |
 | Brave Search API | 🔐 رُفض طلب المفتاح من المستخدم | السعر الرسمي مؤكد: $5 لكل 1000 طلب، و$5 رصيد شهري (brave.com/search/api) |
 | Aider (مرجع تصميم) | خريطة المستودع: مرجع رسمي مؤكد | aider.chat/docs/repomap.html. الـ commit وundo وarchitect mode ما زالت من مصادر ثانوية |
 
