@@ -106,7 +106,8 @@
     "autolinking": {
       "android": {
         "buildFromSource": [
-          "expo-print"
+          "expo-print",
+          "expo-camera"
         ]
       }
     }

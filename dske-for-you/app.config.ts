@@ -94,8 +94,9 @@ const config: ExpoConfig = {
   },
   plugins: [
     "expo-asset",
-    // The desk scans payment QR codes; it never records video or sound.
-    ["expo-camera", { cameraPermission: "السماح لتطبيق Dske for you باستخدام كاميرا الاستقبال لمسح باركود الدفع.", microphonePermission: false, recordAudioAndroid: false }],
+    // The desk scans payment QR codes; it never records video or sound. Only the Desk and Owner apps may use the camera
+    // (CAMERA is blocked in the others), so only they carry Google's barcode-scanning library (about 5 MB).
+    ["expo-camera", { cameraPermission: "السماح لتطبيق Dske for you باستخدام كاميرا الاستقبال لمسح باركود الدفع.", microphonePermission: false, recordAudioAndroid: false, barcodeScannerEnabled: variantName === "desk" || variantName === "owner" }],
     "expo-router",
     // Only the alert chime plays, in the foreground: no microphone, no background playback.
     ["expo-audio", { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
@@ -120,6 +121,10 @@ const config: ExpoConfig = {
           // Test builds without a fixed address may be pointed at such a PC on first launch.
           usesCleartextTraffic: !(process.env.EXPO_PUBLIC_API_BASE_URL ?? "").startsWith("https://"),
           minSdkVersion: 24,
+          // Release builds drop unused code and resources (R8). Each build keeps its mapping file next to the APK, so a
+          // crash report from a phone can still be read (scripts/android/build-apk.sh).
+          enableMinifyInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
         },
       },
     ],

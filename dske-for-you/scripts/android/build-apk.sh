@@ -28,5 +28,7 @@ fi
 mkdir -p dist/android
 OUT="dist/android/dske-$VARIANT-$(date +%Y%m%d-%H%M).apk"
 cp "$BUILT" "$OUT"
+# R8 renames code in release builds: keep the mapping that turns a phone's crash report back into real names.
+[ -f "$MAP" ] && cp "$MAP" "${OUT%.apk}.mapping.txt"
 "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$OUT" | grep -E "^package:|^application-label:" | sed "s/ platformBuild.*//"
 echo "APK: $OUT ($(du -h "$OUT" | cut -f1)) — server: ${API:-asked on first launch}"
