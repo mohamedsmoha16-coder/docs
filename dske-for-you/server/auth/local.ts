@@ -148,5 +148,5 @@ export async function localSessionVersion(userId: number): Promise<number | null
   return row?.v ?? null;
 }
 
-/** Venue servers usually have no external login project id; sessions still need a non-empty appId to verify. */
-export const sessionAppId = () => ENV.appId || "dske-venue";
+/** The `appId` claim of every session this server signs (verification only requires it to be present). */
+export const sessionAppId = () => "dske-venue";

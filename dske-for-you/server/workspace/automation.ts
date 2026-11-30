@@ -45,8 +45,8 @@ const templateSender: OwnerSender = async (payload) => {
   try { return await notifyOwner(payload); } catch { return false; }
 };
 
-/** Only these payload fields leave the app: aggregates, codes and staff ids — never names, phones or free text. */
-const SAFE_KEYS = ["date", "total", "amount", "cash", "wallet", "sessions", "orders", "hours", "spaceCode", "capacity", "code", "price", "active", "from", "to", "on", "receiver", "via", "by"];
+/** Only these payload fields leave the app: aggregates and staff ids — never names, phones, free text or Wi-Fi codes. */
+const SAFE_KEYS = ["date", "total", "amount", "cash", "wallet", "sessions", "orders", "hours", "minutes", "spaceCode", "capacity", "price", "active", "from", "to", "on", "receiver", "via", "by"];
 
 export function formatAlert(alert: { kind: string; severity: string; payloadJson: string; createdAt: Date }) {
   const key = `alert_${alert.kind}` as CopyKey;

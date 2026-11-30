@@ -45,7 +45,7 @@ Not done / blocked: <items with the missing input>
   build id and the artifact link the user can open.
 - Builds need `EXPO_TOKEN` and the project's EAS id from the user; ask for them through the environment, never in
   chat. `eas build` asks for permission; `eas submit` and auto-submit are blocked — publishing is the owner's action.
-- Before the first production build: `pnpm db:push` applied and reported, OAuth sign-in tried end to end, payment
+- Before the first production build: `pnpm db:migrate` applied and reported, venue sign-in tried end to end on the Android lab, payment
   slices S1 finished with 0 P0 in `dske_audit`.
 
 ## Web routes

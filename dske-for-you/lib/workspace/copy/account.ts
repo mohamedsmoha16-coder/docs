@@ -17,7 +17,6 @@ export const accountCopy = {
   accountCodeTitle: { ar: "استرجاع الحساب بكود من الاستقبال", en: "Recover your account with a desk code" },
   accountCode: { ar: "كود الاسترجاع", en: "Recovery code" },
   accountCodeAction: { ar: "غيّر كلمة السر وادخل", en: "Set password and sign in" },
-  accountExternal: { ar: "دخول بحساب Manus", en: "Sign in with Manus" },
   // The desk: a new password for a customer who forgot theirs.
   resetPassword: { ar: "كود استرجاع", en: "Recovery code" },
   resetPasswordConfirm: { ar: "اتأكدت إنه صاحب الحساب؟", en: "Checked it's really them?" },

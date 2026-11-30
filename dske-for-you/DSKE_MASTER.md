@@ -653,7 +653,7 @@ Never drop and stop writing in the same change. Never edit a migration file that
 
 ## Commands
 - `pnpm db:push` runs `drizzle-kit generate && drizzle-kit migrate`. It writes to the real database: run it only
-  after the user approves (settings ask for it), and before the first real OAuth/API flow, as TODO §11 says.
+  after the user approves (settings ask for it), and before the first real sign-in/API flow, as TODO §11 says.
 - Read the generated SQL in `drizzle/NNNN_*.sql` before migrating. If it drops or retypes a column with data, stop
   and redesign as expand/contract.
 - No blind write/delete test runs against the shared database. Tests use their own data or a test database.
@@ -664,7 +664,7 @@ Never drop and stop writing in the same change. Never edit a migration file that
 - Checkout `id` is a UUID, token stored as `sha256` hex (`char(64)`), `expiresAt` indexed with `status`.
 - Money columns: integers in EGP for new tables (the owner's prices are whole pounds); existing `decimal(10,2)`
   columns stay until a planned migration, and amounts are compared with an explicit tolerance there.
-- Keep the `users` table's OAuth columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
+- Keep the `users` table's identity columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
   (phone, WhatsApp, customer type, verification) in a separate `workspace_customers` table keyed by `userId`.
 
 ## Venue accounts (sign-in without an external service)
@@ -745,7 +745,7 @@ Not done / blocked: <items with the missing input>
   build id and the artifact link the user can open.
 - Builds need `EXPO_TOKEN` and the project's EAS id from the user; ask for them through the environment, never in
   chat. `eas build` asks for permission; `eas submit` and auto-submit are blocked — publishing is the owner's action.
-- Before the first production build: `pnpm db:push` applied and reported, OAuth sign-in tried end to end, payment
+- Before the first production build: `pnpm db:migrate` applied and reported, venue sign-in tried end to end on the Android lab, payment
   slices S1 finished with 0 P0 in `dske_audit`.
 
 ## Web routes
@@ -1602,7 +1602,7 @@ Each slice ends with the §5 `dske-verify-release` report. Order matters: money 
 | **S5 Roles, admin, owner** | DEF-10; role assignment; admin settings (hours, capacity, menu, wallet receivers, staff); owner view (unacknowledged alerts first, then revenue); CSV export; permission-matrix test | Matrix covers every procedure × role and fails on a new unclassified procedure |
 | **S6 Bookings & deletion** | Classroom booking rules; customer deletion guards; cancel bookings on deletion | Tests for each error code in `dske-business-rules` |
 | **S7 Hardening** | i18n crawl (no Arabic left in English mode), accessibility pass, offline bar, concurrency tests, DEF-14 | All green; audit P1 = 0 or each one has a TODO line with a reason |
-| **S8 Release** | DEF-12; icons; `pnpm db:push` (approved); OAuth end to end; EAS build with the owner's `EXPO_TOKEN` | A real build id + artifact link; honest report; no auto publish |
+| **S8 Release** | DEF-12; icons; `pnpm db:push` (approved); venue sign-in end to end; EAS build with the owner's `EXPO_TOKEN` | A real build id + artifact link; honest report; no auto publish |
 
 ---
 

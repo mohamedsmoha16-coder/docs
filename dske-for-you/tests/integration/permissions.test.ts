@@ -7,7 +7,6 @@ import { callerFor, describeDb, makeUser, outcome, resetDb } from "../helpers/in
 
 type Level = "public" | "customer" | "staff" | "admin";
 const MATRIX: Record<string, Level> = {
-  "system.health": "public", "system.notifyOwner": "admin",
   "auth.me": "public", "auth.logout": "public", "auth.register": "public", "auth.login": "public", "auth.changePassword": "customer", "auth.resetWithCode": "public",
   "workspace.catalog": "public",
   "workspace.me": "customer", "workspace.updateProfile": "customer", "workspace.requestStudent": "customer",

@@ -5,8 +5,6 @@ import { serveWebApp, webAppDir } from "./web-app";
 import { createServer } from "http";
 import { createServer as createHttpsServer } from "https";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
-import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { createCorsMiddleware } from "./cors";
@@ -30,9 +28,6 @@ async function startServer() {
   registerWifiRoutes(app); // plain-text router protocol: must run before the JSON/form parsers
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ limit: "100kb", extended: true }));
-
-  registerStorageProxy(app);
-  registerOAuthRoutes(app);
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, timestamp: Date.now() });

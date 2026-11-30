@@ -129,6 +129,16 @@ describeDb("venue accounts (mobile number + password)", () => {
     expect(await outcome(guest().login({ phone: "01001234567", password: "new-pass-2026" }))).toBe("ok");
   });
 
+  it("only venue-account sessions get in: a correctly signed token of any other user is refused", async () => {
+    const outsider = await makeUser("owner"); // e.g. a row from the old external login
+    const forged = await sdk.signSession({ openId: outsider.openId, appId: "dske-venue", name: "x" });
+    expect(await whoIs(forged)).toBe("rejected");
+    const customer = await guest().register({ name: "Mona", phone: "01001234567", password: PASSWORD });
+    const noVersion = await sdk.signSession({ openId: customer.user.openId, appId: "dske-venue", name: "Mona" });
+    expect(await whoIs(noVersion)).toBe("rejected");
+    expect(await whoIs(customer.sessionToken)).toBe(customer.user.id);
+  });
+
   it("forgot password: the desk gives a single-use code; the customer picks the new password, staff never know it", async () => {
     const customer = await guest().register({ name: "Mona", phone: "01001234567", password: PASSWORD });
     for (let i = 0; i < LOCK_AFTER_FAILURES; i++) await outcome(guest().login({ phone: "01001234567", password: `wrong-${i}-pass` }));

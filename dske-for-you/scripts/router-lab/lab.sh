@@ -17,7 +17,7 @@ check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (got '$2', want '$3')";
 ros() { sshpass -p '' ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=20 -p "$1" admin@127.0.0.1 "$2" 2>&1 | tr -d '\r'; }
 R() { ros 2222 "$1"; }
 C() { ros 2223 "$1"; }
-act() { (cd "$ROOT" && npx tsx scripts/router-lab/act.ts "$@" 2>&1 | grep -v '^\[OAuth\]' | tail -1); }
+act() { (cd "$ROOT" && npx tsx scripts/router-lab/act.ts "$@" 2>&1 | tail -1); }
 users_named() { R "/ip hotspot user print count-only where name=\"$1\""; }
 browse() { C '/tool fetch url="http://1.1.1.1/" output=none' | grep -c 'login?dst='; }
 cleanup() { [ "${KEEP:-0}" = 1 ] && return; pkill -f "qemu-system-x86_64.*$LAB" 2>/dev/null; pkill -f "router-lab/proxy.mjs $LAB" 2>/dev/null; true; }

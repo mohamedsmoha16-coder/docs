@@ -1,4 +1,4 @@
-// Test stand-in for dist/index.js. FAKE_MODE: "crash-first" exits 1 on its first start; "hang-first" answers
+// Test stand-in for dist/index.mjs. FAKE_MODE: "crash-first" exits 1 on its first start; "hang-first" answers
 // /api/health briefly on its first start, then stops answering while staying alive; later starts behave normally.
 import { existsSync, writeFileSync } from "node:fs";
 import http from "node:http";

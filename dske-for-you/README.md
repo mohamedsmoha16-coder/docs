@@ -19,9 +19,9 @@ pnpm dev:metro                    # app on :8081 (web) — run as a separate pro
 | Variable | Used for |
 |---|---|
 | `DATABASE_URL` | MySQL connection (required for every API call) |
-| `JWT_SECRET` / `MANUS_JWT_SECRET` | session signing (optional: without it the server generates one once and keeps it in the database) |
+| `JWT_SECRET` | session signing (optional: without it the server generates one once and keeps it in the database) |
 | `TRUST_PROXY` | exact number of proxy hops in front of the API (default 0: direct connections, as on a venue PC) |
-| `MANUS_PROJECT_ID`, `OAUTH_SERVER_URL`, `OWNER_OPEN_ID` | optional external (Manus) sign-in; venue accounts work without it |
+| `BUILT_IN_FORGE_API_URL`, `BUILT_IN_FORGE_API_KEY` | owner alerts outside the app (Admin → automation), off until set |
 | `EXPO_PUBLIC_API_BASE_URL` | API origin for the app when it is not derived from the host name |
 
 ## Sign-in: venue accounts

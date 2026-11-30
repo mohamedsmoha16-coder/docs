@@ -16,7 +16,7 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
-/** Customer profile, separate from the OAuth-owned users row. checkinId is the only id shown in QR codes. */
+/** Customer profile, separate from the users row (the sign-in identity). checkinId is the only id shown in QR codes. */
 export const workspaceCustomers = mysqlTable("workspace_customers", {
   userId: int("userId").primaryKey().references(() => users.id),
   checkinId: varchar("checkinId", { length: 36 }).notNull().unique(),
@@ -186,7 +186,7 @@ export const workspaceWifiCodes = mysqlTable("workspace_wifi_codes", {
 
 /**
  * Venue accounts: sign-in with an Egyptian mobile number + password on the venue's own server (no external login
- * service). The users row keeps its OAuth shape (openId = "local:<uuid>", loginMethod = "phone").
+ * service). The users row keeps the template's column shape (openId = "local:<uuid>", loginMethod = "phone").
  * passwordHash = "scrypt$N$r$p$salt$hash" (base64url); five wrong passwords lock the number for 15 minutes.
  * sessionVersion is carried in every session token; a password change, desk reset or owner promotion bumps it, which
  * signs out every device that still holds an older token.

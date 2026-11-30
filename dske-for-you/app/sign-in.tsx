@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Platform, Pressable, Text } from "react-native";
 
 import { BrandMark, Button, Card, Field, Header, Notice, Screen, Segmented, useT } from "@/components/dske";
-import { EXTERNAL_LOGIN, startOAuthLogin } from "@/constants/oauth";
 import { useColors } from "@/hooks/use-colors";
 import * as Auth from "@/lib/_core/auth";
 import { APP_VARIANT, VARIANT_HOME } from "@/lib/app-variant";
@@ -24,14 +23,13 @@ export default function SignInScreen() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState<unknown>(null); // translated at render, so switching language re-translates it
 
-  const done = async (result: { sessionToken: string; user: Auth.User }) => {
+  const done = async (result: { sessionToken: string }) => {
     if (Platform.OS !== "web") await Auth.setSessionToken(result.sessionToken); // the web keeps the server's cookie
-    await Auth.setUserInfo(result.user);
     await utils.invalidate();
     if (router.canGoBack()) router.back();
     else router.replace(VARIANT_HOME[APP_VARIANT]);
   };
-  const options = { onSuccess: (r: { sessionToken: string; user: Auth.User }) => void done(r), onError: (e: unknown) => setError(e) };
+  const options = { onSuccess: (r: { sessionToken: string }) => void done(r), onError: (e: unknown) => setError(e) };
   const login = trpc.auth.login.useMutation(options);
   const register = trpc.auth.register.useMutation(options);
   const recover = trpc.auth.resetWithCode.useMutation(options);
@@ -88,7 +86,6 @@ export default function SignInScreen() {
             <Button label={t("accountHaveCode")} variant="ghost" size="sm" icon="key-outline" onPress={() => switchTo("code")} />
           </>
         ) : mode === "code" ? <Button label={t("back")} variant="ghost" size="sm" onPress={() => switchTo("signIn")} /> : null}
-        {EXTERNAL_LOGIN ? <Button label={t("accountExternal")} variant="secondary" size="md" onPress={() => void startOAuthLogin()} /> : null}
       </Card>
     </Screen>
   );

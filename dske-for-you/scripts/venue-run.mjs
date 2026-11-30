@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
-const entry = process.env.VENUE_ENTRY ?? "dist/index.js";
+const entry = process.env.VENUE_ENTRY ?? "dist/index.mjs";
 const port = Number(process.env.PORT || 3000);
 const logDir = path.resolve(process.env.VENUE_LOG_DIR ?? "logs");
 const keepDays = Math.max(1, Number(process.env.VENUE_LOG_DAYS ?? 14) || 14);

@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useCallback } from "react";
 
-import * as Api from "@/lib/_core/api";
 import * as Auth from "@/lib/_core/auth";
 import { trpc } from "@/lib/trpc";
 
@@ -14,23 +13,23 @@ export const isAdminRole = (role?: string | null) => role === "admin" || role ==
 export function useAccount() {
   const me = trpc.auth.me.useQuery(undefined, { staleTime: 30_000, retry: false });
   const utils = trpc.useUtils();
+  const logout = trpc.auth.logout.useMutation();
   const user = me.data ?? null;
 
-  /** Venue account screen (mobile + password); it also offers the external login when this build has one. */
+  /** Venue account screen (mobile + password). */
   const signIn = useCallback(async () => {
     router.push("/sign-in");
   }, []);
 
   const signOut = useCallback(async () => {
     try {
-      await Api.logout();
+      await logout.mutateAsync(); // the web: the server clears its session cookie
     } finally {
       await forgetStaffDevice();
       await Auth.removeSessionToken();
-      await Auth.clearUserInfo();
       await utils.invalidate();
     }
-  }, [utils]);
+  }, [logout, utils]);
 
   return {
     user,
