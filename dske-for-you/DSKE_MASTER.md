@@ -164,6 +164,13 @@ binding for the whole session (2026-11-29): it also applies to every slice or st
 print its receipt first, against the latest state. A `LOCK CONFLICT` signal means: stop, show the conflict and the lock,
 offer the closest compliant option, and wait.
 
+## Failure interrogation runs on every step (binding: process.failure_interrogation, owner 2026-11-30)
+Nothing is done because it looks done. Before a step, build, slice or release is called finished, keep asking new
+questions of the form "why would this fail in real production at a serious company?" — a different angle each round
+(devices, network, concurrency, roles, restarts, hostile data, time zones, old builds, store review, and whether the
+shipped artifact really contains the source change). Prove each answer by running or testing it; fix every failure in
+place (upgrade, never rebuild from scratch); stop only when a fresh round finds nothing. Report the questions and findings.
+
 ## Skills — load the one that matches before you start
 | Work touches… | Skill |
 |---|---|
@@ -363,6 +370,13 @@ memory of an older state. No step skips it. Pair it with `quality.no_dead_code`:
    Locks: <keys applied>   Waste: <patterns fired or "none">
    ```
 6. **Execute** the rewritten task. If the request was already specific, print `NO REWRITE NEEDED` and execute.
+7. **Interrogate** (binding, owner 2026-11-30 — `process.failure_interrogation`): before any step, build, slice or
+   release is called done, keep asking *new* questions of the form "why would this fail in real production at a serious
+   company?" — a different angle each time (other phones and Android versions, slow or no network, two staff acting at
+   once, wrong role, app or server restart, bad or hostile data, Cairo time and summer time, an old build still
+   installed, the store's review, what the code really ships vs what the source says). Answer each one with evidence
+   (run it, test it, read the artifact), fix every failure in place — upgrade, never rebuild — and stop only when a fresh
+   round finds nothing. List the questions and what each one found in the report.
 
 ## Waste patterns (the ones that cost this project the most)
 
@@ -1513,6 +1527,10 @@ console.log([
   "[DSKE PromptMaster — automatic]",
   "Apply the dske-promptmaster skill now: rewrite → audit waste → check locks → receipt (≤5 lines) → execute.",
   "Binding (process.promptmaster): also run it before every task you start for yourself; no step skips it.",
+  "Binding (process.failure_interrogation): before calling any step done, keep asking NEW questions of the form \"why would this",
+  "  fail in real production at a serious company?\" (other devices, slow/no network, two staff at once, wrong role, restart,",
+  "  bad data, timezone, old build, store review…), run or test each one, fix what fails in place (upgrade, never rebuild), and",
+  "  stop only when a fresh round finds nothing. Report the questions asked and what each one found.",
   ...latestState(),
   ...(notes.length ? ["Signals:", ...notes.map((n) => `  • ${n}`)] : ["Signals: none"]),
   `Locked decisions (${path.relative(root, file)}):`,
@@ -1673,6 +1691,8 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S25b Permissions per app | customer APK 14 → 4 permissions (no microphone, storage, overlay, biometrics, background media); staff apps add camera + alert service only; expo-video removed; `check-permissions.mjs` fails the build on anything else | real customer build passed the check; customer Android lab 14/14 |
 | S25 Background order alerts + staff Account | Kotlin foreground service (`modules/desk-alerts`) polls `workspace.staff.pulse` (staff only, ids only, newest first) every 10 s, rings the Dske chime with the app closed, stops on sign-out or a refused session; staff Account & device tab (alerts, test, notification/battery settings, keep awake, password, language, server, version, sign out) | Desk Android lab 14/14 with the device's own log (alert in background, stop button, 401 stop); pulse integration tests incl. busy day; native↔app agreement tests |
 | S25c Template demo + Tailwind removed | /dev/theme-lab and /dev/server-setup routes, NativeWind/Tailwind (4 libraries), unused icon component (expo-symbols) deleted; theme choice saved on the device; web follows it | web dark-mode bug reproduced then fixed in a real browser (light → dark → reload kept → light, 0 page errors) |
+| S26 Dske Dev (4th app) | owner-only system console: host, Node, uptime, memory, database version, migrations applied vs shipped, session-key source, router HTTPS + last sync, backups, the server's own problem lines; Back up now (one at a time); customer-level permissions; APK only | Dev Android lab 10/10 incl. a real backup file on the PC; system integration tests (admin/desk/customer refused); gate 7/7 |
+| S27 Printing, day close, CSV file, Roles | desk receipt printed from the server's settled payment (customer, lines, total, time; inputs locked while confirming); day close for any Cairo date, refetched before print, never stale; CSV as a real file via the share sheet; Roles staff-first with name/e-mail/mobile search; true open-alert count with the newest 3 first; expo-print fix (expo/expo#52422) built from source, and the APK build fails without it | independent review (1 P0, 3 P1, 5 P2 fixed; 2 re-reviews); integration tests on the receipt and pending count; Desk Android lab 17/17 (print screen opens) |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).

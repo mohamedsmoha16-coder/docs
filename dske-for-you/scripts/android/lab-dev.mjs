@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 
-import { adb, check, connectToLabServer, CUSTOMER_PKG, fillFields, find, finish, installFresh, preflight, screen, shot, sleep, tap, waitFor } from "./lab-kit.mjs";
+import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, installFresh, preflight, screen, shot, signIn, sleep, tap, waitFor } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.dev`;
 const backups = () => { try { return readdirSync(process.env.BACKUP_DIR ?? "backups").filter((f) => f.endsWith(".sql.gz")).length; } catch { return 0; } };
@@ -22,9 +22,7 @@ await connectToLabServer(els);
 els = await waitFor(/^تسجيل الدخول$|^Sign in$/, 120);
 check("Dske Dev asks the owner to sign in", !!els);
 tap(find(els ?? [], /^تسجيل الدخول$|^Sign in$/), "the sign-in button");
-await waitFor(/كلمة السر|Password/, 60);
-await fillFields([ownerPhone, ownerPass]);
-adb("shell", "input", "keyevent", "66");
+await signIn(ownerPhone, ownerPass);
 els = await waitFor(/قاعدة البيانات|Database/, 120);
 shot("dev-01-system");
 check("the System tab shows the venue server's database", !!els);

@@ -40,6 +40,13 @@ memory of an older state. No step skips it. Pair it with `quality.no_dead_code`:
    Locks: <keys applied>   Waste: <patterns fired or "none">
    ```
 6. **Execute** the rewritten task. If the request was already specific, print `NO REWRITE NEEDED` and execute.
+7. **Interrogate** (binding, owner 2026-11-30 — `process.failure_interrogation`): before any step, build, slice or
+   release is called done, keep asking *new* questions of the form "why would this fail in real production at a serious
+   company?" — a different angle each time (other phones and Android versions, slow or no network, two staff acting at
+   once, wrong role, app or server restart, bad or hostile data, Cairo time and summer time, an old build still
+   installed, the store's review, what the code really ships vs what the source says). Answer each one with evidence
+   (run it, test it, read the artifact), fix every failure in place — upgrade, never rebuild — and stop only when a fresh
+   round finds nothing. List the questions and what each one found in the report.
 
 ## Waste patterns (the ones that cost this project the most)
 

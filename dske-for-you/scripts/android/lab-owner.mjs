@@ -6,7 +6,7 @@
 // Owner APK (ABIS=x86_64 pnpm android:apk owner). Usage: DATABASE_URL=… pnpm android:lab:owner [apk]
 import { execFileSync } from "node:child_process";
 
-import { adb, check, connectToLabServer, CUSTOMER_PKG, fillFields, find, finish, hideKeyboard, installFresh, preflight, screen, shot, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
+import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, screen, shot, signIn, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.owner`;
 
@@ -24,12 +24,11 @@ let els = await installFresh(apk, PKG);
 await connectToLabServer(els);
 els = await waitFor(/^تسجيل الدخول$|^Sign in$/, 120);
 tap(find(els ?? [], /^تسجيل الدخول$|^Sign in$/), "the sign-in button");
-await waitFor(/كلمة السر|Password/, 60);
-await fillFields([ownerPhone, ownerPass]);
-adb("shell", "input", "keyevent", "66");
+await signIn(ownerPhone, ownerPass);
 
 // The Owner app opens on Reports, with the day close at the top.
 els = await waitFor(/تقفيل اليوم|Day close/, 120);
+els = (await waitFor(/اطبع أو احفظ PDF|Print or save as PDF/, 60)) ?? els; // the day's numbers have loaded
 shot("owner-01-day-close");
 check("the owner sees today's day close", !!els && !!find(els, /النهارده|Today/));
 tap(find(els ?? [], /اطبع أو احفظ PDF|Print or save as PDF/), "the day-close print button");
@@ -40,7 +39,8 @@ await sleep(2500);
 
 // Admin → export the month's payments: a real .csv file goes to the share sheet.
 tap(find(screen(), /^الإدارة$|^Admin$/), "the Admin tab");
-await sleep(4000);
+// Measure and tap only once the overview has loaded: alerts and revenue appear above the export and move it.
+check("Admin loads its overview", !!(await waitFor(/إيراد النهارده|Today's revenue/, 90)));
 let swipes = 0;
 for (; swipes < 12 && !find(screen(), /CSV/); swipes++) { await hideKeyboard(); adb("shell", "input", "swipe", "20", "1000", "20", "300", "600"); await sleep(900); }
 check("the CSV export sits near the top of Admin (at most 3 swipes)", swipes <= 3, `${swipes} swipes`);

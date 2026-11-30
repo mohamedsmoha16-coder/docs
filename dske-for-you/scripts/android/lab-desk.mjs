@@ -6,7 +6,7 @@
 // APK (ABIS=x86_64 pnpm android:apk desk). Usage: DATABASE_URL=… pnpm android:lab:desk [apk]
 import { execFileSync } from "node:child_process";
 
-import { adb, check, CUSTOMER_PKG, fillFields, find, finish, hideKeyboard, installFresh, connectToLabServer, preflight, screen, shot, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
+import { adb, check, connectToLabServer, CUSTOMER_PKG, find, finish, hideKeyboard, installFresh, preflight, screen, shot, signIn, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.desk`;
 const API = "http://127.0.0.1:3000/api/trpc";
@@ -40,9 +40,7 @@ await connectToLabServer(els);
 els = await waitFor(/^تسجيل الدخول$|^Sign in$/, 120);
 check("the Desk app asks staff to sign in", !!els);
 tap(find(els ?? [], /^تسجيل الدخول$|^Sign in$/), "the sign-in button");
-await waitFor(/كلمة السر|Password/, 60);
-await fillFields([staffPhone, staffPass]);
-adb("shell", "input", "keyevent", "66");
+await signIn(staffPhone, staffPass);
 els = await waitFor(/^حسابي$|^Account$/, 90);
 check("signed in, the staff tabs include Account & device", !!els);
 tap(find(els ?? [], /^حسابي$|^Account$/), "the Account tab");
@@ -93,8 +91,11 @@ await hideKeyboard();
 tap(find(screen(), /تأكيد يدوي|Confirm manually/), "the manual confirm button");
 els = await waitFor(/اطبع الإيصال|Print the receipt/, 60);
 check("a confirmed payment offers its printed receipt", !!els);
-check("the receipt card names the customer who paid and the server's total", !!els && !!find(els, new RegExp(`Lab Diner · ${invoice.total} ج|Lab Diner · EGP ${invoice.total}`)));
-tap(find(els ?? [], /اطبع الإيصال|Print the receipt/), "the print-receipt button");
+// The card's first line can sit just above the screen's top edge: scroll back a little (side margin) to read it.
+const paidLine = new RegExp(`Lab Diner · ${invoice.total} ج|Lab Diner · EGP ${invoice.total}`);
+for (let i = 0; i < 3 && !find(screen(), paidLine); i++) { adb("shell", "input", "swipe", "20", "500", "20", "800", "600"); await sleep(900); }
+check("the receipt card names the customer who paid and the server's total", !!find(screen(), paidLine));
+tap(find(screen(), /اطبع الإيصال|Print the receipt/), "the print-receipt button");
 check("the receipt opens Android's print screen", await waitForActivity(/printspooler/, 40));
 shot("desk-05-print");
 adb("shell", "input", "keyevent", "4");

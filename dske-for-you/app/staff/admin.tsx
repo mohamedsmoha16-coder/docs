@@ -68,7 +68,7 @@ function AdminConsole() {
       {overview.error ? <Notice text={err(overview.error)} tone="error" action={t("retry")} onAction={() => void overview.refetch()} /> : null}
       {!data ? <Loading text={t("loading")} /> : (
         <>
-          <AlertsSection alerts={data.alerts} onAck={(id) => ack.mutate({ id })} acking={ack.isPending ? ack.variables?.id ?? null : null} />
+          <AlertsSection alerts={data.alerts} total={data.alertsOpen ?? data.alerts.length /* an older server sends no count */} onAck={(id) => ack.mutate({ id })} acking={ack.isPending ? ack.variables?.id ?? null : null} />
           <RevenueHero day={data.day} pendingPayments={data.pendingPayments} openOrders={data.openOrders} />
         </>
       )}

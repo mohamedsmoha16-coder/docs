@@ -19,6 +19,12 @@ mv -f "$ROOT/.package.json.bak" package.json
   -PreactNativeArchitectures="${ABIS:-arm64-v8a}" --no-daemon --console=plain -q)
 BUILT=android/app/build/outputs/apk/release/app-release.apk
 node scripts/android/check-permissions.mjs "$BUILT" "$VARIANT"   # stops here if the app asks for anything it does not use
+# Our expo-print fix (patches/, expo/expo#52422) must be compiled in. Expo links a prebuilt copy of the library unless
+# package.json lists it under expo.autolinking.android.buildFromSource, and that copy would silently drop the fix.
+MAP=android/app/build/outputs/mapping/release/mapping.txt
+if ! { [ -f "$MAP" ] && grep -q activeRenderTasks "$MAP"; } && ! grep -aq activeRenderTasks <(unzip -p "$BUILT" 'classes*.dex'); then
+  echo "The expo-print fix is not in this APK (see package.json expo.autolinking.android.buildFromSource)"; exit 1
+fi
 mkdir -p dist/android
 OUT="dist/android/dske-$VARIANT-$(date +%Y%m%d-%H%M).apk"
 cp "$BUILT" "$OUT"

@@ -5,26 +5,36 @@ import { Badge, Button, Card, Chip, EmptyState, Field, HeroCard, IconButton, Row
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import type { CopyKey } from "@/lib/workspace/i18n";
+import { cairoDate } from "@/lib/workspace/time";
 
 type Alert = { id: number; kind: string; severity: "info" | "warn" | "critical"; payload: Record<string, unknown>; createdAt: Date | string };
 const SEVERITY: Record<Alert["severity"], Tone> = { info: "info", warn: "warning", critical: "error" };
 
-export function AlertsSection({ alerts, onAck, acking }: { alerts: Alert[]; onAck: (id: number) => void; acking: number | null }) {
+const PREVIEW = 3; // the newest alerts first; the rest one tap away, so Admin's other tools stay near the top
+
+export function AlertsSection({ alerts, total, onAck, acking }: { alerts: Alert[]; total: number; onAck: (id: number) => void; acking: number | null }) {
   const c = useColors();
   const { t, money, lang, align } = useT();
+  const [expanded, setExpanded] = useState(false);
+  const locale = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  /** Time of day for today's alerts; older ones also show their day, so nothing old reads as today's. */
+  const when = (at: Date) => {
+    const time = at.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+    return cairoDate(at) === cairoDate(new Date()) ? time : `${at.toLocaleDateString(locale, { day: "numeric", month: "numeric", timeZone: "Africa/Cairo" })} ${time}`;
+  };
   return (
     <View style={{ gap: 10 }}>
-      <SectionTitle title={`${t("alertsTitle")} · ${alerts.length}`} icon="notifications-outline" />
-      {alerts.length ? alerts.map((a) => {
+      <SectionTitle title={`${t("alertsTitle")} · ${total}`} icon="notifications-outline" />
+      {alerts.length ? (expanded ? alerts : alerts.slice(0, PREVIEW)).map((a) => {
         const label = `alert_${a.kind}` as CopyKey;
-        const total = typeof a.payload.total === "number" ? money(a.payload.total) : null;
+        const amount = typeof a.payload.total === "number" ? money(a.payload.total) : null;
         return (
           <Card key={a.id} style={{ paddingVertical: 12, gap: 8, borderColor: a.severity === "critical" ? c.error : c.border }}>
             <Row style={{ justifyContent: "space-between" }}>
               <View style={{ gap: 6, flexShrink: 1 }}>
                 <Badge label={t(label)} tone={SEVERITY[a.severity]} icon={a.severity === "info" ? "information-circle" : "warning"} />
                 <Text style={{ fontSize: 13.5, color: c.foreground, textAlign: align }}>
-                  {[new Date(a.createdAt).toLocaleTimeString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }), total, a.payload.reason ? String(a.payload.reason) : null, a.payload.via === "manual" ? t("manualFlag") : null].filter(Boolean).join(" · ")}
+                  {[when(new Date(a.createdAt)), amount, a.payload.reason ? String(a.payload.reason) : null, a.payload.via === "manual" ? t("manualFlag") : null].filter(Boolean).join(" · ")}
                 </Text>
               </View>
               <IconButton icon="checkmark-done" label={t("markReviewed")} onPress={() => onAck(a.id)} active={acking === a.id} />
@@ -32,6 +42,8 @@ export function AlertsSection({ alerts, onAck, acking }: { alerts: Alert[]; onAc
           </Card>
         );
       }) : <EmptyState icon="shield-checkmark-outline" text={t("alertsEmpty")} />}
+      {alerts.length > PREVIEW ? <Button label={expanded ? t("alertsShowFewer") : t("alertsShowAll", { n: alerts.length })} variant="ghost" size="sm" onPress={() => setExpanded(!expanded)} /> : null}
+      {expanded && total > alerts.length ? <Text style={{ fontSize: 13, color: c.muted, textAlign: align }}>{t("alertsOlder", { n: total - alerts.length })}</Text> : null}
     </View>
   );
 }

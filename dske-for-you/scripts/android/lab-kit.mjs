@@ -81,6 +81,17 @@ export async function fillFields(values) {
   return screen().filter((e) => /EditText/.test(e.cls)).sort((a, b) => a.top - b.top).map((e) => e.text);
 }
 
+/**
+ * Signs in the way a person does: types into the two fields, then taps the button. A hardware Enter (adb keyevent) would
+ * take Android out of touch mode, and the next screen would open scrolled to whatever element got keyboard focus.
+ */
+export async function signIn(phone, password) {
+  await waitFor(/كلمة السر|Password/, 60);
+  await fillFields([phone, password]);
+  await hideKeyboard();
+  tap(find(screen(), /^ادخل$|^Sign in$/), "the sign-in button");
+}
+
 /** The newest x86_64 APK whose name matches, the API on :3000 and a running emulator — or exit 2 saying what is missing. */
 export async function preflight(pattern, build) {
   const apk = process.argv[2] ?? readdirSync("dist/android").filter((f) => f.endsWith(".apk") && pattern.test(f)).map((f) => join("dist/android", f))

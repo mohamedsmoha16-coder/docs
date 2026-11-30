@@ -22,6 +22,13 @@ binding for the whole session (2026-11-29): it also applies to every slice or st
 print its receipt first, against the latest state. A `LOCK CONFLICT` signal means: stop, show the conflict and the lock,
 offer the closest compliant option, and wait.
 
+## Failure interrogation runs on every step (binding: process.failure_interrogation, owner 2026-11-30)
+Nothing is done because it looks done. Before a step, build, slice or release is called finished, keep asking new
+questions of the form "why would this fail in real production at a serious company?" — a different angle each round
+(devices, network, concurrency, roles, restarts, hostile data, time zones, old builds, store review, and whether the
+shipped artifact really contains the source change). Prove each answer by running or testing it; fix every failure in
+place (upgrade, never rebuild from scratch); stop only when a fresh round finds nothing. Report the questions and findings.
+
 ## Skills — load the one that matches before you start
 | Work touches… | Skill |
 |---|---|

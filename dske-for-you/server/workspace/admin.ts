@@ -38,16 +38,18 @@ export async function closeDay(date: string) {
 
 export async function ownerOverview(date = cairoDate(clock.now())) {
   const db = await requireDb();
-  const [day, occupancy, openAlerts, recentAlerts, queue, kitchen] = await Promise.all([
+  const [day, occupancy, openAlerts, recentAlerts, queue, kitchen, alertsOpen] = await Promise.all([
     closeDay(date),
     spacesWithOccupancy(db),
     db.select().from(workspaceAlerts).where(isNull(workspaceAlerts.acknowledgedAt)).orderBy(desc(workspaceAlerts.createdAt)).limit(30),
     db.select().from(workspaceAlerts).where(isNotNull(workspaceAlerts.acknowledgedAt)).orderBy(desc(workspaceAlerts.createdAt)).limit(10),
     db.select({ n: count() }).from(workspaceCheckouts).where(waitingAtDesk(clock.now())), // the same rule as the desk queue
     db.select({ n: count() }).from(workspaceOrders).where(inArray(workspaceOrders.status, ["new", "preparing", "ready"])),
+    db.select({ n: count() }).from(workspaceAlerts).where(isNull(workspaceAlerts.acknowledgedAt)),
   ]);
   const alert = (a: typeof openAlerts[number]) => ({ id: a.id, kind: a.kind, severity: a.severity, payload: JSON.parse(a.payloadJson) as Record<string, unknown>, createdAt: a.createdAt, acknowledged: a.acknowledgedAt != null });
-  return { day, occupancy, alerts: openAlerts.map(alert), recentAlerts: recentAlerts.map(alert), pendingPayments: Number(queue[0]?.n ?? 0), openOrders: Number(kitchen[0]?.n ?? 0) };
+  // alerts: the newest 30 to review; alertsOpen: how many are really waiting (can be more than the list).
+  return { day, occupancy, alerts: openAlerts.map(alert), alertsOpen: Number(alertsOpen[0]?.n ?? 0), recentAlerts: recentAlerts.map(alert), pendingPayments: Number(queue[0]?.n ?? 0), openOrders: Number(kitchen[0]?.n ?? 0) };
 }
 
 export async function acknowledgeAlert(actor: Actor, alertId: number) {
