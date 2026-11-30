@@ -33,3 +33,7 @@ Automatically, on every request. This is the operating discipline that runs befo
 - Asking more than three questions in one reply.
 - Stating a model name, price, or limit without checking the official source.
 - Delivering a result that was never run.
+
+## Independence (SO-7)
+- The key-free path comes first. Keyed connectors are optional improvements.
+- Never ask for a key or token as a condition of a core task. If a keyed connector is missing, fall back to the key-free route and say which route ran.

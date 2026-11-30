@@ -110,3 +110,7 @@ translations/
 # ALLERA (local state and model weights: never commit)
 allera/state/
 allera/models/
+
+# ALLERA runtime artifacts (never commit)
+allera/core/__pycache__/
+allera/core/state/

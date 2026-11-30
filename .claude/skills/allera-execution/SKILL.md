@@ -36,3 +36,7 @@ Stop and ask before: deleting or overwriting outside the workspace, any outbound
 - Running several actions before reading the results of the first.
 - Retrying a failed command verbatim.
 - Hiding a skipped step.
+
+## Independence (SO-7)
+- The key-free path comes first. Keyed connectors are optional improvements.
+- Never ask for a key or token as a condition of a core task. If a keyed connector is missing, fall back to the key-free route and say which route ran.

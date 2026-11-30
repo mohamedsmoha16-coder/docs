@@ -23,3 +23,16 @@
 - **`allera-web-research` بمحرك Brave:** المفتاح مرفوض، فلم يُستدعَ Brave API.
 - **`allera-mcp-hub` داخل Claude Code:** Playwright وContext7 وخادم ALLERA مسجّلة في `.mcp.json` وتعمل باتصال SDK. لكن الجلسة الحالية لا تملك أدواتها، وقد تطلب Claude Code موافقتك على خوادم المشروع قبل ظهورها.
 - **`allera-hf-import` بتحميل نموذج:** لم يُطلب تحميل، فلم يُنفَّذ، وتبقى مرحلة التحميل والإيصال مُختبرة نظرياً فقط.
+
+## تجارب الاستقلالية (SO-7)، 2026-11-30
+| الاختبار | الأداة | النتيجة | الدليل |
+|---|---|---|---|
+| تنفيذ النواة في بيئة فارغة تماماً | `env -i` بلا أي متغير موروث | 34/34 تنجح بلا أي مفتاح | خرج `selftest` |
+| بحث بلا مفاتيح | مزوّدات النواة (Crossref وGitHub) | نتائج فعلية، بلا توكن | `counts: reliable 2, unofficial 4` |
+| توليد محلي مباشر، بلا ترويسة Authorization | نموذج Qwen2.5-1.5B عبر 127.0.0.1 | ردّ عربي صحيح في 1.7 ثانية | استجابة HTTP |
+| توليد عبر عميل النواة `llm_backend.ask` | `ALLERA_LLM_URL` و`ALLERA_LLM_MODEL` فقط | دالة بايثون في 8 ثوانٍ، ووسم `model-generated; not verified by ALLERA` | خرج `ask` |
+| تحقق من كود النموذج بالتنفيذ | تنفيذ الدالة الناتجة مع اختبارات | `EXECUTED_OK`، exit 0 | خرج التنفيذ |
+| تكامل موصل ALLERA الحي | `allera_status` و`allera_calculate` و`allera_scan_secrets` | الحاسبة: 58 (صحيح)، والفاحص يلتقط الرمز، والوضع `offline-local` بلا `external_api` | مخرجات الأدوات |
+| `allera_ask` الحي | موصل ALLERA في هذه الجلسة | رُفض بلا خطأ صامت لأن العملية بدأت قبل إضافة متغيرات النموذج إلى `.mcp.json`. سيعمل بعد إعادة فتح الجلسة | رسالة الخطأ الصريحة |
+
+النموذج المحلي: `allera/models/qwen2.5-1.5b-instruct-q4_k_m.gguf`، رخصة Apache-2.0، بلا رمز وصول، مع إيصال SHA-256 في `allera/models/qwen2.5-1.5b-instruct-q4_k_m.receipt.json`. التشغيل: `allera/tools/start_local_llm.sh`.

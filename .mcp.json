@@ -2,14 +2,22 @@
   "mcpServers": {
     "allera": {
       "command": "python",
-      "args": ["allera/core/allera_mcp_server.py"],
+      "args": [
+        "allera/core/allera_mcp_server.py"
+      ],
       "env": {
-        "ALLERA_WORKSPACE": "allera/core/workspace"
+        "ALLERA_WORKSPACE": "allera/core/workspace",
+        "ALLERA_LLM_URL": "http://127.0.0.1:8089/v1",
+        "ALLERA_LLM_MODEL": "qwen2.5-1.5b-instruct-q4_k_m"
       }
     },
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.86", "--headless"]
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--headless"
+      ]
     },
     "context7": {
       "type": "http",

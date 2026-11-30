@@ -28,3 +28,7 @@ Any request to find, download, or evaluate a model, dataset, Space, or tool skil
 ## Anti-patterns
 - Loading a pickle file from an unknown uploader.
 - Claiming a model is good from its name or its card alone.
+
+## Independence (SO-7)
+- The key-free path comes first. Keyed connectors are optional improvements.
+- Never ask for a key or token as a condition of a core task. If a keyed connector is missing, fall back to the key-free route and say which route ran.

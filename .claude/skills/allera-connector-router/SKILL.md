@@ -5,18 +5,18 @@ description: "Choose the right connector or MCP tool for a task from the registr
 
 # Connector router
 
-## Routing table
+## Routing table (key-free first, SO-7)
 | Capability | Order of preference |
 |---|---|
-| Code hosting and repositories | GitHub MCP (connected) → `gh` CLI → HTTPS |
-| Web search | Claude built-in WebSearch (standard, then extended) → Firecrawl search (connected) → Brave API (needs key, D-003) |
-| Page content | Firecrawl scrape (connected) → web-fetch agent → Playwright MCP (for JavaScript-rendered pages; not connected) |
-| Browser automation and screenshots | Playwright MCP (not connected) → Chromium in the container with the `playwright` library |
-| Library documentation | Context7 (not connected) → the library's official docs site → web search |
-| Models and datasets | Hugging Face MCP (connected) → `hf` CLI |
-| Email | AgentMail (connected) |
-| Deployment | Vercel plugin (needs authorization) → Cloudflare API MCP (not the deprecated Workers Bindings server) → ask |
-| Analytics | PostHog exec (connected) |
+| Local work (files in the workspace, tasks, memory, secret scan, calculations) | ALLERA core, no key |
+| Text generation | Local model via llama-cpp-python (no key). Keyed model APIs only if the user asks |
+| Web search | Key-free core providers (GitHub, Crossref, arXiv, Stack Overflow, Hacker News), then public HTTPS pages. Keyed options (Brave, Firecrawl) only as optional improvements |
+| Page content | Public HTTPS fetch, then Playwright MCP (no key) for JavaScript pages |
+| Browser automation and screenshots | Playwright MCP (no key), or Chromium through the `playwright` library |
+| Library documentation | Context7 (no key over HTTP), then the library's official docs site |
+| Models and datasets | Hugging Face public API and downloads (no token for public files) |
+| Code hosting | Public GitHub search and public clones (no token). GitHub MCP with a token only when a private repository is needed |
+| Email, deployment, analytics, and other business services | Keyed or authorized connectors. These are optional and never a prerequisite of a core task |
 
 ## Rules
 1. Prefer connected over installable, and installable over needs-credential.
@@ -32,3 +32,7 @@ description: "Choose the right connector or MCP tool for a task from the registr
 ## Anti-patterns
 - Calling a deprecated server because it is the first one listed.
 - Asking the user to choose between tool names instead of the outcome.
+
+## Independence (SO-7)
+- The key-free path comes first. Keyed connectors are optional improvements.
+- Never ask for a key or token as a condition of a core task. If a keyed connector is missing, fall back to the key-free route and say which route ran.

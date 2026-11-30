@@ -36,3 +36,7 @@ If the user does not state a depth, start at **medium**. Escalate only when the 
 - Presenting a vendor's own marketing as neutral.
 - Citing an article that was never opened.
 - Quoting prices without a date.
+
+## Independence (SO-7)
+- The key-free path comes first. Keyed connectors are optional improvements.
+- Never ask for a key or token as a condition of a core task. If a keyed connector is missing, fall back to the key-free route and say which route ran.

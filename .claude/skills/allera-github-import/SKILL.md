@@ -39,3 +39,7 @@ Any request to find or reuse code from GitHub.
 - Run the OpenSSF Scorecard checks as an automated baseline before the manual health score. OpenSSF is a Linux Foundation project, **not Google**.
 - Scorecard checks are heuristics with known false positives and negatives. A low score is a reason to look closer, not a verdict.
 - Source: https://github.com/ossf/scorecard
+
+## Independence (SO-7)
+- The key-free path comes first. Keyed connectors are optional improvements.
+- Never ask for a key or token as a condition of a core task. If a keyed connector is missing, fall back to the key-free route and say which route ran.
