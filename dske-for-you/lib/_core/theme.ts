@@ -26,7 +26,7 @@ function buildSchemePalette(colors: ThemeColorTokens): SchemePalette {
   return palette;
 }
 
-export const SchemeColors = buildSchemePalette(ThemeColors);
+const SchemeColors = buildSchemePalette(ThemeColors);
 
 type RuntimePalette = SchemePaletteItem & {
   text: string;

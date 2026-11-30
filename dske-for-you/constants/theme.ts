@@ -4,7 +4,6 @@
  */
 export {
   Colors,
-  SchemeColors,
   type ColorScheme,
   type ThemeColorPalette,
 } from "@/lib/_core/theme";
