@@ -5,7 +5,7 @@
 // (ABIS=x86_64 pnpm android:apk customer). Usage: pnpm android:lab [apk]   Screenshots: dist/android/lab/
 import { inflateSync } from "node:zlib";
 
-import { adb, check, CUSTOMER_PKG as PKG, fillFields, find, finish, failedApiCalls, installFresh, keyboardTop, preflight, screen, shot, sleep, tap, waitFor } from "./lab-kit.mjs";
+import { adb, check, CUSTOMER_PKG as PKG, fillFields, find, finish, failedApiCalls, hideKeyboard, installFresh, keyboardTop, preflight, screen, shot, sleep, tap, waitFor } from "./lab-kit.mjs";
 
 /** Leftmost/rightmost dark ("ink") pixel between two rows of a screenshot: where text really sits on the line. */
 function inkSpan(png, top, bottom) {
@@ -80,8 +80,16 @@ check("signing up made no failed API call", failedApiCalls().length === 0);
 // The Account tab shows which build is on the phone.
 tap(find(screen(), /^حسابي$|^Account$/), "the Account tab");
 await sleep(4000);
-for (let i = 0; i < 6; i++) { adb("shell", "input", "swipe", "360", "1000", "360", "250", "300"); await sleep(700); } // to the bottom
-els = await waitFor(/رقم البناء|build \d/, 60);
+// Scroll until the version line shows (a software-CPU emulator drops part of each fast swipe, so a fixed count can stop
+// short), from the side margin so no swipe starts on a text field, closing the keyboard if one opened anyway.
+els = null;
+for (let i = 0; i < 12 && !els; i++) {
+  await hideKeyboard();
+  adb("shell", "input", "swipe", "20", "1000", "20", "250", "600");
+  await sleep(900);
+  const now = screen();
+  if (find(now, /رقم البناء \d+|build \d+/)) els = now;
+}
 check("Account shows the version and build number", !!els && !!find(els, /رقم البناء \d+|build \d+/));
 shot("06-account-version");
 
