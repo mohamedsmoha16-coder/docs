@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Staff apps only (the customer app blocks these in app.config.ts): background order alerts. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <application>
+    <service
+      android:name="expo.modules.deskalerts.DeskAlertsService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Venue staff device: watches the venue's own server for new orders and payments waiting at the desk and alerts with sound while the screen is off. Started and stopped by the staff member; shows a persistent notification." />
+    </service>
+  </application>
+</manifest>

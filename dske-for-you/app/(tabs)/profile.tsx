@@ -1,17 +1,15 @@
-import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Badge, Button, Card, Field, Header, HeroCard, Notice, Row, Screen, Segmented, SectionTitle, useFlash, useT } from "@/components/dske";
+import { Badge, Button, Card, Field, Header, HeroCard, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { ChangePassword } from "@/components/account/change-password";
+import { AppVersion, Preferences } from "@/components/account/preferences";
 import { useColors } from "@/hooks/use-colors";
 import { forgetServerAddress, serverAddress } from "@/lib/server-address";
 import { hidesStaff } from "@/lib/app-variant";
-import { useThemeContext } from "@/lib/theme-provider";
 import { trpc } from "@/lib/trpc";
-import { useWorkspace } from "@/lib/workspace/store";
 import { useAccount, useDashboard } from "@/lib/workspace/use-account";
 
 const ROLE_KEY = { user: "roleUser", reception: "roleReception", admin: "roleAdmin", owner: "roleOwner" } as const;
@@ -19,8 +17,6 @@ const ROLE_KEY = { user: "roleUser", reception: "roleReception", admin: "roleAdm
 export default function ProfileScreen() {
   const c = useColors();
   const { t, err, align, forward } = useT();
-  const { language, toggleLanguage } = useWorkspace();
-  const { colorScheme, setColorScheme } = useThemeContext();
   const account = useAccount();
   const dash = useDashboard(!!account.user, 30_000);
   const utils = trpc.useUtils();
@@ -35,15 +31,6 @@ export default function ProfileScreen() {
   const save = trpc.workspace.updateProfile.useMutation({ onSuccess: () => { show(t("saved")); setPhone(null); setWhatsapp(null); void utils.workspace.me.invalidate(); }, onError: (e) => show(err(e), "error") });
   const student = trpc.workspace.requestStudent.useMutation({ onSuccess: () => void utils.workspace.me.invalidate(), onError: (e) => show(err(e), "error") });
 
-  const preferences = (
-    <Card>
-      <SectionTitle title={t("language")} icon="language-outline" />
-      <Segmented value={language} onChange={(v) => v !== language && toggleLanguage()} options={[{ value: "ar", label: "العربية" }, { value: "en", label: "English" }]} />
-      <SectionTitle title={t("appearance")} icon="contrast-outline" />
-      <Segmented value={colorScheme} onChange={setColorScheme} options={[{ value: "light", label: t("themeLight"), icon: "sunny-outline" }, { value: "dark", label: t("themeDark"), icon: "moon-outline" }]} />
-    </Card>
-  );
-
   if (!account.user) {
     return (
       <Screen>
@@ -53,7 +40,7 @@ export default function ProfileScreen() {
           <Text style={{ color: c.onBrandMuted, fontSize: 15, lineHeight: 22, textAlign: align }}>{t("signInBody")}</Text>
           <Button label={t("signIn")} icon="log-in-outline" onPress={() => void account.signIn()} />
         </HeroCard>
-        {preferences}
+        <Preferences />
       </Screen>
     );
   }
@@ -113,23 +100,10 @@ export default function ProfileScreen() {
       </Card>
 
       {user.loginMethod === "phone" ? <ChangePassword /> : null}
-      {preferences}
+      <Preferences />
       {serverAddress() ? <Button label={`${t("serverChange")} · ${serverAddress()}`} variant="secondary" size="md" icon="server-outline" onPress={() => void forgetServerAddress()} /> : null}
       <Button label={t("signOut")} variant="danger" icon="log-out-outline" onPress={() => void account.signOut()} />
       <AppVersion />
     </Screen>
   );
 }
-
-/** Which build is on this phone (the owner installs many test builds). */
-function AppVersion() {
-  const c = useColors();
-  const { t } = useT();
-  const build = Constants.expoConfig?.android?.versionCode;
-  return (
-    <Text selectable style={{ fontSize: 12, color: c.muted, textAlign: "center" }}>
-      {build && build > 1 ? t("appVersion", { version: Constants.expoConfig?.version ?? "1.0.0", build }) : t("appVersionOnly", { version: Constants.expoConfig?.version ?? "1.0.0" })}
-    </Text>
-  );
-}
-

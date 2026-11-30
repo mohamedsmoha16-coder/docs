@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 
 import { Button, Card, Field, Notice, SectionTitle, useT } from "@/components/dske";
 import * as Auth from "@/lib/_core/auth";
+import { backgroundAlerts } from "@/lib/desk-alerts";
 import { trpc } from "@/lib/trpc";
 
 /** Venue accounts: change the password. The server signs out every other device and gives this one a new session. */
@@ -15,6 +16,7 @@ export function ChangePassword() {
   const change = trpc.auth.changePassword.useMutation({
     onSuccess: async (r) => {
       if (Platform.OS !== "web") await Auth.setSessionToken(r.sessionToken); // the web gets the new cookie
+      backgroundAlerts?.updateToken(r.sessionToken); // the running alerts keep going with the new session
       setCurrent("");
       setNext("");
       setOpen(false);

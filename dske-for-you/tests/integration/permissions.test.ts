@@ -16,7 +16,7 @@ const MATRIX: Record<string, Level> = {
   "workspace.bookings.mine": "customer", "workspace.bookings.create": "customer", "workspace.bookings.cancel": "customer", "workspace.bookings.day": "customer",
   "workspace.staff.queue": "staff", "workspace.staff.inspectQr": "staff", "workspace.staff.settleCash": "staff",
   "workspace.staff.settleCashManual": "staff", "workspace.staff.approveTransfer": "staff", "workspace.staff.rejectTransfer": "staff",
-  "workspace.staff.kitchen": "staff", "workspace.staff.advanceOrder": "staff", "workspace.staff.customer": "staff", "workspace.staff.floor": "staff", "workspace.staff.wifi": "staff", "workspace.staff.search": "staff",
+  "workspace.staff.kitchen": "staff", "workspace.staff.pulse": "staff", "workspace.staff.advanceOrder": "staff", "workspace.staff.customer": "staff", "workspace.staff.floor": "staff", "workspace.staff.wifi": "staff", "workspace.staff.search": "staff",
   "workspace.staff.setStudent": "staff", "workspace.staff.recoveryCode": "staff", "workspace.staff.openSessionFor": "staff", "workspace.staff.closeSessionFor": "staff",
   "workspace.staff.bookingsDay": "staff", "workspace.staff.cancelBooking": "staff",
   "workspace.admin.overview": "admin", "workspace.admin.closeDay": "admin", "workspace.admin.ackAlert": "admin",

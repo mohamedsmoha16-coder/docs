@@ -5,14 +5,17 @@ import type { Language } from "./data";
 
 // Device-only preferences. Everything that involves money, sessions or orders lives on the server.
 const STORAGE_KEY = "dske-preferences-v2";
-type Prefs = { language: Language; kitchenMuted: boolean };
-const DEFAULT_PREFS: Prefs = { language: "ar", kitchenMuted: false };
+type Prefs = { language: Language; kitchenMuted: boolean; deskAlerts: boolean; keepAwake: boolean };
+const DEFAULT_PREFS: Prefs = { language: "ar", kitchenMuted: false, deskAlerts: false, keepAwake: false };
 
 interface WorkspaceContextValue extends Prefs {
   hydrated: boolean;
   isRTL: boolean;
   toggleLanguage: () => void;
   setKitchenMuted: (muted: boolean) => void;
+  /** Staff apps: background order alerts on this device (modules/desk-alerts). */
+  setDeskAlerts: (on: boolean) => void;
+  setKeepAwake: (on: boolean) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -27,7 +30,7 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
       .then((raw) => {
         if (!mounted || !raw) return;
         const saved = JSON.parse(raw) as Partial<Prefs>;
-        setPrefs({ language: saved.language === "en" ? "en" : "ar", kitchenMuted: saved.kitchenMuted === true });
+        setPrefs({ language: saved.language === "en" ? "en" : "ar", kitchenMuted: saved.kitchenMuted === true, deskAlerts: saved.deskAlerts === true, keepAwake: saved.keepAwake === true });
       })
       .catch(() => undefined) // unreadable preferences fall back to Arabic defaults
       .finally(() => mounted && setHydrated(true));
@@ -53,6 +56,8 @@ export function WorkspaceProvider({ children }: PropsWithChildren) {
     isRTL: prefs.language === "ar",
     toggleLanguage: () => save({ ...prefs, language: prefs.language === "ar" ? "en" : "ar" }),
     setKitchenMuted: (kitchenMuted) => save({ ...prefs, kitchenMuted }),
+    setDeskAlerts: (deskAlerts) => save({ ...prefs, deskAlerts }),
+    setKeepAwake: (keepAwake) => save({ ...prefs, keepAwake }),
   }), [hydrated, prefs, save]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

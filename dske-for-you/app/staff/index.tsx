@@ -11,6 +11,7 @@ import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
 import { sameAmount } from "@/shared/workspace/checkout";
 import { useAlertSound, useArrivals } from "@/components/staff/use-arrivals";
+import { backgroundAlerts } from "@/lib/desk-alerts";
 import { useWorkspace } from "@/lib/workspace/store";
 
 type QueueItem = Invoice & { customer: { name: string; phone: string | null }; ageMinutes: number };
@@ -25,8 +26,8 @@ export default function DeskScreen() {
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const queue = trpc.workspace.staff.queue.useQuery(undefined, { refetchInterval: typing ? false : 10_000 });
-  const { kitchenMuted, setKitchenMuted } = useWorkspace();
-  const sound = useAlertSound(kitchenMuted);
+  const { kitchenMuted, setKitchenMuted, deskAlerts } = useWorkspace();
+  const sound = useAlertSound(kitchenMuted || (deskAlerts && !!backgroundAlerts));
   useArrivals(queue.data, (q) => `${q.checkoutId}:${q.status}`, (fresh) => { show(`${t("newPayment")} (${fresh.length})`, "info"); sound(); });
 
   const done = (text: string) => { show(text); setSelected(null); setAmount(""); setReason(""); void utils.workspace.staff.queue.invalidate(); };

@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useCallback } from "react";
 
 import * as Auth from "@/lib/_core/auth";
+import { backgroundAlerts } from "@/lib/desk-alerts";
 import { trpc } from "@/lib/trpc";
 
 export type Role = "user" | "reception" | "admin" | "owner";
@@ -25,6 +26,7 @@ export function useAccount() {
     try {
       await logout.mutateAsync(); // the web: the server clears its session cookie
     } finally {
+      backgroundAlerts?.stop(); // no alerts for an account that signed out
       await forgetStaffDevice();
       await Auth.removeSessionToken();
       await utils.invalidate();

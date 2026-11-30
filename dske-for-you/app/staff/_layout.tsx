@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "@/components/dske";
 import { HapticTab } from "@/components/haptic-tab";
 import { StaffGate } from "@/components/staff/gate";
+import { useStaffDevice } from "@/components/staff/staff-device";
 import { useColors } from "@/hooks/use-colors";
 import { APP_VARIANT, hidesStaff, staffTabsFor } from "@/lib/app-variant";
 import { useAccount } from "@/lib/workspace/use-account";
@@ -23,7 +24,8 @@ export default function StaffLayout() {
 function StaffTabs() {
   const c = useColors();
   const { t, dir } = useT();
-  const { isAdmin } = useAccount();
+  const { isAdmin, isStaff } = useAccount();
+  useStaffDevice(isStaff);
   const insets = useSafeAreaInsets();
   const tabs = staffTabsFor(APP_VARIANT, isAdmin);
   const bottom = Platform.OS === "web" ? 10 : Math.max(insets.bottom, 8);
@@ -45,6 +47,8 @@ function StaffTabs() {
         <Tabs.Screen name="customers" options={{ title: t("tabCustomers"), tabBarAccessibilityLabel: t("tabCustomers"), tabBarIcon: icon("people", "people-outline") }} />
         <Tabs.Screen name="reports" options={{ title: t("tabReports"), tabBarAccessibilityLabel: t("tabReports"), href: tabs.reports ? undefined : null, tabBarIcon: icon("analytics", "analytics-outline") }} />
         <Tabs.Screen name="admin" options={{ title: t("tabAdmin"), tabBarAccessibilityLabel: t("tabAdmin"), href: tabs.admin ? undefined : null, tabBarIcon: icon("shield-checkmark", "shield-checkmark-outline") }} />
+        {/* Staff apps only: the customer build has its own Account tab. */}
+        <Tabs.Screen name="account" options={{ title: t("tabAccount"), tabBarAccessibilityLabel: t("tabAccount"), href: APP_VARIANT === "customer" ? null : undefined, tabBarIcon: icon("person-circle", "person-circle-outline") }} />
       </Tabs>
     </StaffGate>
   );

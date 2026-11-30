@@ -110,6 +110,10 @@ export async function rejectTransfer(staff: Staff, checkoutId: string, reason: s
   });
 }
 
+/** Waiting at the desk: live cash QRs and wallet claims to review (the queue and the background alerts agree). */
+export const waitingAtDesk = (now: Date) =>
+  or(and(eq(workspaceCheckouts.status, "awaiting_cash"), gt(workspaceCheckouts.expiresAt, now)), inArray(workspaceCheckouts.status, ["transfer_submitted"]));
+
 /** Reception queue: live cash QRs and wallet claims waiting for review, oldest first. */
 export async function receptionQueue() {
   const db = await requireDb();
@@ -119,7 +123,7 @@ export async function receptionQueue() {
     .from(workspaceCheckouts)
     .innerJoin(users, eq(users.id, workspaceCheckouts.userId))
     .leftJoin(workspaceCustomers, eq(workspaceCustomers.userId, workspaceCheckouts.userId))
-    .where(or(and(eq(workspaceCheckouts.status, "awaiting_cash"), gt(workspaceCheckouts.expiresAt, now)), inArray(workspaceCheckouts.status, ["transfer_submitted"])))
+    .where(waitingAtDesk(now))
     .orderBy(asc(workspaceCheckouts.createdAt))
     .limit(100);
   return rows.map(({ checkout, name, phone, checkinId }) => ({

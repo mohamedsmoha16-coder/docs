@@ -15,6 +15,7 @@ import { customerByCode, customerDashboard, deleteCustomer, requestStudent, setS
 import { liveFloor, searchCustomers } from "./floor";
 import { issueResetCode } from "../auth/local-manage";
 import { advanceOrder, createOrder, kitchenBoard } from "./orders";
+import { staffPulse } from "./pulse";
 import { ownerReport } from "./reports";
 import { closeSession, openSession, setSessionTable } from "./sessions";
 import { approveTransfer, inspectCashQr, receptionQueue, rejectTransfer, settleCashByQr, settleCashManual, submitTransfer } from "./settlement";
@@ -77,6 +78,8 @@ const staffRouter = router({
   approveTransfer: deskProcedure.input(z.object({ checkoutId, receivedAmount: amount })).mutation(({ ctx, input }) => approveTransfer(ctx.user, input.checkoutId, input.receivedAmount)),
   rejectTransfer: deskProcedure.input(z.object({ checkoutId, reason })).mutation(({ ctx, input }) => rejectTransfer(ctx.user, input.checkoutId, input.reason)),
   kitchen: deskProcedure.query(() => kitchenBoard()),
+  /** Background order alerts on staff phones: new order and waiting payment ids only. */
+  pulse: deskProcedure.query(() => staffPulse()),
   advanceOrder: deskProcedure.input(z.object({ orderId: z.number().int().positive(), to: z.enum(["preparing", "ready", "delivered", "cancelled"]) })).mutation(({ input }) => advanceOrder(input.orderId, input.to)),
   customer: deskProcedure.input(z.object({ code: z.string().min(1).max(120) })).query(({ input }) => customerByCode(input.code)),
   floor: deskProcedure.query(() => liveFloor()),
