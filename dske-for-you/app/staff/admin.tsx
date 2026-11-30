@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Platform, Share, Text, View } from "react-native";
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import { Platform, Text, View } from "react-native";
 
 import { Button, Card, Chip, Field, Header, Loading, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { AlertsSection, AutomationSection, MenuPricesSection, OccupancySection, RevenueHero } from "@/components/staff/admin-sections";
@@ -42,7 +44,11 @@ function AdminConsole() {
         a.href = url; a.download = `dske-payments-${result.from}-${result.to}.csv`; a.click();
         URL.revokeObjectURL(url);
       } else {
-        await Share.share({ message: result.csv, title: `dske-payments-${result.from}-${result.to}.csv` });
+        // A real .csv file (Excel/Sheets open it), handed to the phone's share sheet: Files, Drive, WhatsApp, e-mail…
+        const file = new File(Paths.cache, `dske-payments-${result.from}-${result.to}.csv`);
+        if (!file.exists) file.create();
+        file.write(`\uFEFF${result.csv}`);
+        await Sharing.shareAsync(file.uri, { mimeType: "text/csv", dialogTitle: file.name, UTI: "public.comma-separated-values-text" });
       }
       show(t("exportReady", { n: result.count }));
     } catch (e) {
@@ -60,6 +66,7 @@ function AdminConsole() {
         <>
           <AlertsSection alerts={data.alerts} onAck={(id) => ack.mutate({ id })} acking={ack.isPending ? ack.variables?.id ?? null : null} />
           <RevenueHero day={data.day} pendingPayments={data.pendingPayments} openOrders={data.openOrders} />
+          <Button label={t("exportCsv")} variant="secondary" icon="download-outline" onPress={() => void exportCsv()} />
           <OccupancySection spaces={data.occupancy.filter((s) => s.kind !== "classroom")} saving={capacity.isPending} onSave={(spaceCode, cap) => capacity.mutate({ spaceCode, capacity: cap })} />
         </>
       )}
@@ -80,10 +87,10 @@ function AdminConsole() {
       </Card>
       <Card>
         <SectionTitle title={t("roles")} icon="key-outline" />
-        <Field label={t("searchUsers")} value={search} onChangeText={setSearch} />
+        <Field label={t("searchUsers")} hint={t("rolesHint")} value={search} onChangeText={setSearch} />
         {(users.data ?? []).map((u) => (
           <View key={u.id} style={{ gap: 8, paddingVertical: 8, borderTopWidth: 1, borderColor: c.border }}>
-            <Text style={{ fontSize: 15, fontWeight: "800", color: c.foreground, textAlign: align }}>{u.name ?? "—"}{u.email ? <Text style={{ color: c.muted, fontWeight: "500" }}>{`  ${u.email}`}</Text> : null}</Text>
+            <Text style={{ fontSize: 15, fontWeight: "800", color: c.foreground, textAlign: align }}>{u.name ?? "—"}{u.phone ?? u.email ? <Text style={{ color: c.muted, fontWeight: "500" }}>{`  ${u.phone ?? u.email}`}</Text> : null}</Text>
             <Row style={{ flexWrap: "wrap" }} gap={6}>
               {ROLES.filter((r) => account.role === "owner" || (r.role !== "admin" && r.role !== "owner")).map((r) => (
                 <Chip key={r.role} label={t(r.key)} selected={u.role === r.role} disabled={u.id === account.user?.id || (account.role !== "owner" && (u.role === "admin" || u.role === "owner"))}
@@ -93,7 +100,6 @@ function AdminConsole() {
           </View>
         ))}
       </Card>
-      <Button label={t("exportCsv")} variant="secondary" icon="download-outline" onPress={() => void exportCsv()} />
     </Screen>
   );
 }

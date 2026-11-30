@@ -110,6 +110,14 @@ export async function connectToLabServer(els) {
   adb("shell", "input", "keyevent", "66");
 }
 
+/** Waits until Android shows a screen (activity) whose name matches, e.g. its print screen or share sheet. */
+export async function waitForActivity(re, seconds = 30) {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(2000)) {
+    if (re.test(adb("shell", "dumpsys", "activity", "activities").match(/mResumedActivity[^\n]*/)?.[0] ?? "")) return true;
+  }
+  return false;
+}
+
 export const failedApiCalls = () => adb("logcat", "-d", "-s", "ReactNativeJS:W").split("\n").filter((l) => l.includes("[api]"));
 
 export function finish(label = "android lab") {

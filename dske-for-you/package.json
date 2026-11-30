@@ -20,6 +20,7 @@
     "android:lab": "node scripts/android/lab.mjs",
     "android:lab:desk": "node scripts/android/lab-desk.mjs",
     "android:lab:dev": "node scripts/android/lab-dev.mjs",
+    "android:lab:owner": "node scripts/android/lab-owner.mjs",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
@@ -51,12 +52,15 @@
     "expo-build-properties": "~57.0.21",
     "expo-camera": "~57.0.6",
     "expo-constants": "~57.0.19",
+    "expo-file-system": "~57.0.7",
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
     "expo-keep-awake": "~57.0.2",
     "expo-linking": "~57.0.10",
+    "expo-print": "~57.0.2",
     "expo-router": "~57.0.22",
     "expo-secure-store": "~57.0.4",
+    "expo-sharing": "~57.0.27",
     "expo-splash-screen": "~57.0.9",
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.4",
@@ -102,6 +106,9 @@
     "onlyBuiltDependencies": [
       "esbuild",
       "unrs-resolver"
-    ]
+    ],
+    "patchedDependencies": {
+      "expo-print@57.0.2": "patches/expo-print@57.0.2.patch"
+    }
   }
 }

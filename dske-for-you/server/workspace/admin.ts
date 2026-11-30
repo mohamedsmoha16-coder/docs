@@ -1,9 +1,10 @@
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, like, lt, or, sum } from "drizzle-orm";
 
-import { users, workspaceAlerts, workspaceCheckouts, workspaceMenuItems, workspaceOrders, workspacePayments, workspaceSessions, workspaceSettings, workspaceSpaces } from "../../drizzle/schema";
+import { users, workspaceAlerts, workspaceCheckouts, workspaceLocalLogins, workspaceMenuItems, workspaceOrders, workspacePayments, workspaceSessions, workspaceSettings, workspaceSpaces } from "../../drizzle/schema";
 import { cairoDate, cairoInstant } from "../../lib/workspace/time";
 import { normalizeEgyptPhone, round2 } from "../../shared/workspace/checkout";
 import { spacesWithOccupancy } from "./catalog";
+import { waitingAtDesk } from "./settlement";
 import { affected, clock, fail, num, putSetting, raiseAlert, requireDb } from "./core";
 
 type Actor = { id: number; role: string };
@@ -42,7 +43,7 @@ export async function ownerOverview(date = cairoDate(clock.now())) {
     spacesWithOccupancy(db),
     db.select().from(workspaceAlerts).where(isNull(workspaceAlerts.acknowledgedAt)).orderBy(desc(workspaceAlerts.createdAt)).limit(30),
     db.select().from(workspaceAlerts).where(isNotNull(workspaceAlerts.acknowledgedAt)).orderBy(desc(workspaceAlerts.createdAt)).limit(10),
-    db.select({ n: count() }).from(workspaceCheckouts).where(or(and(eq(workspaceCheckouts.status, "awaiting_cash"), gte(workspaceCheckouts.expiresAt, clock.now())), eq(workspaceCheckouts.status, "transfer_submitted"))),
+    db.select({ n: count() }).from(workspaceCheckouts).where(waitingAtDesk(clock.now())), // the same rule as the desk queue
     db.select({ n: count() }).from(workspaceOrders).where(inArray(workspaceOrders.status, ["new", "preparing", "ready"])),
   ]);
   const alert = (a: typeof openAlerts[number]) => ({ id: a.id, kind: a.kind, severity: a.severity, payload: JSON.parse(a.payloadJson) as Record<string, unknown>, createdAt: a.createdAt, acknowledged: a.acknowledgedAt != null });
@@ -83,13 +84,20 @@ export async function allMenuItems() {
   return rows.map((r) => ({ code: r.code, categoryCode: r.categoryCode, nameAr: r.nameAr, nameEn: r.nameEn, price: num(r.price), active: r.active === 1 }));
 }
 
+/**
+ * Roles card: without a search, the staff (reception, admin, owner) — the people whose roles are managed. With a
+ * search, anyone by name, e-mail or the mobile number they sign in with (venue accounts have no e-mail).
+ */
 export async function listUsers(search?: string) {
   const db = await requireDb();
   const term = search?.trim();
-  const rows = await db.select({ id: users.id, name: users.name, email: users.email, role: users.role, lastSignedIn: users.lastSignedIn }).from(users)
-    .where(term ? or(like(users.name, `%${term}%`), like(users.email, `%${term}%`)) : undefined)
-    .orderBy(desc(users.lastSignedIn)).limit(50);
-  return rows;
+  const phone = term ? normalizeEgyptPhone(term) ?? term.replace(/\D/g, "") : "";
+  const match = term
+    ? or(like(users.name, `%${term}%`), like(users.email, `%${term}%`), ...(phone.length >= 4 ? [like(workspaceLocalLogins.phone, `%${phone}%`)] : []))
+    : inArray(users.role, ["reception", "admin", "owner"]);
+  return db.select({ id: users.id, name: users.name, email: users.email, phone: workspaceLocalLogins.phone, role: users.role, lastSignedIn: users.lastSignedIn })
+    .from(users).leftJoin(workspaceLocalLogins, eq(workspaceLocalLogins.userId, users.id))
+    .where(match).orderBy(desc(users.lastSignedIn)).limit(30);
 }
 
 const ELEVATED = ["admin", "owner"];

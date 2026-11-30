@@ -18,6 +18,23 @@ describeDb("roles, admin and bookings (real MariaDB)", () => {
     expect(overview.alerts.filter((a) => a.kind === "role_changed").map((a) => a.severity)).toContain("critical");
   });
 
+  it("the Roles list shows the staff by default and finds a customer by the mobile number they sign in with", async () => {
+    const owner = callerFor(await makeUser("owner", "Venue Owner"));
+    const desk = await makeUser("reception", "Desk Sara");
+    await makeUser("user", "Email Customer");
+    const { user: mona } = await callerFor(null).auth.register({ name: "Mona Adel", phone: "01001234567", password: "qahwa-2026" });
+    const names = (rows: { name: string | null }[]) => rows.map((r) => r.name).sort();
+    expect(names(await owner.workspace.admin.users())).toEqual(["Desk Sara", "Venue Owner"]); // customers stay out until searched
+    for (const term of ["01001234567", "+20 100 123 4567", "1234567", "Mona"]) {
+      const found = await owner.workspace.admin.users({ search: term });
+      expect(found.map((r) => r.id), term).toEqual([mona.id]);
+      expect(found[0]).toMatchObject({ phone: "01001234567", role: "user" });
+    }
+    expect(names(await owner.workspace.admin.users({ search: "Sara" }))).toEqual(["Desk Sara"]);
+    expect((await owner.workspace.admin.users({ search: "100" })).map((r) => r.id)).not.toContain(mona.id); // under 4 digits never matches by phone
+    expect(desk.role).toBe("reception");
+  });
+
   it("validates the wallet receiver and menu prices", async () => {
     const owner = callerFor(await makeUser("owner"));
     expect(await outcome(owner.workspace.admin.setWalletReceiver({ phone: "0115" }))).toBe("invalid_phone");

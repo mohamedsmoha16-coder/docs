@@ -81,6 +81,7 @@ Android phone (allow "install unknown apps"); without an address the app asks fo
 `desk`, `owner` and `dev`. Each build has a higher versionCode and installs over the previous one (same debug key), keeping
 the phone's sign-in; before customers get APKs, sign with a private release key. Before sending one: `pnpm android:emulator` + `ABIS=x86_64 pnpm android:apk customer` +
 `pnpm android:lab` (first launch, RTL, keyboard, sign-up, no failed API call); Desk: `pnpm android:lab:desk`
-(background order alerts end to end); Dev: `pnpm android:lab:dev` (system console + a real backup). iPhone testing: the web app in Safari →
+(background order alerts end to end, printed receipt); Owner: `pnpm android:lab:owner` (day close print, CSV share);
+Dev: `pnpm android:lab:dev` (system console + a real backup). iPhone testing: the web app in Safari →
 Share → Add to Home Screen. Store builds (EAS, Google Play, App Store) come later.
 

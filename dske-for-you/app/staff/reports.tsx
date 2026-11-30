@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 
 import { Card, EmptyState, Header, HeroCard, Loading, Notice, Row, Screen, SectionTitle, Segmented, useT } from "@/components/dske";
+import { DayCloseCard } from "@/components/staff/day-close";
 import { Kpi, PeakHours, RevenueBars } from "@/components/staff/report-charts";
 import { StaffGate } from "@/components/staff/gate";
 import { useColors } from "@/hooks/use-colors";
@@ -23,6 +24,7 @@ function Reports() {
   return (
     <Screen onRefresh={() => void report.refetch()} refreshing={report.isRefetching}>
       <Header title={t("tabReports")} caption={t("reportsCaption")} />
+      <DayCloseCard />
       <Segmented<Period> value={period} onChange={setPeriod} options={[{ value: "7", label: t("last7"), icon: "calendar-outline" }, { value: "30", label: t("last30"), icon: "calendar-number-outline" }]} />
       {report.error ? <Notice text={err(report.error)} tone="error" action={t("retry")} onAction={() => void report.refetch()} /> : null}
       {!r ? <Loading text={t("loading")} /> : (

@@ -5,6 +5,8 @@ import { Pressable, Text, View } from "react-native";
 import { APP_VARIANT } from "@/lib/app-variant";
 import { Badge, Button, Card, EmptyState, Field, Header, IconButton, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { InvoiceCard, type Invoice } from "@/components/pay/invoice-card";
+import { printHtml } from "@/lib/print";
+import { receiptHtml, type ReceiptData } from "@/lib/printouts";
 import { WifiDesk } from "@/components/staff/wifi-desk";
 import { Scanner } from "@/components/staff/scanner";
 import { useColors } from "@/hooks/use-colors";
@@ -18,25 +20,32 @@ type QueueItem = Invoice & { customer: { name: string; phone: string | null }; a
 
 export default function DeskScreen() {
   const c = useColors();
-  const { t, money, err, align } = useT();
+  const { t, money, err, align, lang } = useT();
   const utils = trpc.useUtils();
   const { flash, show } = useFlash(6000);
   const [typing, setTyping] = useState(false);
   const [selected, setSelected] = useState<{ item: QueueItem; qrPayload: string | null } | null>(null);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null); // the last payment this desk confirmed
   const queue = trpc.workspace.staff.queue.useQuery(undefined, { refetchInterval: typing ? false : 10_000 });
   const { kitchenMuted, setKitchenMuted, deskAlerts } = useWorkspace();
   const sound = useAlertSound(kitchenMuted || (deskAlerts && !!backgroundAlerts));
   useArrivals(queue.data, (q) => `${q.checkoutId}:${q.status}`, (fresh) => { show(`${t("newPayment")} (${fresh.length})`, "info"); sound(); });
 
   const done = (text: string) => { show(text); setSelected(null); setAmount(""); setReason(""); void utils.workspace.staff.queue.invalidate(); };
+  /** A confirmed payment: remember it for its printed receipt. */
+  const paid = () => {
+    const it = selected?.item;
+    if (it) setReceipt({ checkoutId: it.checkoutId, method: it.method, total: it.total, lines: it.lines, customerName: it.customer.name, paidAt: new Date() });
+    done(t("confirmed"));
+  };
   const onError = (e: unknown) => show(err(e), "error");
   const inspect = utils.workspace.staff.inspectQr;
   const [inspecting, setInspecting] = useState(false);
-  const settleQr = trpc.workspace.staff.settleCash.useMutation({ onSuccess: () => done(t("confirmed")), onError });
-  const settleManual = trpc.workspace.staff.settleCashManual.useMutation({ onSuccess: () => done(t("confirmed")), onError });
-  const approve = trpc.workspace.staff.approveTransfer.useMutation({ onSuccess: () => done(t("confirmed")), onError });
+  const settleQr = trpc.workspace.staff.settleCash.useMutation({ onSuccess: paid, onError });
+  const settleManual = trpc.workspace.staff.settleCashManual.useMutation({ onSuccess: paid, onError });
+  const approve = trpc.workspace.staff.approveTransfer.useMutation({ onSuccess: paid, onError });
   const reject = trpc.workspace.staff.rejectTransfer.useMutation({ onSuccess: () => done(t("st_awaiting_transfer")), onError });
 
   const onScan = async (code: string) => {
@@ -62,6 +71,12 @@ export default function DeskScreen() {
       <Header title={t("tabDesk")} caption={t("opsTitle")} action={<Row gap={8}><IconButton label={kitchenMuted ? t("unmute") : t("mute")} icon={kitchenMuted ? "volume-mute-outline" : "volume-high-outline"} active={kitchenMuted} onPress={() => setKitchenMuted(!kitchenMuted)} />{APP_VARIANT === "customer" ? <IconButton label={t("backToApp")} icon="arrow-undo-outline" onPress={() => router.replace("/(tabs)/profile")} /> : null}</Row>} />
       {flash ? <Notice text={flash.text} tone={flash.tone} /> : null}
       <Scanner title={t("scan")} hint={t("scanHint")} placeholder="DSKE-CASH/1:…" onCode={(code) => void onScan(code)} busy={inspecting} />
+      {receipt && !selected ? (
+        <Card>
+          <Text style={{ fontSize: 14.5, fontWeight: "800", color: c.foreground, textAlign: align }}>{t("lastPaid", { name: receipt.customerName, amount: money(receipt.total) })}</Text>
+          <Button label={t("printReceipt")} variant="secondary" size="md" icon="print-outline" onPress={() => void printHtml(receiptHtml(receipt, lang)).catch(onError)} />
+        </Card>
+      ) : null}
 
       {item ? (
         <View style={{ gap: 12 }}>

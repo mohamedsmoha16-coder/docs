@@ -6,7 +6,7 @@
 // APK (ABIS=x86_64 pnpm android:apk desk). Usage: DATABASE_URL=… pnpm android:lab:desk [apk]
 import { execFileSync } from "node:child_process";
 
-import { adb, check, CUSTOMER_PKG, fillFields, find, finish, installFresh, connectToLabServer, preflight, screen, shot, sleep, tap, waitFor } from "./lab-kit.mjs";
+import { adb, check, CUSTOMER_PKG, fillFields, find, finish, hideKeyboard, installFresh, connectToLabServer, preflight, screen, shot, sleep, tap, type, waitFor, waitForActivity } from "./lab-kit.mjs";
 
 const PKG = `${CUSTOMER_PKG}.desk`;
 const API = "http://127.0.0.1:3000/api/trpc";
@@ -77,8 +77,32 @@ tap(find(els ?? [], /وقّف التنبيهات|Turn alerts off/), "the turn-of
 await sleep(3000);
 check("turning them off removes the persistent notification", !/Dske بيتابع الطلبات والمدفوعات/.test(notifications()));
 
+// The desk confirms the customer's cash invoice by hand and prints the receipt through Android's print screen.
+await call("workspace.closeSession", {}, customer.sessionToken);
+const invoice = await call("workspace.createCheckout", { method: "cash", includeDues: true }, customer.sessionToken);
+tap(find(screen(), /^الاستقبال$|^Desk$/), "the Desk tab");
+els = await waitFor(/^Lab Diner$/, 60);
+tap(find(els ?? [], /^Lab Diner$/), "the customer's invoice in the queue");
+// The invoice opens under the scanner: scroll (from the side margin) until its amount field and confirm button show.
+const amountField = (now) => { const label = find(now, /المبلغ المستلم|Amount received/); return label && now.filter((e) => /EditText/.test(e.cls) && e.top > label.top).sort((x, y) => x.top - y.top)[0]; };
+for (let i = 0; i < 8 && !(amountField(screen()) && find(screen(), /تأكيد يدوي|Confirm manually/)); i++) { adb("shell", "input", "swipe", "20", "900", "20", "450", "600"); await sleep(900); }
+tap(amountField(screen()), "the amount field");
+await sleep(1200);
+type(String(invoice.total));
+await hideKeyboard();
+tap(find(screen(), /تأكيد يدوي|Confirm manually/), "the manual confirm button");
+els = await waitFor(/اطبع الإيصال|Print the receipt/, 60);
+check("a confirmed payment offers its printed receipt", !!els);
+tap(find(els ?? [], /اطبع الإيصال|Print the receipt/), "the print-receipt button");
+check("the receipt opens Android's print screen", await waitForActivity(/printspooler/, 40));
+shot("desk-05-print");
+adb("shell", "input", "keyevent", "4");
+await sleep(2000);
+
 // On again, then the staff password changes elsewhere: the watch sees the ended session and stops by itself.
-tap(find(screen(), /شغّل التنبيهات|Turn alerts on/), "the turn-on button");
+tap(find(screen(), /^حسابي$|^Account$/), "the Account tab");
+els = await waitFor(/شغّل التنبيهات|Turn alerts on/, 30);
+tap(find(els ?? screen(), /شغّل التنبيهات|Turn alerts on/), "the turn-on button");
 check("turned on again", await waitForNotification(/Dske بيتابع الطلبات والمدفوعات/, 20));
 adb("shell", "input", "keyevent", "3");
 await call("auth.changePassword", { current: staffPass, next: "lab-desk-2026-new" }, staffToken);
