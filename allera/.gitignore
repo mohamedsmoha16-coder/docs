@@ -1,0 +1,8 @@
+# ALLERA local state, model weights and runtime artifacts: never commit
+state/
+models/
+core/__pycache__/
+core/state/
+core/memory.sqlite3
+app/state/
+app/status.generated.json

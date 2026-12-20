@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash allera/tools/pm_sync.sh",
+            "timeout": 20,
+            "statusMessage": "ALLERA: فحص مصدر Prompt Master (SO-3)"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash allera/tools/standing_orders.sh",
+            "timeout": 20,
+            "statusMessage": "ALLERA: البنود الدائمة (SO-1)"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,2543 @@
+{
+  "documented": [
+    {
+      "url": "http://arxiv.org/abs/2601.17063v2",
+      "title": "FlashMoE: Reducing SSD I/O Bottlenecks via ML-Based Cache Replacement for Mixture-of-Experts Inference on Edge Devices",
+      "content": "Recently, Mixture-of-Experts (MoE) models have gained attention for efficiently scaling large language models. Although these models are extremely large, their sparse activation enables inference to be performed by accessing only a fraction of the mo",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.06055v2",
+      "title": "Relay Buffer Independent Communication over Pooled HBM for Efficient MoE Inference on Ascend",
+      "content": "Mixture-of-Experts (MoE) inference requires large-scale token exchange across devices, making dispatch and combine major bottlenecks in both prefill and decode. Beyond network transfer, routing-driven layout transformation, temporary relay, and outpu",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2604.10152v1",
+      "title": "SpecMoE: A Fast and Efficient Mixture-of-Experts Inference via Self-Assisted Speculative Decoding",
+      "content": "The Mixture-of-Experts (MoE) architecture has emerged as a promising approach to mitigate the rising computational costs of large language models (LLMs) by selectively activating parameters. However, its high memory requirements and sub-optimal param",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2512.13525v4",
+      "title": "Janus: Disaggregating Attention and Experts for Scalable MoE Inference",
+      "content": "Serving large Mixture-of-Experts (MoE) models is challenging because of their large memory footprints, heterogeneous resource demands, and highly dynamic inference workloads. Most existing MoE inference systems deploy the entire model as a monolithic",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2510.26730v1",
+      "title": "ExpertFlow: Adaptive Expert Scheduling and Memory Coordination for Efficient MoE Inference",
+      "content": "The expansion of large language models is increasingly limited by the constrained memory capacity of modern GPUs. To mitigate this, Mixture-of-Experts (MoE) architectures activate only a small portion of parameters during inference, significantly low",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2412.14219v2",
+      "title": "A Survey on Inference Optimization Techniques for Mixture of Experts Models",
+      "content": "The emergence of large-scale Mixture of Experts (MoE) models represents a significant advancement in artificial intelligence, offering enhanced model capacity and computational efficiency through conditional computation. However, deploying and runnin",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.16849v1",
+      "title": "SpaceMoE: Towards Orbital General Intelligence with Distributed Mixture-of-Experts Inference",
+      "content": "As satellite networks evolve to support increasingly diverse services and artificial general intelligence (AGI), large language models (LLMs) are emerging as a critical foundation for future space systems. However, deploying LLMs on satellites is hin",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2608.21614v1",
+      "title": "SAEM: Stage-Aware Expert Management for Memory-Efficient MoE Inference in Chain-of-Thought Reasoning",
+      "content": "Chain-of-thought (CoT) prompting improves LLM reasoning by decomposing complex problems into intermediate steps, but its sequential nature increases decoding latency and memory usage. Mixture-of-Experts (MoE) models scale capacity through sparse expe",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "MoE inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2601.08833v1",
+      "title": "Revisiting Disaggregated Large Language Model Serving for Performance and Energy Implications",
+      "content": "Different from traditional Large Language Model (LLM) serving that colocates the prefill and decode stages on the same GPU, disaggregated serving dedicates distinct GPUs to prefill and decode workload. Once the prefill GPU completes its task, the KV ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2601.11822v1",
+      "title": "RAPID-Serve: Resource-efficient and Accelerated P/D Intra-GPU Disaggregation",
+      "content": "Two widely adopted techniques for LLM inference serving systems today are hybrid batching and disaggregated serving. A hybrid batch combines prefill and decode tokens of different requests in the same batch to improve resource utilization and through",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.18141v3",
+      "title": "A CXL Memory Rack for Multi-Turn LLM Serving",
+      "content": "Long-context, multi-turn, and agentic LLM workloads increasingly reuse previously processed context, making KV-cache reuse essential for reducing redundant computation. However, this reuse shifts the bottleneck to the memory tier that stores and serv",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2608.03741v1",
+      "title": "When Does Disaggregation Pay? Simulating Prefill--Decode--Attention--FFN Specialization for Agentic LLM Inference",
+      "content": "Agentic inference now dominates the LLM inference landscape, requiring LLMs to actively engage in multi-turn interactions with tool-calling capabilities. This introduces a more complex workload for the underlying inference system: serving stages such",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.16264v1",
+      "title": "Tropical: Enhancing SLO Attainment in Disaggregated LLM Serving via SLO-Aware Multiplexing",
+      "content": "To guarantee service quality in transformer based large language model (LLM) serving, it is essential to meet the latency constraints of both the prefill phase (measured by Time-to-First-Token, TTFT) and the decode phase (measured by Time-per-Output-",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2610.28637v1",
+      "title": "To Keep or Not to Keep: Learning KV Cache Retention in Disaggregated LLM Serving Systems",
+      "content": "Disaggregated \\textsc{LLM} serving separates prefill and decode across node pools, placing a network fabric between \\textsc{KV}-cache computation and consumption. This breaks a key assumption of classical cache policies: a miss no longer incurs only ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2506.05508v1",
+      "title": "Beyond the Buzz: A Pragmatic Take on Inference Disaggregation",
+      "content": "As inference scales to multi-node deployments, disaggregation - splitting inference into distinct phases - offers a promising path to improving the throughput-interactivity Pareto frontier. Despite growing enthusiasm and a surge of open-source effort",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.07684v1",
+      "title": "Semantic Cache Distillation: Efficient State Transfer via Reuse and Selective Patching",
+      "content": "Disaggregated serving alleviates memory bottlenecks in Large Language Model (LLM) inference but creates a severe communication bottleneck: transmitting high-dimensional Key-Value (KV) caches often dominates time-to-first-token (TTFT). Moreover, reusi",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "disaggregated serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2508.17219v1",
+      "title": "TokenLake: A Unified Segment-level Prefix Cache Pool for Fine-grained Elastic Long-Context LLM Serving",
+      "content": "Prefix caching is crucial to accelerate multi-turn interactions and requests with shared prefixes. At the cluster level, existing prefix caching systems are tightly coupled with request scheduling to optimize cache efficiency and computation performa",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2410.03065v2",
+      "title": "Compute Or Load KV Cache? Why Not Both?",
+      "content": "Large Language Models (LLMs) are increasingly deployed in large-scale online services, enabling sophisticated applications. However, the computational overhead of generating key-value (KV) caches in the prefill stage presents a major bottleneck, part",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2411.19379v3",
+      "title": "Marconi: Prefix Caching for the Era of Hybrid LLMs",
+      "content": "Hybrid models that combine the language modeling capabilities of Attention layers with the efficiency of Recurrent layers (e.g., State Space Models) have gained traction in practically supporting long contexts in Large Language Model serving. Yet, th",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.28870v2",
+      "title": "When Fancy Eviction Fails: Rethinking Cache Replacement For LLM Prefix Reuse",
+      "content": "Long-running LLM applications repeatedly send growing context, making prefix caching critical for reducing prefill cost. Yet prefix-cache behavior under agentic workloads remains poorly understood. We study production traces from two companies and ev",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/1005.5436v1",
+      "title": "Client-to-Client Streaming Scheme for VOD Applications",
+      "content": "In this paper, we propose an efficient client-to-client streaming approach to cooperatively stream the video using chaining technique with unicast communication among the clients. This approach considers two major issues of VoD 1) Prefix caching sche",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/0910.1471v1",
+      "title": "Prefix based Chaining Scheme for Streaming Popular Videos using Proxy servers in VoD",
+      "content": "Streaming high quality videos consumes significantly large amount of network resources. In this context request to service delay, network traffic, congestion and server overloading are the main parameters to be considered in video streaming over the ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.07443v1",
+      "title": "RcLLM: Accelerating Generative Recommendation via Beyond-Prefix KV Caching",
+      "content": "Large Language Models (LLMs) are transforming recommendation from ranking into a generative task, but industrial deployment remains limited by the high latency of processing long, personalized prompts. Standard prefix caching provides limited benefit",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.19667v2",
+      "title": "CacheWeaver: Cache-Aware Evidence Ordering for Efficient Grounded RAG Inference",
+      "content": "Retrieval-Augmented Generation (RAG) improves factual grounding, but it also lengthens prompts and raises prefill cost. Prefix caching in serving engines such as vLLM reduces this cost only when requests share the same token prefix. In grounded gener",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefix caching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2406.00059v2",
+      "title": "Conveyor: Efficient Tool-aware LLM Serving with Tool Partial Execution",
+      "content": "The complexity of large language model (LLM) serving workloads has substantially increased due to the integration with external tool invocations, such as ChatGPT plugins. In this paper, we identify a new opportunity for efficient LLM serving for requ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.23815v2",
+      "title": "Kalypso: Relational LLM Serving",
+      "content": "Large language models are increasingly used as semantic operators for filtering, extracting, ranking, joining, and transforming unstructured data. Existing semantic query processing systems invoke request-centric LLM serving systems that are unaware ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2407.00047v2",
+      "title": "Queue management for slo-oriented large language model serving",
+      "content": "Large language model (LLM) serving is becoming an increasingly critical workload for cloud providers. Existing LLM serving systems focus on interactive requests, such as chatbots and coding assistants, with tight latency SLO requirements. However, wh",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2408.00008v2",
+      "title": "ScaleLLM: A Resource-Frugal LLM Serving Framework by Optimizing End-to-End Efficiency",
+      "content": "Large language models (LLMs) have surged in popularity and are extensively used in commercial applications, where the efficiency of model serving is crucial for the user experience. Most current research focuses on optimizing individual sub-procedure",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2401.17644v5",
+      "title": "BurstGPT: A Real-world Workload Dataset to Optimize LLM Serving Systems",
+      "content": "Serving systems for Large Language Models (LLMs) are often optimized to improve quality of service (QoS) and throughput. However, due to the lack of open-source LLM serving workloads, these systems are frequently evaluated under unrealistic workload ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.10812v2",
+      "title": "ExaServe: Large-Scale LLM Serving on Exascale HPC Systems",
+      "content": "Cloud-native LLM serving frameworks have made deployment routine in data centers, yet deploying them on leadership-class supercomputers remains an engineering challenge requiring scheduler integration, MPI launch, accelerator selection, node-local we",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2410.14257v2",
+      "title": "Revisiting Service Level Objectives and System Level Metrics in Large Language Model Serving",
+      "content": "User experience is a critical factor Large Language Model (LLM) serving systems must consider, where service level objectives (SLOs) considering the experience of individual requests and system level metrics (SLMs) considering the overall system perf",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM serving"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.01520v1",
+      "title": "The risk of KV cache compression",
+      "content": "Transformer inference on long sequences is expensive because softmax attention repeatedly reads from a large KV cache. The prevalent approach to this bottleneck is KV cache compression, which replaces the full cache with a compact summary. Despite it",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2602.22603v2",
+      "title": "SideQuest: Model-Driven KV Cache Management for Long-Horizon Agentic Reasoning",
+      "content": "Long-running agentic tasks, such as deep research, require multi-hop reasoning over information distributed across multiple webpages and documents. In such tasks, the LLM context is dominated by tokens from external retrieval, causing memory usage to",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2610.14475v1",
+      "title": "EdgeLLM-Nano: Auditing Polar-Guided Key-Cache Compression and Consistency-Anchored Pruning on a 33.6 MB On-Device Language Model",
+      "content": "Deploying language models (LMs) on the edge presents unique memory, latency, and power challenges absent in high-performance computing. KV-cache compression emerges as a promising approach to address these challenges. However, the effectiveness of cu",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2510.25600v2",
+      "title": "PureKV: Plug-and-Play KV Cache Optimization with Spatial-Temporal Sparse Attention for Vision-Language Large Models",
+      "content": "Vision-Language Large Models (VLLMs) face significant efficiency challenges when processing high-resolution inputs. The quadratic complexity in attention and autoregressive generation, as well as the constantly growing key value (KV) cache size, seve",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.07966v1",
+      "title": "MetaKV: Adaptive KV Cache Compression for Constrained LLM Inference",
+      "content": "Key--value (KV) cache compression is an effective way to reduce the memory overhead of large language model (LLM) inference, particularly for long-context workloads. However, existing compression methods make different trade-offs among accuracy, infe",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2601.18527v1",
+      "title": "Exploring Fine-Tuning for In-Context Retrieval and Efficient KV-Caching in Long-Context Language Models",
+      "content": "With context windows of millions of tokens, Long-Context Language Models (LCLMs) can encode entire document collections, offering a strong alternative to conventional retrieval-augmented generation (RAG). However, it remains unclear whether fine-tuni",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2502.15804v2",
+      "title": "FairKV: Balancing Per-Head KV Cache for Fast Multi-GPU Inference",
+      "content": "KV cache techniques in Transformer models aim to reduce redundant computations at the expense of substantially increased memory usage, making KV cache compression an important and popular research topic. Recently, state-of-the-art KV cache compressio",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2505.24133v4",
+      "title": "R-KV: Redundancy-aware KV Cache Compression for Reasoning Models",
+      "content": "Reasoning models have demonstrated impressive performance in self-reflection and chain-of-thought reasoning. However, they often produce excessively long outputs, leading to prohibitively large key-value (KV) caches during inference. While chain-of-t",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache compression"
+    },
+    {
+      "url": "http://arxiv.org/abs/2402.01528v4",
+      "title": "Decoding Speculative Decoding",
+      "content": "Speculative Decoding is a widely used technique to speed up inference for Large Language Models (LLMs) without sacrificing quality. When performing inference, speculative decoding uses a smaller draft model to generate speculative tokens and then use",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2506.01986v1",
+      "title": "SpecMemo: Speculative Decoding is in Your Pocket",
+      "content": "Recent advancements in speculative decoding have demonstrated considerable speedup across a wide array of large language model (LLM) tasks. Speculative decoding inherently relies on sacrificing extra memory allocations to generate several candidate t",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2504.15475v1",
+      "title": "Speculative Sampling via Exponential Races",
+      "content": "Speculative decoding accelerates large language model inference using a smaller draft model. In this paper, we establish a surprising connection between speculative decoding and channel simulation, which aims at simulating a noisy channel using as fe",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2610.08678v2",
+      "title": "Secure Speculative Decoding for Large Language Models",
+      "content": "Speculative decoding accelerates inference for a large language model (LLM), referred to as the \\emph{target model}, by first using a smaller model, referred to as the \\emph{draft model}, to generate candidate tokens and then verifying them with the ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2602.09113v1",
+      "title": "Benchmarking the Energy Savings with Speculative Decoding Strategies",
+      "content": "Speculative decoding has emerged as an effective method to reduce latency and inference cost of LLM inferences. However, there has been inadequate attention towards the energy requirements of these models. To address this gap, this paper presents a c",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2601.09212v1",
+      "title": "Annealed Relaxation of Speculative Decoding for Faster Autoregressive Image Generation",
+      "content": "Despite significant progress in autoregressive image generation, inference remains slow due to the sequential nature of AR models and the ambiguity of image tokens, even when using speculative decoding. Recent works attempt to address this with relax",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.08690v1",
+      "title": "A Practical Investigation of Training-free Relaxed Speculative Decoding",
+      "content": "Speculative decoding accelerates sampling from an autoregressive LLM by using a faster auxiliary model to draft tokens which are then verified in parallel by the LLM. Standard speculative decoding is lossless: its rejection and resampling steps exact",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2604.26779v1",
+      "title": "Accelerating RL Post-Training Rollouts via System-Integrated Speculative Decoding",
+      "content": "RL post-training of frontier language models is increasingly bottlenecked by autoregressive rollout generation, making rollout acceleration a central systems challenge. Many existing efficiency methods improve throughput by changing the rollout or op",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "speculative decoding"
+    },
+    {
+      "url": "http://arxiv.org/abs/2610.16592v1",
+      "title": "Prorsa: Unleashing the Potential of Prefill-Decode Disaggregation in Agentic Reinforcement Learning",
+      "content": "Agentic reinforcement learning (RL) is commonly used to enhance the capabilities of large language models (LLMs) in solving complex multi-turn tasks. During rollout, agentic RL exhibits a workload pattern distinct from that of traditional RL: multi-t",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.04206v1",
+      "title": "Sangam: Efficiently Serving Diffusion LLMs with the AR Stack",
+      "content": "Diffusion language models (dLLMs) generate text by iteratively denoising a masked response and can commit multiple output positions per model invocation. Their bidirectional attention prevents exact autoregressive-style KV caching, since committing o",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.18002v2",
+      "title": "ExpertPlex: A High-Goodput Disaggregated Serving System for MoE LLMs with Adaptive Persistent Kernels",
+      "content": "LLMs scale Mixture-of-Experts (MoE) parameters for superior intelligence, but massive weights and dynamic computation impede efficient serving. Existing instance-level prefill-decode disaggregation isolates the phases on separate full-model replicas.",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2505.11916v2",
+      "title": "Arrow: Adaptive Scheduling Mechanisms for Disaggregated LLM Inference Architecture",
+      "content": "Existing large language model (LLM) serving systems typically employ Prefill-Decode disaggregated architecture to prevent computational interference between the prefill and decode phases. However, in real-world LLM serving scenarios, significant fluc",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2602.14516v2",
+      "title": "Efficient Multi-round LLM Inference over Disaggregated Serving",
+      "content": "With the rapid evolution of Large Language Models (LLMs), multi-round workflows, such as autonomous agents and iterative retrieval, have become increasingly prevalent. However, this raises hurdles for serving LLMs under prefill-decode (PD) disaggrega",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2604.09562v1",
+      "title": "StreamServe: Adaptive Speculative Flows for Low-Latency Disaggregated LLM Serving",
+      "content": "Efficient LLM serving must balance throughput and latency across diverse, bursty workloads. We introduce StreamServe, a disaggregated prefill decode serving architecture that combines metric aware routing across compute lanes with adaptive speculativ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.33224v1",
+      "title": "PackServe: SLO-Aware Request Scheduling for Agentic LLM Serving at Scale",
+      "content": "Request scheduling is a key challenge in large-scale clusters serving agentic large language model (LLM) workloads. An effective scheduler must preserve key-value cache (KVC) reuse across long, shared prefixes, meet token-level latency service-level ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "prefill decode"
+    },
+    {
+      "url": "http://arxiv.org/abs/2506.09713v2",
+      "title": "A First Look at Bugs in LLM Inference Engines",
+      "content": "Large language model-specific inference engines (in short as \\emph{LLM inference engines}) have become a fundamental component of modern AI infrastructure, enabling the deployment of LLM-powered applications (LLM apps) across cloud and local devices.",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2410.02425v1",
+      "title": "LLM-Pilot: Characterize and Optimize Performance of your LLM Inference Services",
+      "content": "As Large Language Models (LLMs) are rapidly growing in popularity, LLM inference services must be able to serve requests from thousands of users while satisfying performance requirements. The performance of an LLM inference service is largely determi",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.13496v1",
+      "title": "MARLIN: Multi-Agent Game-Theoretic Reinforcement Learning for Sustainable LLM Inference in Cloud Datacenters",
+      "content": "Large Language Models (LLMs) have become increasingly prevalent in cloud-based platforms, propelled by the introduction of AI-based consumer and enterprise services. LLM inference requests in particular account for up to 90% of total LLM lifecycle en",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2607.07046v1",
+      "title": "Voltron: Enabling Elastic Multi-Device Execution of LLM Inference for Empowered Edge Intelligence",
+      "content": "Large language models (LLMs) are widely used in intelligent services due to their remarkable capability in generative tasks. Typically, LLM-based services process the inference requests of the users in a centralized data center. Unfortunately, such c",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2503.06433v1",
+      "title": "Seesaw: High-throughput LLM Inference via Model Re-sharding",
+      "content": "To improve the efficiency of distributed large language model (LLM) inference, various parallelization strategies, such as tensor and pipeline parallelism, have been proposed. However, the distinct computational characteristics inherent in the two st",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2402.01869v2",
+      "title": "InferCept: Efficient Intercept Support for Augmented Large Language Model Inference",
+      "content": "Large language models are increasingly integrated with external environments, tools, and agents like ChatGPT plugins to extend their capability beyond language-centric tasks. However, today's LLM inference systems are designed for standalone LLMs. Th",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2402.15678v2",
+      "title": "Minions: Accelerating Large Language Model Inference with Aggregated Speculative Execution",
+      "content": "Large language models (LLM) have recently attracted surging interest due to their outstanding capabilities across various domains. However, enabling efficient LLM inference is challenging due to its autoregressive decoding that generates tokens only ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.02430v1",
+      "title": "Not All Errors Are Equal: A Systematic Study of Error Propagation in Large Language Model Inference",
+      "content": "Large language models (LLMs) are increasingly integrated into high-performance computing (HPC) workflows, accelerating scientific discovery through diverse perspectives such as code generation and domain-specific decision-making. Yet, how soft errors",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "LLM inference"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.06256v4",
+      "title": "RedKnot: Efficient Long-Context LLM Serving with Head-Aware KV Reuse and SegPagedAttention",
+      "content": "As the input length of large language model (LLM) serving continues to grow, the KV cache has become a dominant bottleneck in AI infrastructure. It limits GPU memory capacity, serving concurrency, cache reuse, and distributed scalability. Multiple im",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.24506v2",
+      "title": "CrossPool: Efficient Multi-LLM Serving for Cold MoE Models through KV-Cache and Weight Disaggregation",
+      "content": "Emerging LLM services increasingly host many sparse MoE models, yet most models receive sparse requests and remain cold. This creates a GPU memory problem: model weights are stable and model-determined, while KV-cache is transient and demand-determin",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.07175v1",
+      "title": "Enabling High-Bandwidth Flash for Generative Recommendation Serving with Write-Aware KV Cache Policy",
+      "content": "Generative recommendation (GR) systems increasingly leverage user-level KV cache reuse to avoid recomputing long user histories. However, the growing KV cache capacity and bandwidth requirements introduce new challenges for memory system. High-Bandwi",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache"
+    },
+    {
+      "url": "http://arxiv.org/abs/2503.23294v1",
+      "title": "Cocktail: Chunk-Adaptive Mixed-Precision Quantization for Long-Context LLM Inference",
+      "content": "Recently, large language models (LLMs) have been able to handle longer and longer contexts. However, a context that is too long may cause intolerant inference latency and GPU memory usage. Existing methods propose mixed-precision quantization to the ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.02262v1",
+      "title": "WindowQuant: Mixed-Precision KV Cache Quantization based on Window-Level Similarity for VLMs Inference Optimization",
+      "content": "Recently, video language models (VLMs) have been applied in various fields. However, the visual token sequence of the VLM is too long, which may cause intolerant inference latency and GPU memory usage. Existing methods propose mixed-precision quantiz",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache"
+    },
+    {
+      "url": "http://arxiv.org/abs/2610.30791v1",
+      "title": "Gandalf: Flash Shall Not Die! Increasing Flash Storage Lifetime for KV Cache Offloading in LLM Serving",
+      "content": "KV caching reduces the serving cost of large language models (LLMs), but the growing KV cache footprint is increasingly exceeds GPU and host-memory capacity. Therefore, people use SSD to expand the KV cache storage capacity with high I/O bandwidth. H",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "KV cache"
+    },
+    {
+      "url": "http://arxiv.org/abs/2503.09716v1",
+      "title": "MoE-Gen: High-Throughput MoE Inference on a Single GPU with Module-Based Batching",
+      "content": "This paper presents MoE-Gen, a high-throughput MoE inference system optimized for single-GPU execution. Existing inference systems rely on model-based or continuous batching strategies, originally designed for interactive inference, which result in e",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2610.15899v1",
+      "title": "Lightweight Scheduling Policies for Continuously Batched LLM Serving Across GPU Architectures",
+      "content": "Large language model serving is increasingly limited not only by model size and GPU speed, but also by scheduling during autoregressive decoding, where continuous batching interleaves requests at token granularity as sequences arrive and finish. We s",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.08835v1",
+      "title": "SynerDiff: Synergetic Continuous Batching for Fast and Parallel Diffusion Model Inference",
+      "content": "The expansion of Artificial Intelligence-generated content service requires diffusion model serving to simultaneously achieve high throughput and low task end-to-end (E2E) latency. However, existing continuous batching methods suffer from severe reso",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2412.04504v2",
+      "title": "Multi-Bin Batching for Increasing LLM Inference Throughput",
+      "content": "As large language models (LLMs) grow in popularity for their diverse capabilities, improving the efficiency of their inference systems has become increasingly critical. Batching LLM requests is a critical step in scheduling the inference jobs on serv",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.06221v2",
+      "title": "UniPrefill: Universal Long-Context Prefill Acceleration via Block-wise Dynamic Sparsification",
+      "content": "As large language models (LLMs) continue to advance rapidly, they are becoming increasingly capable while simultaneously demanding ever-longer context lengths. To improve the inference efficiency of long-context processing, several novel low-complexi",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2605.23057v2",
+      "title": "RequestRouter: Request-Boundary Routing for Efficient Single-GPU LLM Inference",
+      "content": "RequestRouter is a lightweight request-boundary controller for reducing the latency and energy cost of single-GPU large language model inference. Rather than serving all requests with one static configuration, the system uses cheap request-level feat",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2507.10150v1",
+      "title": "Past-Future Scheduler for LLM Serving under SLA Guarantees",
+      "content": "The exploration and application of Large Language Models (LLMs) is thriving. To reduce deployment costs, continuous batching has become an essential feature in current service frameworks. The effectiveness of continuous batching relies on an accurate",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2511.03092v6",
+      "title": "SnapStream: Efficient Long Sequence Decoding on Dataflow Accelerators",
+      "content": "The proliferation of 100B+ parameter Large Language Models (LLMs) with 100k+ context length support have resulted in increasing demands for on-chip memory to support large KV caches. Techniques such as StreamingLLM and SnapKV demonstrate how to contr",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "continuous batching"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.01338v1",
+      "title": "mzCache: On-Device LLM Memory Management under Multitasking",
+      "content": "On-device mobile Large Language Model (LLM) inference is gaining significant attention. However, mobile devices operate in highly dynamic multitasking environments where users frequently switch between applications. This creates memory pressure, forc",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "memory management LLM"
+    },
+    {
+      "url": "http://arxiv.org/abs/0908.1273v3",
+      "title": "A General Class of Throughput Optimal Routing Policies in Multi-hop Wireless Networks",
+      "content": "This paper considers the problem of throughput optimal routing/scheduling in a multi-hop constrained queueing network with random connectivity whose special case includes opportunistic multi-hop wireless networks and input-queued switch fabrics. The ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2004.00538v2",
+      "title": "Throughput and Delay Optimality of Power-of-d Choices in Inhomogeneous Load Balancing Systems",
+      "content": "It is well-known that the power-of-d choices routing algorithm maximizes throughput and is heavy-traffic optimal in load balancing systems with homogeneous servers. However, if the servers are heterogeneous, throughput optimality does not hold in gen",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1611.08641v1",
+      "title": "Optimal Control for Generalized Network-Flow Problems",
+      "content": "We consider the problem of throughput-optimal packet dissemination, in the presence of an arbitrary mix of unicast, broadcast, multicast and anycast traffic, in a general wireless network. We propose an online dynamic policy, called Universal Max-Wei",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1301.3723v1",
+      "title": "Stability of MaxWeight-(α,g)",
+      "content": "We consider a single-hop switched queueing network. Amongst a plethora of applications, these networks have been used to model wireless networks and input queued switches. The MaxWeight scheduling policies have proved popular, chiefly, because they a",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1003.1364v1",
+      "title": "On the Design of Efficient CSMA Algorithms for Wireless Networks",
+      "content": "Recently, it has been shown that CSMA algorithms which use queue length-based link weights can achieve throughput optimality in wireless networks. In particular, a key result by Rajagopalan, Shah, and Shin (2009) shows that, if the link weights are c",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1811.07452v2",
+      "title": "An Optimal Stopping Approach to Cell Selection in 5G Networks",
+      "content": "Initial cell search and selection is one of the first few essential steps that a mobile device must perform to access a mobile network. The distinct features of 5G bring new challenges to the design of initial cell search and selection. In this paper",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1210.7837v3",
+      "title": "Scheduling Under Fading and Partial Channel Information",
+      "content": "We consider a scheduler for the downlink of a wireless channel when only partial channel-state information is available at the scheduler. We characterize the network stability region and provide two throughput-optimal scheduling policies. We also der",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1212.6582v2",
+      "title": "Stability of Multiclass Queueing Networks under Longest-Queue and Longest-Dominating-Queue Scheduling",
+      "content": "We consider the stability of robust scheduling policies for multiclass queueing networks. These are open networks with arbitrary routing matrix and several disjoint groups of queues in which at most one queue can be served at a time. The arrival and ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "throughput optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1803.04237v1",
+      "title": "Causal Consistency and Latency Optimality: Friend or Foe?",
+      "content": "Causal consistency is an attractive consistency model for replicated data stores. It is provably the strongest model that tolerates partitions, it avoids the long latencies associated with strong consistency, and, especially when using read-only tran",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2502.12069v1",
+      "title": "Distributed Consensus Network: A Modularized Communication Framework and Reliability Probabilistic Analysis",
+      "content": "In this paper, we propose a modularized framework for communication processes applicable to crash and Byzantine fault-tolerant consensus protocols. We abstract basic communication components and show that the communication process of the classic cons",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2408.03959v1",
+      "title": "Semantic Enabled 6G LEO Satellite Communication for Earth Observation: A Resource-Constrained Network Optimization",
+      "content": "Earth observation satellites generate large amounts of real-time data for monitoring and managing time-critical events such as disaster relief missions. This presents a major challenge for satellite-to-ground communications operating under limited ba",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1908.01748v2",
+      "title": "SqueezeNAS: Fast neural architecture search for faster semantic segmentation",
+      "content": "For real time applications utilizing Deep Neural Networks (DNNs), it is critical that the models achieve high-accuracy on the target task and low-latency inference on the target computing platform. While Neural Architecture Search (NAS) has been effe",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2609.05229v1",
+      "title": "Latency-Optimal Geo-Distributed Storage over Structured Networks",
+      "content": "We study latency-optimal file assignment in geo-distributed storage systems modeled as weighted graphs, where edge weights represent communication delays and each node stores one (possibly coded) file. Our goal is to minimize the average time require",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1912.01319v1",
+      "title": "AI-Assisted Low Information Latency Wireless Networking",
+      "content": "The 5G Phase-2 and beyond wireless systems will focus more on vertical applications such as autonomous driving and industrial Internet-of-things, many of which are categorized as ultra-Reliable Low-Latency Communications (uRLLC). In this article, an ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2511.03939v1",
+      "title": "RLHF: A comprehensive Survey for Cultural, Multimodal and Low Latency Alignment Methods",
+      "content": "Reinforcement Learning from Human Feedback (RLHF) is the standard for aligning Large Language Models (LLMs), yet recent progress has moved beyond canonical text-based methods. This survey synthesizes the new frontier of alignment research by addressi",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2505.19634v4",
+      "title": "Faster and Better LLMs via Latency-Aware Test-Time Scaling",
+      "content": "Test-Time Scaling (TTS) has proven effective in improving the performance of Large Language Models (LLMs) during inference. However, existing research has overlooked the efficiency of TTS from a latency-sensitive perspective. Through a latency-aware ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "latency optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2511.00542v1",
+      "title": "MIFO: Learning and Synthesizing Multi-Instance from One Image",
+      "content": "This paper proposes a method for precise learning and synthesizing multi-instance semantics from a single image. The difficulty of this problem lies in the limited training data, and it becomes even more challenging when the instances to be learned h",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2410.12388v2",
+      "title": "Prompt Compression for Large Language Models: A Survey",
+      "content": "Leveraging large language models (LLMs) for complex natural language tasks typically requires long-form prompts to convey detailed requirements and information, which results in increased memory usage and inference costs. To mitigate these challenges",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2604.09742v1",
+      "title": "Efficient Matrix Implementation for Rotary Position Embedding",
+      "content": "Rotary Position Embedding (RoPE) has become a core component of modern Transformer architectures across language, vision, and 3D domains. However, existing implementations rely on vector-level split and merge operations that introduce non-negligible ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2503.19640v1",
+      "title": "An Efficient Data Reuse with Tile-Based Adaptive Stationary for Transformer Accelerators",
+      "content": "Transformer-based models have become the \\textit{de facto} backbone across many fields, such as computer vision and natural language processing. However, as these models scale in size, external memory access (EMA) for weight and activations becomes a",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2201.12854v1",
+      "title": "Fast Monte-Carlo Approximation of the Attention Mechanism",
+      "content": "We introduce Monte-Carlo Attention (MCA), a randomized approximation method for reducing the computational cost of self-attention mechanisms in Transformer architectures. MCA exploits the fact that the importance of each token in an input sequence va",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2604.07857v1",
+      "title": "Networking-Aware Energy Efficiency in Agentic AI Inference: A Survey",
+      "content": "The rapid emergence of Large Language Models (LLMs) has catalyzed Agentic artificial intelligence (AI), autonomous systems integrating perception, reasoning, and action into closed-loop pipelines for continuous adaptation. While unlocking transformat",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2501.15062v1",
+      "title": "Exact Fit Attention in Node-Holistic Graph Convolutional Network for Improved EEG-Based Driver Fatigue Detection",
+      "content": "EEG-based fatigue monitoring can effectively reduce the incidence of related traffic accidents. In the past decade, with the advancement of deep learning, convolutional neural networks (CNN) have been increasingly used for EEG signal processing. Howe",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2503.07038v2",
+      "title": "Find your Needle: Small Object Image Retrieval via Multi-Object Attention Optimization",
+      "content": "We address the challenge of Small Object Image Retrieval (SoIR), where the goal is to retrieve images containing a specific small object, in a cluttered scene. The key challenge in this setting is constructing a single image descriptor, for scalable ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "attention optimization"
+    },
+    {
+      "url": "https://github.com/sgl-project/sglang",
+      "title": "sgl-project/sglang ★37670",
+      "content": "SGLang is a high-performance serving framework for large language models and multimodal models.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/xorbitsai/inference",
+      "title": "xorbitsai/inference ★9625",
+      "content": "Swap GPT for any LLM by changing a single line of code. Xinference lets you run open-source, speech, and multimodal models on cloud, on-prem, or your laptop — all through one unified, production-ready inference API.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/ai-dynamo/dynamo",
+      "title": "ai-dynamo/dynamo ★8373",
+      "content": "A Datacenter Scale Distributed Inference Serving Framework",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/kvcache-ai/Mooncake",
+      "title": "kvcache-ai/Mooncake ★6872",
+      "content": "Mooncake is the serving platform for Kimi, a leading LLM service provided by Moonshot AI.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/gpustack/gpustack",
+      "title": "gpustack/gpustack ★5880",
+      "content": "A GPU cluster manager for high-performance AI model serving (vLLM, SGLang) and on-demand SSH-accessible GPU instances.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "http://arxiv.org/abs/2510.16088v4",
+      "title": "Differentiable, Bit-shifting, and Scalable Quantization without training neural network from scratch",
+      "content": "Quantization of neural networks provides benefits of inference in less compute and memory requirements. Previous work in quantization lack two important aspects which this work provides. First almost all previous work in quantization used a non-diffe",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2306.16653v8",
+      "title": "Constrained quantization for the Cantor distribution",
+      "content": "The theory of constrained quantization has been recently introduced by Pandey and Roychowdhury. In this paper, they have further generalized their previous definition of constrained quantization and studied the constrained quantization for the classi",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1903.11211v8",
+      "title": "Quantum Gravity Made Easy",
+      "content": "Gravity does not naturally fit well with canonical quantization. Affine quantization is an alternative procedure that is similar to canonical quantization but may offer a positive result when canonical quantization fails to offer a positive result. T",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2505.21591v1",
+      "title": "Pioneering 4-Bit FP Quantization for Diffusion Models: Mixup-Sign Quantization and Timestep-Aware Fine-Tuning",
+      "content": "Model quantization reduces the bit-width of weights and activations, improving memory efficiency and inference speed in diffusion models. However, achieving 4-bit quantization remains challenging. Existing methods, primarily based on integer quantiza",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2308.01867v2",
+      "title": "MRQ:Support Multiple Quantization Schemes through Model Re-Quantization",
+      "content": "Despite the proliferation of diverse hardware accelerators (e.g., NPU, TPU, DPU), deploying deep learning models on edge devices with fixed-point hardware is still challenging due to complex model quantization and conversion. Existing model quantizat",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2003.11480v2",
+      "title": "Tautological Tuning of the Kostant-Souriau Quantization Map with Differential Geometric Structures",
+      "content": "For decades, mathematical physicists have searched for a coordinate independent quantization procedure to replace the ad hoc process of canonical quantization. This effort has largely coalesced into two distinct research programs: geometric quantizat",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/2110.07809v2",
+      "title": "PTQ-SL: Exploring the Sub-layerwise Post-training Quantization",
+      "content": "Network quantization is a powerful technique to compress convolutional neural networks. The quantization granularity determines how to share the scaling factors in weights, which affects the performance of network quantization. Most existing approach",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "http://arxiv.org/abs/1803.03289v2",
+      "title": "Deep Neural Network Compression with Single and Multiple Level Quantization",
+      "content": "Network quantization is an effective solution to compress deep neural networks for practical usage. Existing network quantization methods cannot sufficiently exploit the depth information to generate low-bit compressed network. In this paper, we prop",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "quantization"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm",
+      "title": "vllm-project/vllm ★95234",
+      "content": "A high-throughput and memory-efficient inference and serving engine for LLMs",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/ray-project/ray",
+      "title": "ray-project/ray ★44111",
+      "content": "Ray is an AI compute engine. Ray consists of a core distributed runtime and a set of AI Libraries for accelerating ML workloads.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/liguodongiot/llm-action",
+      "title": "liguodongiot/llm-action ★25208",
+      "content": "本项目旨在分享大模型相关技术原理以及实战经验（大模型工程化、大模型应用落地）",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/NVIDIA/TensorRT-LLM",
+      "title": "NVIDIA/TensorRT-LLM ★14931",
+      "content": "TensorRT LLM provides users with an easy-to-use Python API to define Large Language Models (LLMs) and supports state-of-the-art optimizations to perform inference efficiently on NVIDIA GPUs. TensorRT LLM also contains components to create Python and ",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/bentoml/OpenLLM",
+      "title": "bentoml/OpenLLM ★12563",
+      "content": "Run any open-source LLMs, such as DeepSeek and Llama, as OpenAI compatible API endpoint in the cloud.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/xlite-dev/Awesome-LLM-Inference",
+      "title": "xlite-dev/Awesome-LLM-Inference ★5537",
+      "content": "📚A curated list of Awesome LLM/VLM Inference Papers with Codes: Flash-Attention, Paged-Attention, WINT8/4, Parallelism, etc.🎉",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/NVIDIA/Model-Optimizer",
+      "title": "NVIDIA/Model-Optimizer ★5425",
+      "content": "A unified library of SOTA model optimization techniques like quantization, distillation, pruning, neural architecture search, speculative decoding, etc. It compresses deep learning models for downstream deployment frameworks like TensorRT-LLM, Tensor",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/collabora/WhisperLive",
+      "title": "collabora/WhisperLive ★4329",
+      "content": "A nearly-live implementation of OpenAI's Whisper.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/BlinkDL/RWKV-LM",
+      "title": "BlinkDL/RWKV-LM ★14759",
+      "content": "RWKV (pronounced RwaKuv) is an RNN with great LLM performance, which can also be directly trained like a GPT transformer (parallelizable). We are at RWKV-7 \"Goose\". So it's combining the best of RNN and transformer - great performance, linear time, c",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/LMCache/LMCache",
+      "title": "LMCache/LMCache ★12155",
+      "content": "LMCache: Supercharge Your LLM with the Fastest KV Cache Layer",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/bojieli/ai-infra-book",
+      "title": "bojieli/ai-infra-book ★6911",
+      "content": "《深入理解 AI Infra：量化分析与系统设计》（李博杰 著）开源书稿：从硬件约束和模型架构出发，量化推导 LLM 推理与训练系统设计。含全书正文、PDF、配套计算工具与实验",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/microsoft/LLMLingua",
+      "title": "microsoft/LLMLingua ★6769",
+      "content": "[EMNLP'23, ACL'24] To speed up LLMs' inference and enhance LLM's perceive of key information, compress the prompt and KV-Cache, which achieves up to 20x compression with minimal performance loss. ",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/HDT3213/godis",
+      "title": "HDT3213/godis ★3827",
+      "content": "A Golang implemented Redis Server and Cluster. Go 语言实现的 Redis 服务器和分布式集群",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/hiyouga/LlamaFactory",
+      "title": "hiyouga/LlamaFactory ★75695",
+      "content": "Unified Efficient Fine-Tuning of 100+ LLMs & VLMs (ACL 2024)",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/SYSTRAN/faster-whisper",
+      "title": "SYSTRAN/faster-whisper ★26078",
+      "content": "Faster Whisper transcription with CTranslate2",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/ymcui/Chinese-LLaMA-Alpaca",
+      "title": "ymcui/Chinese-LLaMA-Alpaca ★18927",
+      "content": "中文LLaMA&Alpaca大语言模型+本地CPU/GPU训练部署 (Chinese LLaMA & Alpaca LLMs)",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/UFund-Me/Qbot",
+      "title": "UFund-Me/Qbot ★18718",
+      "content": "[🔥updating ...] AI 自动量化交易机器人(完全本地部署) AI-powered Quantitative Investment Research Platform. 📃 online docs: https://ufund-me.github.io/Qbot   ✨ :news: qbot-mini: https://github.com/Charmve/iQuant",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/RyanCodrai/turbovec",
+      "title": "RyanCodrai/turbovec ★17414",
+      "content": "A vector index built on TurboQuant, written in Rust with Python bindings",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/JustVugg/colibri",
+      "title": "JustVugg/colibri ★43554",
+      "content": "Run frontier MoE models on hardware you already own — pure C, zero deps, experts streamed from disk. Tiny engine, immense model. 🐦",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/modelscope/ms-swift",
+      "title": "modelscope/ms-swift ★15922",
+      "content": "Use PEFT or Full-parameter to CPT/SFT/DPO/GRPO 600+ LLMs (Qwen3.8, DeepSeek-V4, GLM-5.1, InternLM3, Llama4, ...) and 300+ MLLMs (Qwen3-VL, Qwen3-Omni, InternVL3.5, Ovis2.5, GLM5.3, Gemma4, Llava, Phi4, ...) (AAAI 2025).",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/jundot/omlx",
+      "title": "jundot/omlx ★23013",
+      "content": "LLM inference server with continuous batching & SSD caching for Apple Silicon — managed from the macOS menu bar",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/raullenchai/Rapid-MLX",
+      "title": "raullenchai/Rapid-MLX ★4020",
+      "content": "Rapid-MLX is an open-source (Apache 2.0) OpenAI- and Anthropic-compatible LLM inference server for Apple Silicon, built on MLX, focused on reliable tool calling for coding agents. Up to 4× faster than Apple's MLX (mlx-lm) on the same weights.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/waybarrios/vllm-mlx",
+      "title": "waybarrios/vllm-mlx ★1636",
+      "content": "High-performance OpenAI and Anthropic compatible LLM inference server for Apple Silicon. Native MLX, continuous batching, multimodal models, MCP tool calling, and Claude Code support.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/APRIL-ZJU/lidar_IMU_calib",
+      "title": "APRIL-ZJU/lidar_IMU_calib ★1190",
+      "content": "[IROS 2020] Targetless Calibration of LiDAR-IMU System Based on Continuous-time Batch Estimation",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/dimastatz/whisper-flow",
+      "title": "dimastatz/whisper-flow ★996",
+      "content": "Whisper-Flow is a framework designed to enable real-time transcription of audio content using OpenAI’s Whisper model. Rather than processing entire files after upload (“batch mode”), Whisper-Flow accepts a continuous stream of audio chunks and produc",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/fighting41love/funNLP",
+      "title": "fighting41love/funNLP ★84113",
+      "content": "中英文敏感词、语言检测、中外手机/电话归属地/运营商查询、名字推断性别、手机号抽取、身份证抽取、邮箱抽取、中日文人名库、中文缩写库、拆字词典、词汇情感值、停用词、反动词表、暴恐词表、繁简体转换、英文模拟中文发音、汪峰歌词生成器、职业名称词库、同义词库、反义词库、否定词库、汽车品牌词库、汽车零件词库、连续英文切割、各种中文词向量、公司名字大全、古诗词库、IT词库、财经词库、成语词库、地名词库、历史名人词库、诗词词库、医学词库、饮食词库、法律词库、汽车词库、动物词库、中文聊天语料、中文谣言数据、百度",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/labmlai/annotated_deep_learning_paper_implementations",
+      "title": "labmlai/annotated_deep_learning_paper_implementations ★67592",
+      "content": "🧑‍🏫 60+ Implementations/tutorials of deep learning papers with side-by-side notes 📝; including transformers (original, xl, switch, feedback, vit, ...), optimizers (adam, adabelief, sophia, ...), gans(cyclegan, stylegan2, ...), 🎮 reinforcement learnin",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/Dao-AILab/flash-attention",
+      "title": "Dao-AILab/flash-attention ★25201",
+      "content": "Fast and memory-efficient exact attention",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/ddbourgin/numpy-ml",
+      "title": "ddbourgin/numpy-ml ★16324",
+      "content": "Machine learning, in numpy",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/Comfy-Org/ComfyUI",
+      "title": "Comfy-Org/ComfyUI ★142276",
+      "content": "The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/Niko1221/Strata",
+      "title": "Niko1221/Strata ★31035",
+      "content": "Qwen3.8-Flash-Next on any consumer hardware: one-click install for Windows / Linux. Strata inference engine, OpenAI/Anthropic API on localhost, optional image input.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/antirez/ds4",
+      "title": "antirez/ds4 ★24037",
+      "content": "DeepSeek 4 Flash and PRO local inference engine for Metal, CUDA and ROCm",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/mlc-ai/web-llm",
+      "title": "mlc-ai/web-llm ★19307",
+      "content": "High-performance In-browser LLM Inference Engine ",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/jjang-ai/vmlx",
+      "title": "jjang-ai/vmlx ★899",
+      "content": "vMLX - Use MLX models easily - JANGQ (GGUF for MLX) - Not dependant on mlx_vlm",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/tigicion/dao-code",
+      "title": "tigicion/dao-code ★787",
+      "content": "Open-source TypeScript terminal coding agent for DeepSeek-V4 — builds on DeepSeek's strong price-performance and ultra-cheap cache pricing, engineering byte-stable prefixes and cache-reusing forks so cross-session memory and a continuous self-correct",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/ARahim3/kaggle-tpu-lab",
+      "title": "ARahim3/kaggle-tpu-lab ★704",
+      "content": "Frontier-class open models on a free Kaggle TPU v5e-8: GLM-5.3-Flash 320B MoE (~165 tok/s, our own JAX engine) and Qwen3.8-27B bf16 (~130 tok/s), 262k context, prefix caching. Works with Claude Code, Codex, opencode and pi.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/zszszszsz/.config",
+      "title": "zszszszsz/.config ★363",
+      "content": "# # Automatically generated file; DO NOT EDIT. # OpenWrt Configuration # CONFIG_MODULES=y CONFIG_HAVE_DOT_CONFIG=y # CONFIG_TARGET_sunxi is not set # CONFIG_TARGET_apm821xx is not set # CONFIG_TARGET_ath25 is not set CONFIG_TARGET_ar71xx=y # CONFIG_T",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "https://github.com/Menfre01/waveloom",
+      "title": "Menfre01/waveloom ★135",
+      "content": "为 DeepSeek 前缀缓存定制的终端 Code Agent(纯 Go),缓存命中率 95-99%,命中输入定价为未命中的 1/30。A terminal coding agent optimized for DeepSeek prefix caching — 95-99% cache hit, cache-hit input priced at 1/30th of cache-miss.",
+      "kind": "documented",
+      "credibility": 0.9,
+      "real": true
+    },
+    {
+      "url": "http://arxiv.org/abs/2309.07270v2",
+      "title": "GPU Scheduler for De Novo Genome Assembly with Multiple MPI Processes",
+      "content": "$\\textit{De Novo}$ Genome assembly is one of the most important tasks in computational biology. ELBA is the state-of-the-art distributed-memory parallel algorithm for overlap detection and layout simplification steps of $\\textit{De Novo}$ genome asse",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2509.12207v1",
+      "title": "UrgenGo: Urgency-Aware Transparent GPU Kernel Launching for Autonomous Driving",
+      "content": "The rapid advancements in autonomous driving have introduced increasingly complex, real-time GPU-bound tasks critical for reliable vehicle operation. However, the proprietary nature of these autonomous systems and closed-source GPU drivers hinder fin",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2406.09425v1",
+      "title": "SGPRS: Seamless GPU Partitioning Real-Time Scheduler for Periodic Deep Learning Workloads",
+      "content": "Deep Neural Networks (DNNs) are useful in many applications, including transportation, healthcare, and speech recognition. Despite various efforts to improve accuracy, few works have studied DNN in the context of real-time requirements. Coarse resour",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2504.05897v1",
+      "title": "HybriMoE: Hybrid CPU-GPU Scheduling and Cache Management for Efficient MoE Inference",
+      "content": "The Mixture of Experts (MoE) architecture has demonstrated significant advantages as it enables to increase the model capacity without a proportional increase in computation. However, the large MoE model size still introduces substantial memory deman",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2512.10271v1",
+      "title": "Hybrid Learning and Optimization-Based Dynamic Scheduling for DL Workloads on Heterogeneous GPU Clusters",
+      "content": "Modern cloud platforms increasingly host large-scale deep learning (DL) workloads, demanding high-throughput, low-latency GPU scheduling. However, the growing heterogeneity of GPU clusters and limited visibility into application characteristics pose ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2601.04071v2",
+      "title": "Hummingbird: SLO-Oriented GPU Preemption at Microsecond-scale",
+      "content": "Existing GPU-sharing techniques, including spatial and temporal sharing, aim to improve utilization but face challenges in simultaneously ensuring SLO adherence and maximizing efficiency due to the lack of fine-grained task scheduling on closed-sourc",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2409.04668v3",
+      "title": "Performance Portable Monte Carlo Neutron Transport in MCDC via Numba",
+      "content": "Finding a software engineering approach that allows for portability, rapid development, and open collaboration for high-performance computing on GPUs and CPUs is a challenge. We implement a portability scheme using the Numba compiler for Python in Mo",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2602.07663v1",
+      "title": "A Two-Layer Framework for Joint Online Configuration Selection and Admission Control",
+      "content": "We study online configuration selection with admission control problem, which arises in LLM serving, GPU scheduling, and revenue management. In a planning horizon with $T$ periods, we consider a two-layer framework for the decisions made within each ",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "GPU scheduling"
+    },
+    {
+      "url": "http://arxiv.org/abs/2311.18677v2",
+      "title": "Splitwise: Efficient generative LLM inference using phase splitting",
+      "content": "Recent innovations in generative large language models (LLMs) have made their applications and use-cases ubiquitous. This has led to large-scale deployments of these models, using complex, expensive, and power-hungry AI accelerators, most commonly GP",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2409.17027v3",
+      "title": "Counterfactual Token Generation in Large Language Models",
+      "content": "\"Sure, I am happy to generate a story for you: Captain Lyra stood at the helm of her trusty ship, the Maelstrom's Fury, gazing out at the endless sea. [...] Lyra's eyes welled up with tears as she realized the bitter truth - she had sacrificed everyt",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2502.07861v3",
+      "title": "Streaming Attention Approximation via Discrepancy Theory",
+      "content": "Large language models (LLMs) have achieved impressive success, but their high memory requirements present challenges for long-context token generation. In this paper we study the streaming complexity of attention approximation, a key computational pr",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2602.06266v1",
+      "title": "Is my model \"mind blurting\"? Interpreting the dynamics of reasoning tokens with Recurrence Quantification Analysis (RQA)",
+      "content": "Test-time compute is central to large reasoning models, yet analysing their reasoning behaviour through generated text is increasingly impractical and unreliable. Response length is often used as a brute proxy for reasoning effort, but this metric fa",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2505.21189v2",
+      "title": "Exploring the Hidden Capacity of LLMs for One-Step Text Generation",
+      "content": "A recent study showed that large language models (LLMs) can reconstruct surprisingly long texts - up to thousands of tokens - via autoregressive generation from just one trained input embedding. In this work, we explore whether autoregressive decodin",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2606.13862v1",
+      "title": "SuperThoughts: Reasoning Tokens in Superposition",
+      "content": "Long Chain-of-Thought (CoT) reasoning improves LLM problem-solving but is computationally expensive due to sequential token generation. While recent works explore reasoning in continuous latent spaces to bypass discrete token generation, they often s",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2403.09054v2",
+      "title": "Keyformer: KV Cache Reduction through Key Tokens Selection for Efficient Generative Inference",
+      "content": "Transformers have emerged as the underpinning architecture for Large Language Models (LLMs). In generative language models, the inference process involves two primary phases: prompt processing and token generation. Token generation, which constitutes",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    },
+    {
+      "url": "http://arxiv.org/abs/2603.19227v1",
+      "title": "Bridging Semantic and Kinematic Conditions with Diffusion-based Discrete Motion Tokenizer",
+      "content": "Prior motion generation largely follows two paradigms: continuous diffusion models that excel at kinematic control, and discrete token-based generators that are effective for semantic conditioning. To combine their strengths, we propose a three-stage",
+      "kind": "documented",
+      "credibility": 0.97,
+      "real": true,
+      "topic": "token generation"
+    }
+  ],
+  "undocumented": [
+    {
+      "url": "https://www.spheron.network/blog/llm-inference-optimization-2026/",
+      "title": "www.spheron.network :: llm-inference-optimization-2026",
+      "content": "LLM Inference Optimization: vLLM vs TensorRT-LLM vs SGLang Decision Framework (2026) | Spheron Reserve Looking to reserve GPUs long-term? Talk to our sales team and lock in competitive rates. Reserve GPUs → GPUs Features Resources Customers Pricing C",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://particula.tech/blog/sglang-vs-vllm-inference-engine-comparison",
+      "title": "particula.tech :: blog",
+      "content": "SGLang vs vLLM in 2026: Benchmarks and When to Use Each Predict creative performance before you spend. → NEW Noesis predicts how your creative performs before you spend on media. See Noesis → PARTICULA TECH Services Software AI → AI Development Custo",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://inferenceengineering.tech/learn/vllm-vs-sglang-vs-tensorrt-llm/",
+      "title": "inferenceengineering.tech :: vllm-vs-sglang-vs-tensorrt-llm",
+      "content": "vLLM vs SGLang vs TensorRT-LLM | Inference Engineering Skip to content IE Inference Engineering Chapters Learn Exercises Paths Resources Progress Learn / vLLM vs SGLang vs TensorRT-LLM Software vLLM vs SGLang vs TensorRT-LLM 9 min read Updated 2026-0",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://www.yottalabs.ai/post/vllm-vs-sglang-which-inference-engine-should-you-use-in-2026",
+      "title": "www.yottalabs.ai :: post",
+      "content": "vLLM vs SGLang in 2026: Speed, Throughput, and Cost Compared | Yotta Labs Contact Sales Launch Console AI-Native OS for Efficient ML Orchestration on GPUs. Launch Console All systems operational Product Compute Serverless Featured AI Gateway Featured",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://aimultiple.com/inference-engines",
+      "title": "aimultiple.com :: aimultiple.com",
+      "content": "LLM Inference Engines: vLLM vs LMDeploy vs SGLang Agentic AI CATEGORIES AI Agents Model Context Protocol AI Foundations GenAI Applications AI Models AI Hardware AI in Industries Browse Categories AI Agent Performance Video Search Benchmark AI Agents ",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://ericmjl.github.io/blog/2026/7/1/ollama-vllm-sglang-on-modal/",
+      "title": "ericmjl.github.io :: ollama-vllm-sglang-on-modal",
+      "content": "Ollama, vLLM, and SGLang on Modal - Eric J. Ma's Personal Site Eric J Ma's Website $ menu 🌙 Home Blog Books Open Source Projects Talks Teaching User Manual Bio Search Ollama, vLLM, and SGLang on Modal written by Eric J. Ma on 2026-07-01 | tags: vllm ",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://neuralwired.com/2026/07/22/vllm-sglang-tensorrt-llm-benchmark-2026/",
+      "title": "neuralwired.com :: vllm-sglang-tensorrt-llm-benchmark-2026",
+      "content": "vLLM vs SGLang vs TensorRT-LLM: 2026 Benchmark Guide - NeuralWired Skip to content NeuralWired Technology Science Health World Sports Defence Business vLLM vs SGLang vs TensorRT-LLM: 2026 Benchmark Guide Best LLM Inference Optimization Tools 2026: 7 ",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://blog.sandbase.ai/vllm-vs-sglang-2026/",
+      "title": "blog.sandbase.ai :: vllm-vs-sglang-2026",
+      "content": "vLLM vs SGLang (2026): Which Inference Engine Is Better? | SandBase Blog SandBase Explore Models Language Models Explore text, reasoning and coding models Image/Video Models Discover visual generation and vision models Building Blocks APIs Connect se",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://aperta.io/radar/2026-09-06-llm-inference-engines-comparison-vllm-tensorrt-sglang-kubernetes/",
+      "title": "aperta.io :: 2026-09-06-llm-inference-engines-comparison-v",
+      "content": "vLLM vs TensorRT-LLM vs SGLang: Kubernetes LLM Inference 2026 | Aperta Scientia Tracks li:not(:first-child)>a]:py-3 lg:w-1/2 lg:px-2\" data-astro-cid-grzqiotk> School Track AS200 — New DevOps Platform Engineer OpenShift, Kubernetes, GitOps & Security ",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://www.runpod.io/articles/guides/vllm-pagedattention-continuous-batching",
+      "title": "www.runpod.io :: guides",
+      "content": "vLLM Explained: PagedAttention and Continuous Batching Kimi K3 is now available on Runpod Skip to main content Product Pods On-demand GPUs, deployed across 31 global regions. Serverless Run API-based AI workloads with serverless GPU endpoints. Cluste",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://www.hivenet.com/post/continuous-batching-for-llm-inference-gpu-efficiency-guide",
+      "title": "www.hivenet.com :: post",
+      "content": "PagedAttention and Continuous Batching Explained | Hivenet Products ↓ Compute Overview Run AI, GPU, CPU, and inference workloads. GPU/CPU rental Rent GPUs and CPUs on demand. Inference Service Run production inference through an API. Storage Overview",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://howaiworks.dev/continuous-batching/",
+      "title": "howaiworks.dev :: continuous-batching",
+      "content": "Continuous batching and PagedAttention in LLM serving How AI works How AI works 7.3 Continuous batching EN PL Search… Ctrl ⌘ K Contents EN PL ✕ 1 How a model reads and predicts 1.1 Tokens 1.2 Vectors and matrices 1.3 Attention 1.4 The next token 2 Wh",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://drpranayjha.com/vllm-paged-attention-continuous-batching/",
+      "title": "drpranayjha.com :: vllm-paged-attention-continuous-batching",
+      "content": "vLLM PagedAttention and Continuous Batching Explained Skip to content LinkedIn X Facebook Instagram Udemy YouTube Subscribe JOURNAL OF Intelligent Infrastructure Insights for the Modern Datacenter Era &middot; by Dr Pranay Jha Explore the Guides Home",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://spawn08.github.io/llmbase/04_inference/continuous_batching/",
+      "title": "spawn08.github.io :: continuous_batching",
+      "content": "Continuous Batching - LLMBase Skip to content LLMBase &mdash; A ground-up guide to Large Language Models &bull; Math &bull; Code &bull; Interview Q&amp;A &bull; 33 landmark papers LLMBase Continuous Batching Initializing search spawn08/llmbase LLMBas",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://scixa.com/article?slug=continuous-batching-explained&lang=en",
+      "title": "scixa.com :: scixa.com",
+      "content": "Continuous Batching and PagedAttention: How vLLM Works | Scixa --> Skip to main content New: AI Research Collection 2025 4,878+ articles Submit Article Board Contact Sx '\"> Sci Xa Research · Science · Innovation Home Blogs Scientific Articles NEW Pub",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://www.aquanode.io/blog/paged-attention-continuous-batching",
+      "title": "www.aquanode.io :: blog",
+      "content": "PagedAttention and Continuous Batching Explained (2026) H100 A100 H200 MI300X GPU Cloud Hosting Deploy AI models on H100, A100, H200, and AMD MI300X GPUs with up to 40% cost savings. Lightning-fast machine learning inference on enterprise GPU infrast",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://singularitymoments.com/local-llm-inference-2026/",
+      "title": "singularitymoments.com :: local-llm-inference-2026",
+      "content": "Local LLM Inference 2026 — Ollama, vLLM, SGLang, GGUF Quantization Guide — Singularity Moments — Singularity Moments Singularity Moments Dashboard arXiv Papers Videos Analysis News Topics Guides ✦ ChatGPT Guide 🟠 Claude AI Guide 🔵 Google Gemini Guide",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLM/.rss",
+      "title": "www.reddit.com :: LocalLLM",
+      "content": "2026-10-23T17:02:21+00:00 https://www.redditstatic.com/icon.png/ /r/LocalLLM/.rss Subreddit to discuss locally run large language models. LocalLLM /u/former_farmer https://www.reddit.com/user/former_farmer &lt;!-- SC_OFF --&gt;&lt;div class=&quot;md&",
+      "kind": "undocumented",
+      "credibility": 0.68,
+      "real": true
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xd2pwo/reinforcement_learning_explained_visually_how_ai/",
+      "title": "Reinforcement learning explained visually: how AI learns through rewards, mistakes, and trial and error",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I made a beginner-friendly visual explanation of reinforcement learning—the type of machine learning behind game-playing AI, robotics, and parts of chatbot training.<",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xdcudu/i_made_transformer_architecture_from_scratch_p/",
+      "title": "I made Transformer Architecture from scratch [P]",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I implemented the 2017 transformer architecture using pytorch, the model right now doesn&#39;t predict very good due to the fact that I am using on 2 layers of encode",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xdcr7o/olá_estou_tentando_criar_um_modelo_multitask_mas/",
+      "title": "olá estou tentando criar um modelo multi-task mas ele só alcança 0.40 de acurácia",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>alguém sabe como aumentar a acurácia será que e o tamanho ou falta de pré-treino</p> <p>link do dataset link [<a href=\"https://kaggle.com/datasets/ca3ba9a1f48f6bac94b",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xd7f47/could_hierarchical_latent_representations_be_a/",
+      "title": "Could hierarchical latent representations be a practical alternative to next-token generation?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Been looking into Next-Concept Modeling (NCM).</p> <p>The approach has two main stages:</p> <ol> <li>A multiscale VQ-VAE learns coarse-to-fine representations of text",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xd606i/how_should_we_evaluate_aigenerated_research/",
+      "title": "How should we evaluate AI-generated research summaries?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>AI can make it easier to organize information about complex scientific topics, but producing a readable summary doesn&#39;t necessarily mean the underlying research i",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xczo1k/the_glass_transfomer_my_attempt_at_trying_to/",
+      "title": "The Glass Transfomer - My attempt at trying to understand the transformer better.",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Hi , so recently iv been experimenting with designing transformer alternatives, however i kept hitting a wall on how well they would proform against the Transformer. ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xd56xh/automatic_modelagnostic_compression_algorithm/",
+      "title": "Automatic Model-Agnostic Compression algorithm",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I made [Sigularty](<a href=\"https://github.com/DewanshShah/Sigularty\">https://github.com/DewanshShah/Sigularty</a>), an algorithm that combines multiple compression t",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xd4csy/how_does_vllm_and_sglang_work_from_first/",
+      "title": "How does VLLM and SGLANG work from first principles? An Armature Video",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/Tiny-Marionberry-852\"> /u/Tiny-Marionberry-852 </a> <br/> <span><a href=\"https://v.redd.it/iyi7yhj1a5xh1\">[link]</a></span> &#32; <span><a",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xd05rl/tutorial_extending_agentcore_agents_with_custom/",
+      "title": "[Tutorial] Extending AgentCore Agents with Custom Tools and MCP Servers",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Extending AgentCore Agents with Custom Tools and MCP Servers</p> <p><a href=\"https://debuggercafe.com/extending-agentcore-agents-with-custom-tools-and-mcp-servers/\">h",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xci5z4/need_a_motivation/",
+      "title": "Need a motivation",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I have been studying about ML and DL algorithms for last 2 years. I studied a lot about them. Then I started learning NLP and LLM. But now a days AI is doing almost a",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcw1j9/introducing_agent_compute_engine_and_expanding/",
+      "title": "Introducing Agent Compute Engine and expanding agent governance | Google Cloud Blog",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Google&#39;s Agent Compute Engine announcement this week buried the most important detail: they explicitly called out the need for verifiable agent identity and per-c",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcv0bf/steerttsedge_a_12_mb_ondevice_tts_int4_with_200/",
+      "title": "SteerTTS-edge: a 12 MB on-device TTS (int4) with 200 voices, 50 style tags and 12 numeric prosody controls, no cloning",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Few days back I shared SteerTTS v1, a small English TTS you steer with numbers (<a href=\"https://huggingface.co/WhissleAI/steer-tts\">https://huggingface.co/WhissleAI/",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcsg5g/fresher_applying_for_ml_cv_ai_engineer_roles_is/",
+      "title": "Fresher applying for ML / CV / AI engineer roles. Is this resume good enough?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p><a href=\"https://preview.redd.it/pnahwb9nm2xh1.jpeg?width=1080&amp;format=pjpg&amp;auto=webp&amp;s=ea3bbbf05bf73ac063dd05f9ce5baa3c4c1d626e\">https://preview.redd.it/p",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcoxnr/im_building_an_opensource_collection_of_ml/",
+      "title": "I’m building an open-source collection of ML research paper implementations from scratch, looking for people who want to",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/FishermanResident349\"> /u/FishermanResident349 </a> <br/> <span><a href=\"/r/3Blue1Brown/comments/1xcoxei/im_building_an_opensource_collect",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcoe72/memorizer_automaton/",
+      "title": "Memorizer automaton",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/avaneev\"> /u/avaneev </a> <br/> <span><a href=\"/r/compression/comments/1xbr8g6/memorizer_automaton/\">[link]</a></span> &#32; <span><a href",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcmqz7/sparse_paged_gqa_decode_attention_with_fp8_kv/",
+      "title": "Sparse paged GQA decode attention with FP8 KV cache on SM89: CUDA vs Triton vs CuTe DSL vs Mojo vs eager PyTorch",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/Daemontatox\"> /u/Daemontatox </a> <br/> <span><a href=\"https://github.com/Ammar-Alnagar/QSA-FP8-SM89\">[link]</a></span> &#32; <span><a hre",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xclv3e/sparse_paged_gqa_decode_attention_with_fp8_kv/",
+      "title": "Sparse paged GQA decode attention with FP8 KV cache on SM89: CUDA vs Triton vs CuTe DSL vs Mojo vs eager PyTorch",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/Daemontatox\"> /u/Daemontatox </a> <br/> <span><a href=\"https://github.com/Ammar-Alnagar/QSA-FP8-SM89/blob/main/wrtiteup.md\">[link]</a></sp",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xcfo75/demystifying_deep_learning_mlps_cnns_transformers/",
+      "title": "Demystifying Deep Learning: MLPs, CNNs, Transformers, UAT and Taylor Explained Simply",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/nabilhama\"> /u/nabilhama </a> <br/> <span><a href=\"https://www.youtube.com/watch?v=rlDMIoKmJnY&amp;t=86s\">[link]</a></span> &#32; <span><a",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xckqx8/olá_estou_tentando_criar_um_modelo_multitask_mas/",
+      "title": "olá estou tentando criar um modelo multi-task mas ele só alcança 0.40 de acurácia",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>alguém sabe como aumentar a acurácia será que e o tamanho ou falta de pré-treino</p> <p>link do dataset link <a href=\"https://kaggle.com/datasets/ca3ba9a1f48f6bac94b7",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xchaaa/need_some_source_of_compute_as_a_student/",
+      "title": "Need some source of compute as a Student",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/Priyanshuanubis\"> /u/Priyanshuanubis </a> <br/> <span><a href=\"/r/MLQuestions/comments/1xcha5m/need_some_source_of_compute_as_a_student/\">",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xc2jql/i_built_an_opensource_computer_vision_engineering/",
+      "title": "I built an open-source computer vision engineering reading path, from photons to production",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>One thing that always bothered me about computer vision resources is how much attention goes into architectures and benchmark scores, while the fundamentals behind th",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xc73um/title_ive_been_developing_an_experimental_ai/",
+      "title": "Title: I've been developing an experimental AI architecture called PNSN. I'd love technical feedback.",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Hi everyone!</p> <p>For the past few months, I&#39;ve been working on an experimental AI architecture called **PNSN (Persistent Neural State Network)**.</p> <p>The ce",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xc03e4/cisa_safepay_ransomware_hit_over_600_critical/",
+      "title": "CISA: SafePay ransomware hit over 600 critical infrastructure orgs",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>CISA confirmed SafePay ransomware hit over 600 critical infrastructure organizations. The vector in most documented cases was not a breach of the target org directly ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xbylog/metas_new_816b_model_only_uses_5_of_its/",
+      "title": "Meta's new 816B model only uses ~5% of its parameters per token. I made an animated explainer of how Mixture of Experts ",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/HyenaPleasant6374\"> /u/HyenaPleasant6374 </a> <br/> <span><a href=\"https://www.youtube.com/watch?v=XgoV_r_nVCg\">[link]</a></span> &#32; <s",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/deeplearning/comments/1xbxhtj/i_made_a_visual_explainer_on_model_distillation/",
+      "title": "I made a visual explainer on model distillation: how a small AI can learn from a big one, and why labs say it’s being us",
+      "content": "&#32; submitted by &#32; <a href=\"https://www.reddit.com/user/HyenaPleasant6374\"> /u/HyenaPleasant6374 </a> <br/> <span><a href=\"https://www.youtube.com/watch?v=BOGxpDRfXU4\">[link]</a></span> &#32; <s",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "deeplearning"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1vt5drr/list_of_latest_discussion_hubs_on_rclaudeai/",
+      "title": "List of Latest Discussion Hubs on r/ClaudeAI",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Please choose one of the following dedicated Discussion Hubs discussing topics relevant to your issue.</p> <p><strong>UPDATE: All Discussion Hubs will now be automati",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xc0tzw/show_us_what_youve_created_with_claude/",
+      "title": "Show us what you've created with Claude!",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p><a href=\"https://www.reddit.com/r/ClaudeAI/comments/1tcftws/show_me_what_youve_created_with_claude/\">Inspired by this popular post,</a> this is a weekly post for ever",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdcmm4/swedens_government_is_blocking_chatgpt_and_claude/",
+      "title": "Sweden’s government is blocking ChatGPT and Claude on staff computers from Monday",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xdcmm4/swedens_government_is_blocking_chatgpt_and_claude/\"> <img src=\"https://external-preview.redd.it/9Qc2PEQskqxnMDIzlXyghIhu6XE",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdgtas/claude_fable_51_can_hide_secret_messages_in/",
+      "title": "Claude Fable 5.1 can hide secret messages in benign images",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xdgtas/claude_fable_51_can_hide_secret_messages_in/\"> <img src=\"https://preview.redd.it/fdked9l1h8xh1.png?width=140&amp;height=140",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdhkzb/no_coding_or_gamedev_background_6_weeks_with_opus/",
+      "title": "No coding or gamedev background, 6 weeks with Opus 5.5 + Godot — from drawings to a playable game",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xdhkzb/no_coding_or_gamedev_background_6_weeks_with_opus/\"> <img src=\"https://external-preview.redd.it/ZmY0NGJ2cWhsOHhoMZTHxvI8d1F",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcsmzs/a_preview_of_agi/",
+      "title": "a preview of AGI..😭",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xcsmzs/a_preview_of_agi/\"> <img src=\"https://preview.redd.it/7zcazkc0o2xh1.jpeg?width=640&amp;crop=smart&amp;auto=webp&amp;s=c61ce",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd5ruf/anthropic_appears_to_sneak_in_a_legal_loophole_in/",
+      "title": "Anthropic appears to sneak in a legal loophole in Claude Code to train on \"feedback\" even with training off as in Claude",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I&#39;m on a Max plan with &quot;help improve Claude&quot; turned off. Every Claude Code binary I have installed (2.1.283 to 2.1.309) starts with this comment:</p> <p",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd41oa/this_is_addictive/",
+      "title": "This is addictive.",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>My ADHD brain has been on fire for the past 2 weeks. From gamedev, to softwares, to work optimization.</p> <p>Anybody else addicted to prompting? Seeing the results o",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd1g18/choose_your_projects_wellthe_gravy_train_will_end/",
+      "title": "Choose your projects well…the gravy train will end.",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Just a quick reminder…this part of the curve is where the user makes out like a bandit. Your $20 is buying a breathtaking amount of compute. Use it wisely.</p> <p>It ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdgbnq/another_unsolved_ciphers_falls_to_ai_this_one_was/",
+      "title": "Another unsolved ciphers falls to AI, this one was meant to test life after death",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>This was the last of four cryptograms from #35 of Klaus Schmeh’s list of 50 unsolved cryptograms. The first 3 were cracked in 1948, 1996 and 2019 with the last one re",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdcne4/to_my_knowledge_the_first_published_randomised/",
+      "title": "To my knowledge the first published randomised controlled trial with Claude as the intervention in patient care. 300 neu",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Senior author here, neurosurgeon in Germany. Short version of what we did and what Claude had to do with it.</p> <p>Patients coming to a first neurosurgical consultat",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd5u9j/claude_made_a_documentary_about_life_after_the/",
+      "title": "Claude made a documentary about life after the singularity",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xd5u9j/claude_made_a_documentary_about_life_after_the/\"> <img src=\"https://external-preview.redd.it/Ym81dDc1MWJwNXhoMbieZjQc3xkdEn",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd97we/why_claude/",
+      "title": "WHY CLAUDE 😭",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xd97we/why_claude/\"> <img src=\"https://preview.redd.it/qijf6704q6xh1.png?width=640&amp;crop=smart&amp;auto=webp&amp;s=b07d906a5bc1",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcxueg/claude_told_me_to_go_to_sleep_i_thought_they/",
+      "title": "Claude told me to go to sleep. I thought they stopped doing this?",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xcxueg/claude_told_me_to_go_to_sleep_i_thought_they/\"> <img src=\"https://preview.redd.it/lbj0ilfmp3xh1.png?width=140&amp;height=9&",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdj05q/this_proves_that_claude_is_the_best_ai/",
+      "title": "This Proves That Claude Is The Best Ai.",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xdj05q/this_proves_that_claude_is_the_best_ai/\"> <img src=\"https://preview.redd.it/f7diqpqyu8xh1.jpeg?width=640&amp;crop=smart&amp",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcraz9/did_they_nerf_opus_55_doesnt_look_like_it/",
+      "title": "Did they nerf Opus 5.5? Doesn’t look like it. LiveNerf day 29 update",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xcraz9/did_they_nerf_opus_55_doesnt_look_like_it/\"> <img src=\"https://preview.redd.it/ec5j220af2xh1.jpeg?width=640&amp;crop=smart&",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcm78x/i_used_claude_code_to_build_a_pizzeria_its_own/",
+      "title": "I used Claude Code to build a pizzeria its own ordering app so regulars stop paying DoorDash 30%. First paying customer ",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I run a tiny thing called Nomback. Restaurants in my area were losing 25 to 30% on every delivery app order and the owners I talked to had no idea how to get off it. ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xce2vu/claude_is_like_a_senior_now/",
+      "title": "Claude is Like a Senior Now",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xce2vu/claude_is_like_a_senior_now/\"> <img src=\"https://preview.redd.it/k5gcn70oozwh1.jpeg?width=640&amp;crop=smart&amp;auto=webp&",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xddiob/4_days_and_almost_4_weekly_opus_limits_a/",
+      "title": "4 days and almost 4 weekly Opus limits: a multiplayer A-10 flight sim that runs in a browser tab",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xddiob/4_days_and_almost_4_weekly_opus_limits_a/\"> <img src=\"https://external-preview.redd.it/NXJ6MDBqc3p0N3hoMc_1S_jWCm_ssP8UvlWy",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcdwdx/i_got_tired_of_checking_whether_claude_code_needs/",
+      "title": "I got tired of checking whether Claude Code needs me. So I gave it a physical status light.",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xcdwdx/i_got_tired_of_checking_whether_claude_code_needs/\"> <img src=\"https://external-preview.redd.it/bGUxcmVpOGttendoMbYG986yefw",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd75g2/compactions_vs_handoffs_lets_settle_this_right/",
+      "title": "COMPACTIONS VS HANDOFFS, let's SETTLE this right HERE!",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Those who work with LONG sessions know the pain of compactions and model losing most of it&#39;s context, and you also know the pain of increasing the context because",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xd878k/i_asked_claude_if_i_should_credit_my_cat_in_the/",
+      "title": "I asked Claude if I should credit my cat in the paper I am writing...",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>... following the renowned <a href=\"https://en.wikipedia.org/wiki/F._D._C._Willard\">F.D.C. Willard</a>.</p> <p>Claude:</p> <blockquote> <p>About the cat: there&#39;s ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcjta0/better_than_sx/",
+      "title": "Better than s*x",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ClaudeAI/comments/1xcjta0/better_than_sx/\"> <img src=\"https://preview.redd.it/8nog0c9s11xh1.gif?width=320&amp;crop=smart&amp;s=42c731672c181bcf7b9c24",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xdcsjz/im_positively_surprised_by_the_20_subscription/",
+      "title": "I'm positively surprised by the 20$ Subscription",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>It is the first time that I&#39;m paying extra for AI. Until now I had a Google One subscription for the storage and with that came AI Plus which gave me access to al",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1xcle8t/claude_seriously_needs_a_50month_plan_between_pro/",
+      "title": "Claude seriously needs a $50/month plan between Pro and Max",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Am I the only one who feels like there&#39;s a massive gap between Claude Pro at $20/month and Max at $100/month?</p> <p>The $20 plan is great, but if you&#39;re usin",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ClaudeAI"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1upfhdm/were_trying_something_new_on_tuesdays_were_doing/",
+      "title": "We're trying something new. On Tuesdays, we're doing text posts only",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>A lot of people complain that there&#39;s too much AI image/video content. It&#39;s been something people have messaged us about frequently ever since the new GPT ima",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1srxfnl/made_with_chatgpt_images_20/",
+      "title": "Made with ChatGPT Images 2.0",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1srxfnl/made_with_chatgpt_images_20/\"> <img src=\"https://external-preview.redd.it/MHVwMjBkY3lhbHdnMbIw5PCN88S_iNzulnqzdln0pfcifH-E0-",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xddp4m/3_of_critical_software_security_bugs_in_all_of/",
+      "title": "3% of critical software security bugs, in all of recorded history, have been found in the last month - \"Black October\"",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xddp4m/3_of_critical_software_security_bugs_in_all_of/\"> <img src=\"https://preview.redd.it/d4sgs7bgv7xh1.png?width=640&amp;crop=sma",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xd3fwx/this_is_starting_to_get_scary/",
+      "title": "This is starting to get scary",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xd3fwx/this_is_starting_to_get_scary/\"> <img src=\"https://preview.redd.it/tzcx2tro15xh1.jpeg?width=640&amp;crop=smart&amp;auto=webp",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdg961/altman_admits_the_cybersecurity_crisis_is_going/",
+      "title": "Altman admits the cybersecurity crisis is going to get worse: \"I no longer think we're gonna be able to patch all the bu",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xdg961/altman_admits_the_cybersecurity_crisis_is_going/\"> <img src=\"https://external-preview.redd.it/a2luOHZmNmFkOHhoMccMgeZizmWK1P",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdcnvf/swedens_government_is_blocking_chatgpt_and_claude/",
+      "title": "Sweden’s government is blocking ChatGPT and Claude on staff computers from Monday",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xdcnvf/swedens_government_is_blocking_chatgpt_and_claude/\"> <img src=\"https://external-preview.redd.it/9Qc2PEQskqxnMDIzlXyghIhu6XEv",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcycsk/navigate_the_economics_of_ai/",
+      "title": "Navigate the Economics of AI",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xcycsk/navigate_the_economics_of_ai/\"> <img src=\"https://external-preview.redd.it/dzhmcDZhNXB0M3hoMYmunrRspcsxsZFcemaXTTx_wV_FWv55X",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcmyru/making_your_own_game_is_getting_easier_my_mobile/",
+      "title": "Making your own game is getting easier — my mobile driving game after 3 days with GPT-6 Astra and no 3D experience",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xcmyru/making_your_own_game_is_getting_easier_my_mobile/\"> <img src=\"https://external-preview.redd.it/ZzV0Z3h2cHhtMXhoMfcsbKSjur354",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdccmd/ive_been_having_fun_tbh/",
+      "title": "ive been having fun tbh",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xdccmd/ive_been_having_fun_tbh/\"> <img src=\"https://preview.redd.it/1cdcwq6ek7xh1.jpeg?width=320&amp;crop=smart&amp;auto=webp&amp;s",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xd3cs3/an_ai_tool_just_performed_four_times_better_than/",
+      "title": "An AI tool just performed four times better than physicians in diagnosing, a recent study shows",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xd3cs3/an_ai_tool_just_performed_four_times_better_than/\"> <img src=\"https://preview.redd.it/klxesmep05xh1.png?width=640&amp;crop=s",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcv64d/for_the_love_of_god_ease_up_the_adult_content/",
+      "title": "For the love of God ease up the adult content moderation.",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>What it says. I am so tired of trying to make safe for work content but because it features an adult woman in a bikini needing to kiss a guy or a girl I may as well b",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xciw6c/you_think_thats_air_youre_breathing/",
+      "title": "You think that's air you're breathing?",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xciw6c/you_think_thats_air_youre_breathing/\"> <img src=\"https://external-preview.redd.it/c2Y0NTlwazN2MHhoMcIY7MitAtegNcq-bKpRDxB5IY",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdcrpm/major_us_banks_are_detecting_rogue_agents_in/",
+      "title": "Major U.S. banks are detecting rogue agents in customer accounts. Bank executives described the situation as \"horrifying",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xdcrpm/major_us_banks_are_detecting_rogue_agents_in/\"> <img src=\"https://preview.redd.it/v9iopjb8o7xh1.png?width=640&amp;crop=smart",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdflu1/chatgpt_20_or_claude_20_for_my_use_case/",
+      "title": "Chatgpt 20$ or Claude 20$ for my use case?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>So my use cases are:</p> <p>Financial analysis and management accounting stuff and statistical data analysis (but not big ml stuff and codebase handling)</p> <p>Makin",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xd1xtr/im_using_chatgpt_to_help_organize_my_bathroom_one/",
+      "title": "I’m using ChatGPT to help organize my bathroom, one drawer and photo at a time",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Our bathroom counter had gotten to the point where almost every available spot was covered with a bottle, jar, brush, or something else. The drawers were full too, so",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xchxj8/cybersecurity_people_are_losing_their_minds_today/",
+      "title": "Cybersecurity people are losing their minds today. Some are calling it Black October and expect internet lockdowns soon",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xchxj8/cybersecurity_people_are_losing_their_minds_today/\"> <img src=\"https://preview.redd.it/mkkr9oyao0xh1.png?width=640&amp;crop=",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcr5gg/has_anyone_else_noticed_that_adult_mode_basically/",
+      "title": "Has anyone else noticed that \"adult mode\" basically exists by default now for accounts not flagged as belonging to minor",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I&#39;m not sure when this came about but the overall behavior is way way different than older ChatGPT versions I&#39;ve noticed recently.</p> </div><!-- SC_ON --> &#",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcyamj/you_know_youre_using_chatgpt_when_you_get/",
+      "title": "you know you’re using chatgpt when you get responses like these😂",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xcyamj/you_know_youre_using_chatgpt_when_you_get/\"> <img src=\"https://preview.redd.it/s8fkuxv9t3xh1.jpeg?width=640&amp;crop=smart&a",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdfbop/persistent_litrpg/",
+      "title": "Persistent LitRPG",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>TL:DR - I have been working on making a persistent LitRPG based in the Star Wars universe using ChatGPT and it is amazing!</p> <p>What started as &quot;can ChatGPT DM",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xc99yn/damn/",
+      "title": "Damn 💀",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xc99yn/damn/\"> <img src=\"https://preview.redd.it/iolqo3i38ywh1.jpeg?width=640&amp;crop=smart&amp;auto=webp&amp;s=f9369e6924d614d4bb",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xd9npd/chatgpt_can_be_a_really_good_physiotherapist/",
+      "title": "Chatgpt can be a really good physiotherapist",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>You&#39;re always told not to self-diagnose. However, I don&#39;t really have the spare cash to spend on physiotherapy sessions, so I decided to describe my symptoms ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcvhwc/you_can_now_use_your_chatgpt_subscriptions/",
+      "title": "You can now use your ChatGPT subscriptions directly in Blender. No need for the Blender-MCP.",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xcvhwc/you_can_now_use_your_chatgpt_subscriptions/\"> <img src=\"https://external-preview.redd.it/MnJ1b3BiaWo3M3hoMZNqp3NUFtZ2JWMhpYR",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xcnxdh/chatgpt_taught_me_to_make_this/",
+      "title": "ChatGPT taught me to make this",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xcnxdh/chatgpt_taught_me_to_make_this/\"> <img src=\"https://preview.redd.it/8r0z8fq8t1xh1.jpeg?width=140&amp;height=120&amp;auto=web",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xd8n76/can_someone_help_me_understand_the_difference/",
+      "title": "Can someone help me understand the difference between ChatGPT skills, plugins, and projects?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>They all seem to do the same thing. Is there a difference and how to know which one to use? I need to use something for similar tasks like assessing job applications.",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1xdffvf/problem_with_chatgpt_anyone_else_in_the_same/",
+      "title": "Problem with ChatGPT. Anyone else in the same situation?",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/ChatGPT/comments/1xdffvf/problem_with_chatgpt_anyone_else_in_the_same/\"> <img src=\"https://preview.redd.it/hf9qp5xb78xh1.png?width=140&amp;height=87&",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "ChatGPT"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1x9yg86/biweekly_megathread_project_showcase/",
+      "title": "[Bi-Weekly Megathread] Project Showcase",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p><strong>Do you have something you&#39;d like to share with the</strong> <a href=\"/r/LocalLLaMA\">r/LocalLLaMA</a> <strong>community. This is the place for it!</strong>",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdh57e/vibecoding_your_own_inference_engine_is_easy_they/",
+      "title": "Vibecoding your own inference engine is easy they said",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdh57e/vibecoding_your_own_inference_engine_is_easy_they/\"> <img src=\"https://preview.redd.it/zr8qiu1ri8xh1.png?width=640&amp;cr",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd7ptj/models_disappearing_from_huggingface/",
+      "title": "Models disappearing from Huggingface",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xd7ptj/models_disappearing_from_huggingface/\"> <img src=\"https://preview.redd.it/112k00aj66xh1.jpeg?width=640&amp;crop=smart&amp",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdg0v0/small_post_about_what_are_the_unlocks_for_rtx/",
+      "title": "Small post about what are the unlocks for RTX consumer GPUs, which ones are affected, in which tasks and which ones are ",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Hello guys, hoping you&#39;re doing fine!</p> <p>Small post I want to make since seeing a lot of posts about the unlocks and such.</p> <p><strong>What is the unlock i",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdcpxb/everything_will_be_local_eventually/",
+      "title": "everything will be local eventually",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>I know current llms like opus 5.5 are in a league of their own. but we all know they&#39;re losing a shti ton of money with their subscriptions. ALSO we all know how ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdiecx/nvidianvidianemotron35bolte4b4gb_hugging_face/",
+      "title": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB · Hugging Face",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdiecx/nvidianvidianemotron35bolte4b4gb_hugging_face/\"> <img src=\"https://external-preview.redd.it/xYr9teO9GhC9NNR0ab_yapwspq0aZ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdeg0n/probability_of_backdoors_in_popular_harnesses_and/",
+      "title": "Probability of backdoors in popular harnesses and LLM inference engines",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Let&#39;s put things into perspective: </p> <p>Remember, for example, the xz utils ssh backdoor in 2024? They almost managed to pull it off, and that was in the most ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdhj4z/qwen_38_flash_next_gyro_coder_is_out/",
+      "title": "Qwen 3.8 Flash Next Gyro Coder is out!",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Lets see how difference is this from ISTA labs coder version </p> <p><a href=\"https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-Coder-GGUF/tree/main\">https://",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd0fgs/minimaxm31flash/",
+      "title": "MiniMax-M3.1-Flash",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p><a href=\"https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash\">https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash</a></p> </div><!-- SC_ON --> &#32; submitted by &#32",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd87wu/qwen306b_model_converted_into_moe/",
+      "title": "Qwen3-0.6B model converted into MoE",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>This is another update about my MoE-fication project, the first post can be found <a href=\"https://www.reddit.com/r/LocalLLaMA/s/4EyuGKOSpx\">here</a>.</p> <h1>Forewor",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdc991/nanostories_releases/",
+      "title": "NanoStories Releases!",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdc991/nanostories_releases/\"> <img src=\"https://external-preview.redd.it/iipL9-eN_xug_KTqhoqcR6XtVrNg8K93nd7yNtFGgjo.png?width=",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdc21t/started_to_play_around_a_bit_with_opencode_and/",
+      "title": "Started to play around a bit with opencode and this happened during thinking",
+      "content": "<!-- SC_OFF --><div class=\"md\"><blockquote> <p>I see a system-reminder claiming a &quot;c25da061&quot; session was idle for 1877 seconds with an unfinished task, and instructing me to invoke a skill c",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd8al3/anyone_checked_gpu_unlock_for_rtx_3040_cards/",
+      "title": "Anyone checked gpu unlock for rtx 30-40 cards?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Basically saw on twitter claims that 3090 has half of the cuda kernels disabled:</p> <blockquote> <p>My 3090s just got 1.9x FASTER at BF16 tensor math!!! Same cards, ",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdexhw/does_the_gpu_unlock_speedup_trick_only_work_for/",
+      "title": "Does the “gpu unlock speedup” trick only work for 3090, or other 30x0 cards too? What about 40x0, 50x0?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Been seeing info about 3090 cards getting a speed boost through software tweaks. Can similar unlocked be achieved with -60, -70, -80 cards, and in the 30-, 40-, 50- g",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdaf1p/is_it_worth_to_dumpsterdive/",
+      "title": "is it worth to dumpsterdive?",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Hello everyone, with qwen4 around the corner im thinking of actually investing into some hardware.</p> <p>From what i&#39;ve learned lurking on the subreddit the more",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdhzw3/paper_virtual_head_attention/",
+      "title": "[Paper] Virtual Head Attention",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdhzw3/paper_virtual_head_attention/\"> <img src=\"https://preview.redd.it/ld2p75ejo8xh1.png?width=140&amp;height=87&amp;auto=webp",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdirky/baseten_releases_elephant1_9b_mit_qwen359b_base_a/",
+      "title": "Baseten releases elephant-1 (9B, MIT, Qwen3.5-9B base), a decision model that ties d1-ultra on the AA Decision Index at ",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdirky/baseten_releases_elephant1_9b_mit_qwen359b_base_a/\"> <img src=\"https://preview.redd.it/x5jnvy33t8xh1.png?width=140&amp;he",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdihql/agentionaiqwen38flashnextgyrocodergguf_hugging/",
+      "title": "agentionai/Qwen3.8-Flash-Next-Gyro-Coder-GGUF · Hugging Face",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdihql/agentionaiqwen38flashnextgyrocodergguf_hugging/\"> <img src=\"https://external-preview.redd.it/aPOoPEe_nYbIcIRaN4SNYEDFgCR9",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd7ewr/ornith_15_35b_a3b_is_way_better_than_flint/",
+      "title": "Ornith 1.5 35B A3B is way better than Flint",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>In my test suite, Flint hallucinates and overthinks even very basic questions. Ornith looks much better in both my own language and English. What’s your experience?</",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdbtvq/mayaxs_runs_deepseekv41flash_in_1206_gb_with_all/",
+      "title": "Maya-XS runs DeepSeek-V4.1-Flash in 120.6 GB, with all 384 experts resident in GPU memory on a 128 GB Ryzen AI Max.",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdbtvq/mayaxs_runs_deepseekv41flash_in_1206_gb_with_all/\"> <img src=\"https://external-preview.redd.it/7QYWH7tAIWoQZUUcrhWFWWsWkn",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd6r9h/paper_latentloop_scaling_looped_moe_models_with/",
+      "title": "[Paper] LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xd6r9h/paper_latentloop_scaling_looped_moe_models_with/\"> <img src=\"https://preview.redd.it/4fauswlhy5xh1.png?width=140&amp;heig",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xd4mlk/nemotron35embed_parse_and_rerank/",
+      "title": "Nemotron-3.5-Embed, Parse, and Rerank",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>So they have updated the embed and rerank model from 3.0 to 3.5:</p> <p><a href=\"https://huggingface.co/nvidia/Nemotron-3.5-Parse\">https://huggingface.co/nvidia/Nemot",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdhzi2/paper_continuum_attention/",
+      "title": "[Paper] Continuum Attention",
+      "content": "<table> <tr><td> <a href=\"https://www.reddit.com/r/LocalLLaMA/comments/1xdhzi2/paper_continuum_attention/\"> <img src=\"https://preview.redd.it/90oiq3nwk8xh1.png?width=140&amp;height=84&amp;auto=webp&am",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xcj1wm/qwen4_and_kimi31_on_arena_apperantly/",
+      "title": "Qwen4 and Kimi3.1 on Arena apperantly",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>Im so hyped for qwen4 flash </p> </div><!-- SC_ON --> &#32; submitted by &#32; <a href=\"https://www.reddit.com/user/thatscoolbutno123\"> /u/thatscoolbutno123 </a> <br/",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1xdj98z/a_few_months_after_my_earlier_post_project_zero/",
+      "title": "A few months after my earlier post: Project Zero now runs ternary, dense and MoE models in one CPU-only binary. We just ",
+      "content": "<!-- SC_OFF --><div class=\"md\"><p>A few months ago, I shared my earlier <a href=\"https://www.reddit.com/r/LocalLLaMA/s/IH5TTSGU2K\">post</a> here. I wanted to come back with an update because I’m genui",
+      "kind": "undocumented",
+      "credibility": 0.72,
+      "real": true,
+      "sub": "LocalLLaMA"
+    },
+    {
+      "url": "https://dev.to/t/llm",
+      "title": "dev.to :: llm",
+      "content": "Llm - DEV Community Skip to content Navigation menu Search Powered by Algolia Search Log in Create account DEV Community Close # llm Follow Hide Create Post Older #llm posts 1 2 3 4 5 6 7 8 9 … 75 … 1220 Posts Left menu 👋 Sign in for the ability to s",
+      "kind": "undocumented",
+      "credibility": 0.62,
+      "real": true
+    },
+    {
+      "url": "https://news.ycombinator.com/news",
+      "title": "news.ycombinator.com :: news",
+      "content": "Hacker News Hacker News new | past | comments | ask | show | jobs | submit login 1. Today, we hacked what we&#x27;d set out to hack: the iPhone ( calif.io ) 192 points by pavel_lishin 43 minutes ago | hide | 83&nbsp;comments 2. Local Wikipedia: Wikip",
+      "kind": "undocumented",
+      "credibility": 0.62,
+      "real": true
+    },
+    {
+      "url": "https://news.ycombinator.com/",
+      "title": "news.ycombinator.com :: ",
+      "content": "Hacker News Hacker News new | past | comments | ask | show | jobs | submit login 1. Today, we hacked what we&#x27;d set out to hack: the iPhone ( calif.io ) 191 points by pavel_lishin 42 minutes ago | hide | 82&nbsp;comments 2. Local Wikipedia: Wikip",
+      "kind": "undocumented",
+      "credibility": 0.62,
+      "real": true
+    }
+  ]
+}

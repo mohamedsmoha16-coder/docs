@@ -1,0 +1,14 @@
+{
+  "upstream": "nidhinjs/prompt-master",
+  "license": "MIT",
+  "source_url": "https://cdn.jsdelivr.net/gh/nidhinjs/prompt-master@main/SKILL.md",
+  "sha256": "36e68cdcd62c38b2f99c2538c83fefb8c8837ea9b7eed75297fe76e45c452e75",
+  "header_version": "1.8.2",
+  "readme_top_version": "1.8.0",
+  "git_tags": 0,
+  "upstream_commit_seen": "49b3a72469b1e7287d66387004ccfcca90e5968a",
+  "upstream_commit_date": "2026-10-22",
+  "compiled_into": "allera/prompt-master/MERGED_RULES.md",
+  "compiled_on": "2026-11-29",
+  "pin_rule": "المرجع الحقيقي هو SHA-256 لملف SKILL.md، لأن الإصدار المكتوب متضارب والمستودع بلا وسوم (tags)."
+}
