@@ -13,11 +13,19 @@ redirect_from:
   - /developers/apps/authenticating-with-github-apps
   - /developers/apps/building-github-apps/authenticating-with-github-apps
   - /apps/creating-github-apps/authenticating-with-a-github-app/authenticating-with-github-apps
+category:
+  - Authenticate with a GitHub App
 ---
 
 ## Authentication as a {% data variables.product.prodname_github_app %}
 
-To authenticate as itself, your app will use a JSON Web Token (JWT). Your app should authenticate as itself when it needs to generate an installation access token. An installation access token is required to authenticate as an app installation. Your app should also authenticate as itself when it needs to make API requests to manage resources related to the app. For example, when it needs to list the accounts where it is installed. For more information, see [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app) and [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-json-web-token-jwt-for-a-github-app).
+To authenticate as itself, your app will use a JSON Web Token (JWT). Your app must authenticate as itself to generate an installation access token, which is required to authenticate as an app _installation_ and make API requests allowed by the app's permissions. Your app can also authenticate as itself when it needs to make API requests to manage resources related to the app, such as listing the accounts where it is installed.
+
+{% ifversion github-app-workload-federation %}
+Usually, you generate the JWT by signing it with the app's private key. Alternatively, with workload federation, an issuer that the app trusts can use its OIDC token as the JWT without a private key. {% data reusables.apps.workload-federation-requirements %}
+{% endif %}
+
+For instructions, see [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app).
 
 ## Authentication as an app installation
 
@@ -25,4 +33,4 @@ To authenticate as an installation, your app will use an installation access tok
 
 ## Authentication on behalf of a user
 
-To authenticate on behalf of a user, your app will use a user access token. Your app should authenticate on behalf of a user when you want to attribute app activity to a user. Similar to authenticating as an app installation, your app can access resources that are owned by the user or organization that installed the app. Authenticating on behalf of a user is ideal when you want to ensure that your app only takes actions that could be performed by a specific user. For more information, see [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/identifying-and-authorizing-users-for-github-apps) and [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).
+To authenticate on behalf of a user, your app will use a user access token. Your app should authenticate on behalf of a user when you want to attribute app activity to a user. Similar to authenticating as an app installation, your app can access resources that are owned by the user or organization that installed the app. Authenticating on behalf of a user is ideal when you want to ensure that your app only takes actions that could be performed by a specific user. For more information, see [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-with-a-github-app-on-behalf-of-a-user) and [AUTOTITLE](/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app).
