@@ -2,9 +2,11 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
+import { TableCard } from "@/components/home/table-card";
 import { Button, Card, Header, HeroCard, Loading, Notice, QrCode, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { DayPasses, PriceList } from "@/components/home/day-passes";
 import { SessionHero } from "@/components/home/session-hero";
+import { WifiCard } from "@/components/home/wifi-card";
 import { StartPicker } from "@/components/home/start-picker";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -48,7 +50,6 @@ export default function HomeScreen() {
           <Row><Text style={{ color: c.copperLight, fontSize: 13, fontWeight: "800" }}>{status}</Text></Row>
           <Button label={t("signIn")} icon="log-in-outline" onPress={() => void account.signIn()} loading={account.loading} />
         </HeroCard>
-        {account.signInError ? <Notice text={t("loginUnavailable")} tone="warning" /> : null}
         {catalog.error ? <Notice text={err(catalog.error)} tone="error" action={t("retry")} onAction={() => void catalog.refetch()} /> : null}
         {spaces.length ? <PriceList spaces={spaces} /> : catalog.isLoading ? <Loading text={t("loading")} /> : null}
       </Screen>
@@ -62,7 +63,11 @@ export default function HomeScreen() {
       {flash ? <Notice text={flash.text} tone={flash.tone} /> : null}
       {dash.error ? <Notice text={err(dash.error)} tone="error" action={t("retry")} onAction={() => void dash.refetch()} /> : null}
       {!me ? <Loading text={t("loading")} /> : me.session ? (
-        <SessionHero session={me.session} spaceName={spaceName(me.session.spaceCode)} ending={close.isPending} onEnd={() => close.mutate()} />
+        <>
+          <SessionHero session={me.session} spaceName={spaceName(me.session.spaceCode)} ending={close.isPending} onEnd={() => close.mutate()} />
+          {spaces.find((s) => s.code === me.session!.spaceCode)?.kind === "floor" ? <TableCard tableNo={me.session.tableNo ?? null} onError={(e) => show(err(e), "error")} /> : null}
+          {me.wifi ? <WifiCard wifi={me.wifi} /> : null}
+        </>
       ) : (
         <StartPicker spaces={spaces} priceType={me.priceType} open={catalog.data?.openNow ?? false} statusText={status} busyCode={busyCode}
           onStart={(code) => { setBusyCode(code); open.mutate({ spaceCode: code }); }} />

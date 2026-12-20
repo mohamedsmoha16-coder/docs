@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { Badge, Button, Card, Chip, EmptyState, Header, HeroCard, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
+import { Badge, Button, Card, Chip, EmptyState, Field, Header, HeroCard, Notice, Row, Screen, SectionTitle, useFlash, useT } from "@/components/dske";
 import { CustomerSearch, LiveFloor } from "@/components/staff/floor";
+import { PasswordReset } from "@/components/staff/password-reset";
 import { Scanner } from "@/components/staff/scanner";
 import { useColors } from "@/hooks/use-colors";
 import { trpc } from "@/lib/trpc";
@@ -18,6 +19,7 @@ export default function CustomersScreen() {
   const [code, setCode] = useState<string | null>(null);
   const [space, setSpace] = useState("floor1");
   const [override, setOverride] = useState(false);
+  const [table, setTable] = useState("");
   const utils = trpc.useUtils();
   const allSpaces = useCatalog().data?.spaces ?? [];
   const spaces = allSpaces.filter((s) => s.kind !== "classroom");
@@ -57,6 +59,7 @@ export default function CustomersScreen() {
           {p.studentStatus === "verified"
             ? <Button label={t("removeStudent")} variant="onBrand" size="md" icon="close-circle-outline" loading={setStudent.isPending} onPress={() => setStudent.mutate({ checkinId: p.checkinId, verified: false })} />
             : <Button label={t("verifyStudent")} variant="onBrand" size="md" icon="school-outline" loading={setStudent.isPending} onPress={() => setStudent.mutate({ checkinId: p.checkinId, verified: true })} />}
+          <PasswordReset checkinId={p.checkinId} phone={p.phone} />
           {p.session ? (
             <Button label={t("endFor")} icon="stop-circle-outline" loading={closeFor.isPending} onPress={() => closeFor.mutate({ checkinId: p.checkinId })} />
           ) : (
@@ -65,7 +68,8 @@ export default function CustomersScreen() {
                 {spaces.map((s) => <Chip key={s.code} label={lang === "ar" ? s.nameAr : s.nameEn} selected={space === s.code} onPress={() => setSpace(s.code)} />)}
               </Row>
               {isAdmin ? <Chip label={t("overrideHours")} selected={override} icon={override ? "lock-open-outline" : "lock-closed-outline"} onPress={() => setOverride((v) => !v)} /> : null}
-              <Button label={t("startFor")} icon="play-circle-outline" loading={openFor.isPending} onPress={() => openFor.mutate({ checkinId: p.checkinId, spaceCode: space, overrideHours: isAdmin && override })} />
+              {spaces.find((s) => s.code === space)?.kind === "floor" ? <Field label={t("tableOptional")} value={table} onChangeText={(v) => setTable(v.replace(/[^0-9]/g, "").slice(0, 3))} keyboardType="number-pad" placeholder="1–27" ltr /> : null}
+              <Button label={t("startFor")} icon="play-circle-outline" loading={openFor.isPending} onPress={() => openFor.mutate({ checkinId: p.checkinId, spaceCode: space, overrideHours: isAdmin && override, tableNo: table && spaces.find((s) => s.code === space)?.kind === "floor" ? Number(table) : null })} />
             </View>
           )}
         </HeroCard>

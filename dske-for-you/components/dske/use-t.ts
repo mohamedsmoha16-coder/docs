@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { Platform } from "react-native";
 
 import { errorText, t as translate, type CopyKey } from "@/lib/workspace/i18n";
 import { EGP } from "@/lib/workspace/data";
@@ -16,7 +17,10 @@ export function useT() {
     err,
     lang: language,
     isRTL,
-    align: (isRTL ? "right" : "left") as "right" | "left",
+    // Line-start alignment. React Native (Android/iOS) treats textAlign left/right as start/end inside RTL layouts
+    // and flips them, so "left" is the line start in both languages there; the web uses absolute sides.
+    // Verified on the Android 10 emulator (2026-11-28): "right" rendered Arabic on the left.
+    align: (Platform.OS !== "web" ? "left" : isRTL ? "right" : "left") as "right" | "left",
     dir: (isRTL ? "rtl" : "ltr") as "rtl" | "ltr",
     /** Chevron that points "forward" in the current reading direction. */
     forward: (isRTL ? "chevron-back" : "chevron-forward") as "chevron-back" | "chevron-forward",

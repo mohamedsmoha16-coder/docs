@@ -175,6 +175,25 @@ const FILE_RULES = [
     },
   },
   {
+    // React Compiler is on (app.config.ts): it memoizes by what a callback reads, not by the listed deps. A suppressed
+    // deps warning on useMemo/useCallback therefore changes behaviour silently (found 2026-11-28: the tRPC client was
+    // made once, before the server address existed, and the query cache was cleared on every render).
+    id: "UI-COMPILER-MEMO-DEPS", sev: "P1",
+    check(file, text) {
+      if (!isAppCode(file) || isServer(file)) return [];
+      const lines = text.split("\n"), out = [];
+      lines.forEach((l, i) => {
+        if (!/eslint-disable(-next)?-line\s+react-hooks\/exhaustive-deps/.test(l)) return;
+        // The hook owning the suppressed deps array starts on this line or above it (both comment forms).
+        const near = lines.slice(Math.max(0, i - 20), i + 1).join("\n");
+        const hooks = [...near.matchAll(/\b(useMemo|useCallback|useEffect|useLayoutEffect)\(/g)];
+        const hook = hooks.length ? hooks[hooks.length - 1][1] : null;
+        if (hook === "useMemo" || hook === "useCallback") out.push({ line: i + 1, snippet: l.trim(), msg: `${hook} with a suppressed deps warning: the React Compiler ignores deps the callback does not read.`, fix: "Pass the value the memo depends on into the callback (and keep side effects such as cache clears out of render)." });
+      });
+      return out;
+    },
+  },
+  {
     id: "PNPM-IGNORED-FIELD", sev: "P2",
     check(file, text) {
       if (!/(^|\/)package\.json$/.test(file) || /node_modules/.test(file)) return [];

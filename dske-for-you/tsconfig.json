@@ -4,7 +4,6 @@
     "strict": true,
     "types": [
       "node",
-      "nativewind/types",
       "expo/types"
     ],
     "paths": {
@@ -20,8 +19,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".expo/types/**/*.ts",
-    "expo-env.d.ts",
-    "nativewind-env.d.ts"
+    "expo-env.d.ts"
   ],
   "exclude": [
     "node_modules",

@@ -7,7 +7,7 @@ import { cairoDate, closingInstant } from "../../lib/workspace/time";
 import { DEFAULT_HOURS, isOpen } from "../../lib/workspace/utils";
 import { roomBookedByOther } from "./bookings";
 import { spaceForUpdate } from "./catalog";
-import { affected, clock, ensureCustomer, fail, isDuplicateKey, lockActiveCustomer, money, num, priceType, raiseAlert, requireDb, toSecond, type Exec } from "./core";
+import { affected, assertTable, clock, ensureCustomer, fail, isDuplicateKey, lockActiveCustomer, money, num, priceType, raiseAlert, requireDb, toSecond, type Exec } from "./core";
 
 export const STALE_SESSION_HOURS = 12;
 type CloseReason = "customer" | "staff" | "closing_time" | "stale";
@@ -40,7 +40,7 @@ export async function priceSession(exec: Exec, session: WorkspaceSession, closed
   return { ...ctx, ...liveEstimate(PRICING_RULES, session.spaceCode, type, new Date(session.openedAt), closedAt, ctx.alreadyChargedToday, 0, ctx.hasDayPass) };
 }
 
-export async function openSession(userId: number, spaceCode: string, opts: { openedById?: number; overrideHours?: boolean } = {}) {
+export async function openSession(userId: number, spaceCode: string, opts: { openedById?: number; overrideHours?: boolean; tableNo?: number | null } = {}) {
   const db = await requireDb();
   const now = toSecond(clock.now());
   if (!opts.overrideHours && !isOpen(DEFAULT_HOURS, now)) fail("outside_hours");
@@ -51,6 +51,7 @@ export async function openSession(userId: number, spaceCode: string, opts: { ope
     const space = await spaceForUpdate(tx, spaceCode);
     if (!space) fail("space_not_found", "NOT_FOUND");
     if (space.kind === "classroom") fail("classroom_requires_offer");
+    if (opts.tableNo != null) await assertTable(tx, opts.tableNo, space.kind);
     // A booked classroom belongs to its booker for the booked time; walk-ins are refused.
     if (space.kind === "room" && (await roomBookedByOther(tx, spaceCode, userId, now))) fail("room_booked", "CONFLICT");
     if (space.capacity != null) {
@@ -61,9 +62,9 @@ export async function openSession(userId: number, spaceCode: string, opts: { ope
     try {
       const [created] = await tx
         .insert(workspaceSessions)
-        .values({ userId, spaceCode, status: "active", openedAt: now, customerType: priceType(customer), serviceDate: cairoDate(now), openedById: opts.openedById ?? null })
+        .values({ userId, spaceCode, status: "active", openedAt: now, customerType: priceType(customer), serviceDate: cairoDate(now), openedById: opts.openedById ?? null, tableNo: opts.tableNo ?? null })
         .$returningId();
-      return { id: created.id, spaceCode, openedAt: now };
+      return { id: created.id, spaceCode, openedAt: now, tableNo: opts.tableNo ?? null };
     } catch (error) {
       if (isDuplicateKey(error)) fail("already_active", "CONFLICT");
       throw error;
@@ -130,8 +131,26 @@ export async function activeSessionView(exec: Exec, userId: number) {
     spaceCode: session.spaceCode,
     openedAt: session.openedAt,
     customerType: session.customerType ?? "non_student",
+    tableNo: session.tableNo,
     alreadyChargedToday: ctx.alreadyChargedToday,
     hasDayPass: ctx.hasDayPass,
     autoCloseAt: autoCloseAt(session).at,
   };
 }
+
+/** Sit at (or move to) a table during the session; null clears it. Shared tables are fine (a big table seats four). */
+export async function setSessionTable(userId: number, tableNo: number | null) {
+  const db = await requireDb();
+  return db.transaction(async (tx) => {
+    await lockActiveCustomer(tx, userId);
+    const [session] = await tx.select().from(workspaceSessions).where(and(eq(workspaceSessions.userId, userId), eq(workspaceSessions.status, "active"))).for("update");
+    if (!session) fail("no_active_session", "NOT_FOUND");
+    if (tableNo != null) {
+      const space = await spaceForUpdate(tx, session.spaceCode);
+      await assertTable(tx, tableNo, space?.kind ?? "");
+    }
+    await tx.update(workspaceSessions).set({ tableNo }).where(eq(workspaceSessions.id, session.id));
+    return { sessionId: session.id, tableNo };
+  });
+}
+

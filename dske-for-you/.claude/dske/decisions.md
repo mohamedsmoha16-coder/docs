@@ -11,6 +11,7 @@
 - product.brand = midnight navy / ivory / copper, geometric R4 mark (TODO §9)
 - product.build_mode = incremental on the existing Expo template; never recreate the project or change Expo/iOS/Android identifiers
 - product.reference = reference/legacy-source is read-only audit material; never imported at runtime, never deleted
+- product.apps = three apps from one codebase (APP_VARIANT): customer "Dske for you" keeps the original identifiers forever; desk "Dske Desk" (.desk); owner "Dske Owner" (.owner, admin/owner accounts only); the private developer app comes last (owner, 2026-11-28)
 
 ## stack
 - stack.app = Expo + expo-router + React Native + NativeWind + TypeScript (versions: whatever package.json pins; upgrade only on request)
@@ -61,7 +62,7 @@
 - rooms.generic_classroom = retired (inactive); old bookings stay visible to staff
 
 ## tables
-- tables.numbering = pending owner input: number of tables per floor (tables only, chairs are not tracked), used for table numbering
+- tables.numbering = 27 tables in total across both floors, numbered 1-27 (owner can change the count in Admin); chairs are not tracked; several customers may share a table; customers pick/change their table during a floor session; the table shows on the kitchen board and the live floor (owner, 2026-11-28)
 
 ## roles
 - roles.set = customer (user), reception, admin, owner
@@ -71,13 +72,20 @@
 ## integrations
 - integrations.telegram = off until the owner sets secrets, a route, and a verification path
 - integrations.email = off until the owner sets secrets, a route, and a verification path
-- integrations.wifi_radius = off until real hardware validation
+- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built, simulated (chaos tests) and validated on real RouterOS 7.16.2 in the sandbox lab (`pnpm router:lab`, 18/18); OFF by default — the owner turns it on in Admin after pasting the script at the venue
+- hardware.venue = WE fiber ONT Tianyi TG5241 (its Wi-Fi must be OFF) -> MikroTik router (RouterOS v7; exact model to confirm in WinBox) -> TP-Link EAP225(EU) v4 ceiling AP (standalone, open SSID on the hotspot network); default passwords must be changed
+- integrations.wifi_payments = internet follows the active session (seat + internet are one purchase); payment rules are unchanged
 - integrations.owner_push = off by default; the owner turns it on in Admin; uses only the template's built-in owner notification (BUILT_IN_FORGE_*); sends aggregates, alert kinds and staff ids — never customer names, phones, references or free text
 
 ## release
 - release.claims = never say APK/AAB/iOS/TestFlight is ready before a real build succeeds
 - release.auto_publish = off
+- release.testing = free first: local debug-signed Android APKs built in the sandbox (`pnpm android:apk`), iPhone via the web app (Add to Home Screen); no Google Play / Apple / EAS account until the owner decides (owner, 2026-11-28)
 - release.icons = six icons in assets/images, no baked rounded corners; logoUrl only as a valid HTTPS URL
+
+## process (binding for the whole session, applied automatically, not up for discussion — owner, 2026-11-29)
+- process.promptmaster = every request from the owner AND every task Claude starts for itself on this project goes through PromptMaster first (rewrite → waste → locks → receipt → execute), prepared against the latest state the hook prints (recent commits + open owner decisions); no step may skip it
+- quality.no_dead_code = no padding: code, files, exports or libraries that nothing uses are replaced with what is correct, or deleted when they have no use; `pnpm gate` fails on them (knip); a flagged item is kept only when verified as used (platform variants, CLI tools) and listed with its reason in knip.jsonc
 
 ## safety
 - safety.secrets = never in code, logs, commits, or prompts; never plant fake keys

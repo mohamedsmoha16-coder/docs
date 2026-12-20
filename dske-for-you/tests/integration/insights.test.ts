@@ -116,5 +116,8 @@ describeDb("owner reports, live floor, automation (real DB)", () => {
 
     const safe = formatAlert({ kind: "wallet_rejected", severity: "warn", createdAt: new Date("2026-11-26T10:00:00Z"), payloadJson: JSON.stringify({ total: 5, name: "Ali", senderPhone: "01012345678", reason: "free text" }) });
     expect(safe.content).toBe("2026-11-26 12:00 (Cairo) · warn\ntotal: 5");
+    // A used emergency Wi-Fi code still works for its remaining minutes: it never leaves the app.
+    const wifi = formatAlert({ kind: "emergency_code_used", severity: "warn", createdAt: new Date("2026-11-26T10:00:00Z"), payloadJson: JSON.stringify({ code: "48213", minutes: 60 }) });
+    expect(wifi.content).toBe("2026-11-26 12:00 (Cairo) · warn\nminutes: 60");
   });
 });

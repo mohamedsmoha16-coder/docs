@@ -56,10 +56,13 @@ try {
   fs.writeFileSync(path.join(fixture, "server", "routers.ts"), "createCashCheckout: protectedProcedure.input(z.object({ total: z.number().positive() }))\n");
   fs.mkdirSync(path.join(fixture, "lib"));
   fs.writeFileSync(path.join(fixture, "lib", "data.ts"), '{ spaceCode: "floor1", customerType: "student", hourlyRate: 15, dayCap: 70 }\n');
+  fs.mkdirSync(path.join(fixture, "app"));
+  fs.writeFileSync(path.join(fixture, "app", "_layout.tsx"), "const c = useMemo(() => make(), [address]); // eslint-disable-line react-hooks/exhaustive-deps\nuseEffect(() => run(items, onNew), [items]); // eslint-disable-line react-hooks/exhaustive-deps\n");
   const a = await call("dske_audit", { root: fixture });
   const ids = a.findings.map((f) => f.rule);
   check("audit catches client-trusted total", ids.includes("PAY-CLIENT-TOTAL"), JSON.stringify(ids));
   check("audit catches price drift (cap 70 vs lock 60)", ids.includes("PRICE-DRIFT"), JSON.stringify(ids));
+  check("audit catches a compiler-ignored useMemo dep (not useEffect)", ids.filter((id) => id === "UI-COMPILER-MEMO-DEPS").length === 1, JSON.stringify(ids));
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }

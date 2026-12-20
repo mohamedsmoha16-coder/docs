@@ -14,6 +14,11 @@ A coworking app that handles cash and wallet money cannot afford "I assumed". Mo
 that names no file, no done-condition, or quietly contradicts something the owner already decided. This loop fixes
 that before work starts, and costs a few lines of output.
 
+## Binding rule (owner, 2026-11-29 — `process.promptmaster`)
+Run this loop for every owner request AND before every task you start for yourself (a new slice, a fix you found, a
+follow-up). Prepare it against the latest state the hook prints (recent commits, open owner decisions) — never against
+memory of an older state. No step skips it. Pair it with `quality.no_dead_code`: what nothing uses is removed or replaced.
+
 ## The loop (run it, then do the work in the same turn)
 
 1. **Read** the raw request and the hook's `Signals:` block.
@@ -35,6 +40,13 @@ that before work starts, and costs a few lines of output.
    Locks: <keys applied>   Waste: <patterns fired or "none">
    ```
 6. **Execute** the rewritten task. If the request was already specific, print `NO REWRITE NEEDED` and execute.
+7. **Interrogate** (binding, owner 2026-11-30 — `process.failure_interrogation`): before any step, build, slice or
+   release is called done, keep asking *new* questions of the form "why would this fail in real production at a serious
+   company?" — a different angle each time (other phones and Android versions, slow or no network, two staff acting at
+   once, wrong role, app or server restart, bad or hostile data, Cairo time and summer time, an old build still
+   installed, the store's review, what the code really ships vs what the source says). Answer each one with evidence
+   (run it, test it, read the artifact), fix every failure in place — upgrade, never rebuild — and stop only when a fresh
+   round finds nothing. List the questions and what each one found in the report.
 
 ## Waste patterns (the ones that cost this project the most)
 

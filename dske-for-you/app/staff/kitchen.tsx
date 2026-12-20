@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc";
 import { useWorkspace } from "@/lib/workspace/store";
 import { useCatalog } from "@/lib/workspace/use-account";
 import { useAlertSound, useArrivals } from "@/components/staff/use-arrivals";
+import { backgroundAlerts } from "@/lib/desk-alerts";
 
 const LATE_MINUTES = 15;
 const COLUMNS = [
@@ -18,7 +19,7 @@ const COLUMNS = [
 export default function KitchenScreen() {
   const c = useColors();
   const { t, err, lang, align } = useT();
-  const { kitchenMuted, setKitchenMuted } = useWorkspace();
+  const { kitchenMuted, setKitchenMuted, deskAlerts } = useWorkspace();
   const { flash, show } = useFlash(5000);
   const board = trpc.workspace.staff.kitchen.useQuery(undefined, { refetchInterval: 10_000 });
   const utils = trpc.useUtils();
@@ -26,7 +27,7 @@ export default function KitchenScreen() {
   const spaces = useCatalog().data?.spaces ?? [];
   const spaceName = (code: string) => { const s = spaces.find((x) => x.code === code); return s ? (lang === "ar" ? s.nameAr : s.nameEn) : code; };
 
-  const sound = useAlertSound(kitchenMuted);
+  const sound = useAlertSound(kitchenMuted || (deskAlerts && !!backgroundAlerts));
   useArrivals(board.data?.filter((o) => o.status === "new"), (o) => String(o.id), (fresh) => {
     show(`${t("newOrder")} (${fresh.length})`, "info");
     sound();
@@ -55,6 +56,7 @@ export default function KitchenScreen() {
                   <Card key={o.id} style={{ borderColor: late ? c.error : c.border, borderWidth: late ? 2 : 1 }}>
                     <Row style={{ justifyContent: "space-between" }}>
                       <Text style={{ fontSize: 16, fontWeight: "900", color: c.foreground, flexShrink: 1, textAlign: align }}>{o.customerName}</Text>
+                      {o.tableNo != null ? <Badge label={t("tableNumber", { n: o.tableNo })} tone="info" icon="grid-outline" /> : null}
                       <Badge label={late ? `${t("late")} · ${t("minutesShort", { n: o.minutesWaiting })}` : t("minutesShort", { n: o.minutesWaiting })} tone={late ? "error" : "neutral"} icon="time-outline" />
                     </Row>
                     {o.spaceCode ? <Text style={{ fontSize: 12.5, color: c.muted, textAlign: align }}>{spaceName(o.spaceCode)}</Text> : null}

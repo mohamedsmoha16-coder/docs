@@ -1,7 +1,12 @@
 import type { WorkspaceErrorCode } from "../../../shared/workspace/errors";
 
+/** Errors raised on the phone itself (printing), not by the server. */
+export const CLIENT_ERRORS = ["print_blocked", "print_busy"] as const;
+type ClientErrorCode = (typeof CLIENT_ERRORS)[number];
+export const isClientError = (message: string): message is ClientErrorCode => (CLIENT_ERRORS as readonly string[]).includes(message);
+
 /** One message per server error code, so the app never shows a raw code or an English stack message. */
-export const errorCopy: Record<WorkspaceErrorCode | "unauthenticated" | "forbidden" | "unknown", { ar: string; en: string }> = {
+export const errorCopy: Record<WorkspaceErrorCode | ClientErrorCode | "unauthenticated" | "forbidden" | "unknown", { ar: string; en: string }> = {
   database_unavailable: { ar: "الخدمة مش متاحة دلوقتي. جرّب كمان شوية.", en: "The service is unavailable right now. Try again shortly." },
   customer_deleted: { ar: "الحساب ده اتقفل. كلّم الاستقبال.", en: "This account was closed. Please talk to reception." },
   space_not_found: { ar: "المكان ده مش متاح.", en: "That space isn't available." },
@@ -45,8 +50,29 @@ export const errorCopy: Record<WorkspaceErrorCode | "unauthenticated" | "forbidd
   user_not_found: { ar: "المستخدم مش موجود.", en: "User not found." },
   invalid_price: { ar: "السعر لازم يكون أكبر من صفر.", en: "The price must be above zero." },
   rate_limited: { ar: "طلبات كتير ورا بعض — استنى دقيقة وجرّب تاني.", en: "Too many requests in a row — wait a minute and try again." },
+  router_not_configured: { ar: "الراوتر لسه ما اتربطش — اعمل مفتاح الراوتر الأول.", en: "The router isn't connected yet — create the router key first." },
+  invalid_ssid: { ar: "اسم الواي فاي لازم يكون من 2 لـ 32 حرف.", en: "The Wi-Fi name must be 2–32 characters." },
+  invalid_emergency_codes: { ar: "من 1 لـ 50 كود، والمدة من 30 دقيقة لـ 12 ساعة.", en: "1–50 codes, 30 minutes to 12 hours each." },
+  owner_only: { ar: "العملية دي للمالك بس.", en: "Only the owner can do this." },
+  backup_running: { ar: "فيه نسخة احتياطية شغّالة دلوقتي. استنى تخلص.", en: "A backup is already running. Wait for it to finish." },
+  router_address_unknown: { ar: "افتح «الإدارة» من عنوان الكمبيوتر على الشبكة (مثلًا 192.168.1.20:3000) علشان السكريبت يعرف العنوان اللي الراوتر هيكلمه.", en: "Open Admin from the PC's network address (e.g. 192.168.1.20:3000) so the script knows which address the router should call." },
+  api_url_not_https: { ar: "عنوان السيرفر لازم يكون HTTPS علشان الراوتر يتصل بأمان.", en: "The server address must be HTTPS so the router connects securely." },
+  invalid_table: { ar: "رقم الترابيزة مش صحيح للمكان ده.", en: "That table number isn't valid here." },
+  invalid_name: { ar: "اكتب اسمك (من حرفين لـ 60 حرف).", en: "Enter your name (2 to 60 characters)." },
+  weak_password: { ar: "كلمة السر لازم تكون 8 حروف أو أرقام على الأقل، ومش رقم موبايلك ولا حرف واحد متكرر.", en: "Use at least 8 characters — not your mobile number or one repeated character." },
+  phone_taken: { ar: "الرقم ده عليه حساب بالفعل. ادخل بيه، أو كلّم الاستقبال لو نسيت كلمة السر.", en: "This number already has an account. Sign in, or ask the desk if you forgot the password." },
+  wrong_login: { ar: "الرقم أو كلمة السر مش صح.", en: "Wrong number or password." },
+  no_password_login: { ar: "الحساب ده بيدخل بطريقة تانية، مش برقم وكلمة سر.", en: "This account signs in another way, not with a number and password." },
+  reset_forbidden: { ar: "مش من صلاحيتك تعمل كلمة سر جديدة للحساب ده.", en: "You can't set a new password for this account." },
+  invalid_reset_code: { ar: "الكود غلط أو خلص (بيفضل 15 دقيقة بس). اطلب كود جديد من الاستقبال.", en: "That code is wrong or expired (it lasts 15 minutes). Ask the desk for a new one." },
+  delete_forbidden: { ar: "مش من صلاحيتك تمسح الحساب ده.", en: "You can't delete this account." },
+  account_exists: { ar: "الرقم ده عليه حساب بالفعل.", en: "This number already has an account." },
+  server_not_configured: { ar: "السيرفر لسه مش متظبط للدخول. بلّغ صاحب المكان.", en: "The server isn't set up for sign-in yet. Tell the venue owner." },
+  login_locked: { ar: "محاولات غلط كتير. استنى ربع ساعة وجرّب تاني، أو كلّم الاستقبال.", en: "Too many wrong attempts. Wait 15 minutes and try again, or ask the desk." },
   room_booked: { ar: "الكلاس روم دي محجوزة لعميل تاني في الوقت ده.", en: "This classroom is booked by another customer right now." },
   owner_push_unavailable: { ar: "خدمة إشعارات المالك مش متفعلة على السيرفر.", en: "The owner notification service isn't configured on the server." },
+  print_blocked: { ar: "المتصفح منع صفحة الطباعة. اسمح بالنوافذ المنبثقة للموقع ده وجرّب تاني.", en: "The browser blocked the print page. Allow pop-ups for this site and try again." },
+  print_busy: { ar: "فيه طباعة لسه شغّالة. خلّصها أو اقفلها الأول.", en: "Another print is still open. Finish or close it first." },
   unauthenticated: { ar: "سجّل دخولك الأول.", en: "Please sign in first." },
   forbidden: { ar: "مش مسموح لحسابك بالعملية دي.", en: "Your account can't do that." },
   unknown: { ar: "حصلت مشكلة ومفيش حاجة اتغيرت. جرّب تاني.", en: "Something went wrong and nothing changed. Try again." },

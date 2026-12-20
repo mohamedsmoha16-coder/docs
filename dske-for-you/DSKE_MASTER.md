@@ -38,7 +38,7 @@ everything below as real, working files. Every embedded file was executed and te
 From the Expo project root (the folder with `app.config.ts`), with this file saved there as `DSKE_MASTER.md`:
 
 ```bash
-# 1) Write the 16 embedded files. Existing files are skipped (add --force to overwrite after reviewing a diff).
+# 1) Write the 17 embedded files. Existing files are skipped (add --force to overwrite after reviewing a diff).
 node -e '
 const fs=require("fs"),path=require("path");
 const src=process.argv[1], force=process.argv.includes("--force");
@@ -157,10 +157,19 @@ nothing claimed that was not run, and the owner's decisions treated as law until
 
 When two sources conflict, say so in one line, follow the higher one, and record the conflict in `TODO.md`.
 
-## PromptMaster runs on every request
-A UserPromptSubmit hook prints `[DSKE PromptMaster — automatic]` with signals and the locks. For any non-trivial
-request, load the `dske-promptmaster` skill and run its loop before touching files. A `LOCK CONFLICT` signal means:
-stop, show the conflict and the lock, offer the closest compliant option, and wait.
+## PromptMaster runs on every request — and on every task you start yourself (binding: process.promptmaster)
+A UserPromptSubmit hook prints `[DSKE PromptMaster — automatic]` with the latest commits, the open owner decisions,
+signals and the locks. Load the `dske-promptmaster` skill and run its loop before touching files. The owner made this
+binding for the whole session (2026-11-29): it also applies to every slice or step you decide to start on your own —
+print its receipt first, against the latest state. A `LOCK CONFLICT` signal means: stop, show the conflict and the lock,
+offer the closest compliant option, and wait.
+
+## Failure interrogation runs on every step (binding: process.failure_interrogation, owner 2026-11-30)
+Nothing is done because it looks done. Before a step, build, slice or release is called finished, keep asking new
+questions of the form "why would this fail in real production at a serious company?" — a different angle each round
+(devices, network, concurrency, roles, restarts, hostile data, time zones, old builds, store review, and whether the
+shipped artifact really contains the source change). Prove each answer by running or testing it; fix every failure in
+place (upgrade, never rebuild from scratch); stop only when a fresh round finds nothing. Report the questions and findings.
 
 ## Skills — load the one that matches before you start
 | Work touches… | Skill |
@@ -171,6 +180,7 @@ stop, show the conflict and the lock, offer the closest compliant option, and wa
 | any screen, text, RTL/LTR, accessibility, theme | `dske-i18n-rtl` |
 | `drizzle/`, schema, migrations, roles/permissions | `dske-schema-migrate` |
 | finishing a slice, running the app, builds, icons, release | `dske-verify-release` |
+| router script, hotspot pages, `/api/wifi`, emergency codes (venue internet) | `dske-router-lab` |
 
 ## MCP tools (server `dske-ops`, read-only)
 - `dske_quote` before showing, changing, or testing any price. `dske_hours` for any hours logic or test.
@@ -191,7 +201,8 @@ stop, show the conflict and the lock, offer the closest compliant option, and wa
 
 ## How a slice is done
 1. Pick the next slice from `DSKE_MASTER.md` §10 / `TODO.md`. State the intended diff in 3-5 bullets.
-2. Implement in small files (target ≤150 lines; split before 300). No abstraction without 3 real uses.
+2. Implement in small files (target ≤150 lines; split before 300). No abstraction without 3 real uses. No padding
+   (quality.no_dead_code): nothing unused stays — the gate's knip step fails on unused files, exports or libraries.
 3. Run `pnpm gate` (types, lint, tests, MCP self-test, `dske_audit`; set `TEST_DATABASE_URL` for the integration
    suites). Add or update a test for every rule you touched.
 4. For money, session, or permission diffs, have an independent reviewer subagent read the diff before you commit.
@@ -223,6 +234,7 @@ server read this file.
 - product.brand = midnight navy / ivory / copper, geometric R4 mark (TODO §9)
 - product.build_mode = incremental on the existing Expo template; never recreate the project or change Expo/iOS/Android identifiers
 - product.reference = reference/legacy-source is read-only audit material; never imported at runtime, never deleted
+- product.apps = three apps from one codebase (APP_VARIANT): customer "Dske for you" keeps the original identifiers forever; desk "Dske Desk" (.desk); owner "Dske Owner" (.owner, admin/owner accounts only); the private developer app comes last (owner, 2026-11-28)
 
 ## stack
 - stack.app = Expo + expo-router + React Native + NativeWind + TypeScript (versions: whatever package.json pins; upgrade only on request)
@@ -273,7 +285,7 @@ server read this file.
 - rooms.generic_classroom = retired (inactive); old bookings stay visible to staff
 
 ## tables
-- tables.numbering = pending owner input: number of tables per floor (tables only, chairs are not tracked), used for table numbering
+- tables.numbering = 27 tables in total across both floors, numbered 1-27 (owner can change the count in Admin); chairs are not tracked; several customers may share a table; customers pick/change their table during a floor session; the table shows on the kitchen board and the live floor (owner, 2026-11-28)
 
 ## roles
 - roles.set = customer (user), reception, admin, owner
@@ -283,13 +295,20 @@ server read this file.
 ## integrations
 - integrations.telegram = off until the owner sets secrets, a route, and a verification path
 - integrations.email = off until the owner sets secrets, a route, and a verification path
-- integrations.wifi_radius = off until real hardware validation
+- integrations.wifi = router-native MikroTik hotspot synced with the API every 15 s over outbound HTTPS (no venue computer, no RADIUS); API down = the router keeps current users within their limits, emergency codes keep working, a router-local guard clears session users at closing; built, simulated (chaos tests) and validated on real RouterOS 7.16.2 in the sandbox lab (`pnpm router:lab`, 18/18); OFF by default — the owner turns it on in Admin after pasting the script at the venue
+- hardware.venue = WE fiber ONT Tianyi TG5241 (its Wi-Fi must be OFF) -> MikroTik router (RouterOS v7; exact model to confirm in WinBox) -> TP-Link EAP225(EU) v4 ceiling AP (standalone, open SSID on the hotspot network); default passwords must be changed
+- integrations.wifi_payments = internet follows the active session (seat + internet are one purchase); payment rules are unchanged
 - integrations.owner_push = off by default; the owner turns it on in Admin; uses only the template's built-in owner notification (BUILT_IN_FORGE_*); sends aggregates, alert kinds and staff ids — never customer names, phones, references or free text
 
 ## release
 - release.claims = never say APK/AAB/iOS/TestFlight is ready before a real build succeeds
 - release.auto_publish = off
+- release.testing = free first: local debug-signed Android APKs built in the sandbox (`pnpm android:apk`), iPhone via the web app (Add to Home Screen); no Google Play / Apple / EAS account until the owner decides (owner, 2026-11-28)
 - release.icons = six icons in assets/images, no baked rounded corners; logoUrl only as a valid HTTPS URL
+
+## process (binding for the whole session, applied automatically, not up for discussion — owner, 2026-11-29)
+- process.promptmaster = every request from the owner AND every task Claude starts for itself on this project goes through PromptMaster first (rewrite → waste → locks → receipt → execute), prepared against the latest state the hook prints (recent commits + open owner decisions); no step may skip it
+- quality.no_dead_code = no padding: code, files, exports or libraries that nothing uses are replaced with what is correct, or deleted when they have no use; `pnpm gate` fails on them (knip); a flagged item is kept only when verified as used (platform variants, CLI tools) and listed with its reason in knip.jsonc
 
 ## safety
 - safety.secrets = never in code, logs, commits, or prompts; never plant fake keys
@@ -325,6 +344,11 @@ A coworking app that handles cash and wallet money cannot afford "I assumed". Mo
 that names no file, no done-condition, or quietly contradicts something the owner already decided. This loop fixes
 that before work starts, and costs a few lines of output.
 
+## Binding rule (owner, 2026-11-29 — `process.promptmaster`)
+Run this loop for every owner request AND before every task you start for yourself (a new slice, a fix you found, a
+follow-up). Prepare it against the latest state the hook prints (recent commits, open owner decisions) — never against
+memory of an older state. No step skips it. Pair it with `quality.no_dead_code`: what nothing uses is removed or replaced.
+
 ## The loop (run it, then do the work in the same turn)
 
 1. **Read** the raw request and the hook's `Signals:` block.
@@ -346,6 +370,13 @@ that before work starts, and costs a few lines of output.
    Locks: <keys applied>   Waste: <patterns fired or "none">
    ```
 6. **Execute** the rewritten task. If the request was already specific, print `NO REWRITE NEEDED` and execute.
+7. **Interrogate** (binding, owner 2026-11-30 — `process.failure_interrogation`): before any step, build, slice or
+   release is called done, keep asking *new* questions of the form "why would this fail in real production at a serious
+   company?" — a different angle each time (other phones and Android versions, slow or no network, two staff acting at
+   once, wrong role, app or server restart, bad or hostile data, Cairo time and summer time, an old build still
+   installed, the store's review, what the code really ships vs what the source says). Answer each one with evidence
+   (run it, test it, read the artifact), fix every failure in place — upgrade, never rebuild — and stop only when a fresh
+   round finds nothing. List the questions and what each one found in the report.
 
 ## Waste patterns (the ones that cost this project the most)
 
@@ -572,6 +603,10 @@ register: «ابدأ سيشن», «وري الكود ده للموظف») is the
 - Apply direction at the screen container (`style={{ direction }}`) and use logical spacing (`marginStart`,
   `paddingEnd`, `start`/`end`) instead of left/right so one layout serves both directions.
 - Icons that imply motion (back, next, chevrons) flip with direction; logos, QR codes, and numbers do not.
+- Text alignment: always `textAlign: align` from `useT()`, never a literal "right" for Arabic. On Android/iOS React
+  Native flips left/right inside RTL, so `align` is "left" (= line start) there and absolute on the web. Checked on the
+  Android emulator by `pnpm android:lab` (pixel test), because web screenshots cannot catch this.
+- Inputs: put them inside `Screen` (keyboard-aware); the Android lab fails if the keyboard covers a focused field.
 - Test both languages for every new screen: no leftover Arabic in English mode, no clipped text, no overlap of the
   header with the floating language/theme buttons.
 
@@ -632,7 +667,7 @@ Never drop and stop writing in the same change. Never edit a migration file that
 
 ## Commands
 - `pnpm db:push` runs `drizzle-kit generate && drizzle-kit migrate`. It writes to the real database: run it only
-  after the user approves (settings ask for it), and before the first real OAuth/API flow, as TODO §11 says.
+  after the user approves (settings ask for it), and before the first real sign-in/API flow, as TODO §11 says.
 - Read the generated SQL in `drizzle/NNNN_*.sql` before migrating. If it drops or retypes a column with data, stop
   and redesign as expand/contract.
 - No blind write/delete test runs against the shared database. Tests use their own data or a test database.
@@ -643,8 +678,17 @@ Never drop and stop writing in the same change. Never edit a migration file that
 - Checkout `id` is a UUID, token stored as `sha256` hex (`char(64)`), `expiresAt` indexed with `status`.
 - Money columns: integers in EGP for new tables (the owner's prices are whole pounds); existing `decimal(10,2)`
   columns stay until a planned migration, and amounts are compared with an explicit tolerance there.
-- Keep the `users` table's OAuth columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
+- Keep the `users` table's identity columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
   (phone, WhatsApp, customer type, verification) in a separate `workspace_customers` table keyed by `userId`.
+
+## Venue accounts (sign-in without an external service)
+- `workspace_local_logins` (userId → mobile, scrypt hash, lockout, `sessionVersion`); users rows get
+  `openId = local:<uuid>`, `loginMethod = phone`. Self sign-up is always role `user`.
+- Anything that changes a password, promotes, or deletes an account must bump `sessionVersion` (or delete the row):
+  `sdk.authenticateRequest` rejects a `local:` token whose `sv` differs, which is how old devices are signed out.
+- Password checks go through `attemptPassword` (atomic reservation before verifying); never read-then-write the
+  failure counter. The owner account is made only by `pnpm owner:create`; desk recovery codes and customer deletion follow
+  `ACCOUNT_TIERS` / `DELETE_TIERS` (the owner is never touched from the app). Staff never set or see a password.
 
 ## Roles and the permission matrix
 - Roles: `user` (customer), `reception`, `admin`, `owner` (the `complete` line used `staff` + `isActive` +
@@ -715,12 +759,88 @@ Not done / blocked: <items with the missing input>
   build id and the artifact link the user can open.
 - Builds need `EXPO_TOKEN` and the project's EAS id from the user; ask for them through the environment, never in
   chat. `eas build` asks for permission; `eas submit` and auto-submit are blocked — publishing is the owner's action.
-- Before the first production build: `pnpm db:push` applied and reported, OAuth sign-in tried end to end, payment
+- Before the first production build: `pnpm db:migrate` applied and reported, venue sign-in tried end to end on the Android lab, payment
   slices S1 finished with 0 P0 in `dske_audit`.
 
 ## Web routes
 If indexable/previewable web routes are added, list them in `manus-routes.json`. Native Expo routes are not turned
 into a fake SPA.
+
+## Free local Android builds (owner decision: test for free before any store account)
+- `pnpm android:apk <customer|desk|owner> [api-url]` builds a signed, installable APK in the sandbox — no Expo,
+  Google or Apple account. Output: `dist/android/dske-<variant>-<date>.apk` (debug-key signed: testing only).
+- Needs Android SDK 36, build-tools 36.0.0, NDK 27.1.12297006 under `$ANDROID_HOME` (sdkmanager). Maven Central
+  throttles the sandbox (HTTP 429): the script passes `scripts/android/maven-central-mirror.gradle` (Google's mirror).
+- `expo prebuild` rewrites the `android`/`ios` npm scripts; the script restores package.json. `android/` is generated
+  and git-ignored — never edit it by hand; change app.config.ts instead.
+- Without an api-url the app asks for the server address on first launch (`components/server-setup.tsx`), tests
+  `/api/health`, saves it on the phone, and Account > "Change server" resets it. Builds with an https address skip
+  this and stay strict about cleartext; builds without one (or with http://) allow a PC on the venue Wi-Fi.
+- Every build gets versionCode = minutes since 2026-01-01 (`APP_BUILD_NUMBER`), shown under Account. All builds are
+  signed with Expo's fixed debug key, so a new APK installs over the old one and keeps the phone's sign-in and server
+  address (the Android lab checks this). That key is public: anyone can sign an app that installs over ours. Before
+  APKs go to customers, sign with a private release key the owner keeps (never generated or stored by Claude).
+- Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
+  Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
+
+## Android lab: run the real APK before sending it (S19)
+- `pnpm android:emulator` boots Android 10 (x86_64, 720x1280) without KVM; `ABIS=x86_64 pnpm android:apk customer`
+  builds the emulator copy; `pnpm android:lab` installs it and drives first launch like a customer (server address →
+  keyboard → connect → home) by reading the screen with uiautomator. It fails on an `[api] … failed` log line, an error
+  card, Arabic text that does not start on the right (measured in screenshot pixels), or a keyboard over the field.
+  It then signs up a new venue account (mobile + password) and checks the signed-in home.
+  Screenshots land in `dist/android/lab/`. Phone APKs (arm64) are built and sent only after the lab passes.
+- Failed calls on a phone: `adb logcat -s ReactNativeJS:W | grep "\[api\]"` (procedure + message, never data).
+- What the lab found that web tests could not: (1) RN on Android/iOS flips textAlign left/right inside RTL, so the
+  line start is "left" there (`useT().align`); (2) edge-to-edge means Android no longer resizes for the keyboard —
+  `Screen` wraps content in a KeyboardAvoidingView; (3) the React Compiler memoizes by what a callback reads, not
+  by the deps list — never suppress `exhaustive-deps` on useMemo/useCallback (`dske_audit` rule UI-COMPILER-MEMO-DEPS).
+~~~~
+
+**File: `.claude/skills/dske-router-lab/SKILL.md`**
+
+<!-- FILE: .claude/skills/dske-router-lab/SKILL.md -->
+~~~~markdown
+---
+name: dske-router-lab
+description: Test anything that touches the venue internet (MikroTik router script, hotspot login pages, /api/wifi sync protocol, emergency codes, closing guard) on the REAL RouterOS in the sandbox — CHR in QEMU plus a second CHR as a customer device. Use it before committing any change under server/wifi/, shared/wifi/ or tests/helpers/router-sim.ts, and whenever someone asks whether the router setup "really works". No venue access is needed or requested.
+---
+
+# Router lab — real RouterOS, no venue access
+
+The simulator (`tests/helpers/router-sim.ts`) proves the logic; only RouterOS itself proves the script. The lab caught
+two bugs the simulator could not: `find where default=no` matches nothing on RouterOS 7 (code login was never
+switched on), and the login-page download failed for the same reason.
+
+## Run it
+1. Dev database + API running on 127.0.0.1:3000 (`DATABASE_URL` must name a `*_dev`/`*_test` database).
+2. `DATABASE_URL=… pnpm router:lab` (first run downloads CHR from download.mikrotik.com; `ROUTEROS_VERSION=7.x.y` to pin).
+3. Read the PASS/FAIL table; exit code 0 = all passed. `KEEP=1` leaves both routers running for manual digging:
+   `ssh -p 2222 admin@127.0.0.1` (venue router), `ssh -p 2223 admin@127.0.0.1` (customer device). Empty password.
+
+## What it does
+- Main CHR: ether1 = internet + our API at 10.0.2.2 (HTTPS with a lab CA the router is told to trust — certificate
+  checking stays exactly as in production); ether2 = the access-point port, configured like the WinBox Hotspot Setup wizard.
+- Imports the exact script Admin produces (`scripts/router-lab/act.ts key`), then checks 18 behaviours: import clean,
+  http-pap login, our pages installed, schedulers, DHCP to devices, captive redirect, code reaches router within one
+  sync, wrong code refused, right code online, outage changes nothing, recovery removes ended sessions, damaged reply
+  refused as a whole, closing guard clears sessions and keeps emergency codes.
+- Outage / damage are simulated by `scripts/router-lab/proxy.mjs`: `touch $LAB_DIR/down` or `$LAB_DIR/corrupt`.
+
+## Venue mode (a venue PC, no public domain)
+The venue server issues its own certificates (`server/wifi/venue-tls.ts`: a CA made once in `data/tls`, a server
+certificate for the PC's addresses) and serves HTTPS for the router on `ROUTER_HTTPS_PORT` (3443). The router script
+embeds that CA and installs it (`/file add` + `/certificate import`, once; older Dske venue CAs removed), so
+`check-certificate=yes-without-crl` stays on. Run: API with `VENUE_TLS=on ROUTER_HTTPS_PORT=3543
+VENUE_TLS_EXTRA_IPS=10.0.2.2 VENUE_TLS_DIR=<dir>`, then `LAB_MODE=venue VENUE_TLS_DIR=<dir> pnpm router:lab`. The router
+trusts nothing beforehand; extra checks: CA installed and trusted, re-paste clean (one CA), the server's own HTTPS port
+reachable with checking on. Probe on 7.16.2 also proved a server not signed by the venue CA is refused.
+
+## Rules
+- Never point the lab at a production database (`act.ts` refuses).
+- A failing lab check blocks the change, same as a P0 in `dske_audit`. Fix the script, add a unit assertion in
+  `tests/wifi.protocol.test.ts` for the RouterOS quirk, rerun the lab.
+- Report what ran: RouterOS version, PASS/FAIL counts. Never claim venue readiness from the simulator alone.
 ~~~~
 
 ---
@@ -951,6 +1071,25 @@ const FILE_RULES = [
     },
   },
   {
+    // React Compiler is on (app.config.ts): it memoizes by what a callback reads, not by the listed deps. A suppressed
+    // deps warning on useMemo/useCallback therefore changes behaviour silently (found 2026-11-28: the tRPC client was
+    // made once, before the server address existed, and the query cache was cleared on every render).
+    id: "UI-COMPILER-MEMO-DEPS", sev: "P1",
+    check(file, text) {
+      if (!isAppCode(file) || isServer(file)) return [];
+      const lines = text.split("\n"), out = [];
+      lines.forEach((l, i) => {
+        if (!/eslint-disable(-next)?-line\s+react-hooks\/exhaustive-deps/.test(l)) return;
+        // The hook owning the suppressed deps array starts on this line or above it (both comment forms).
+        const near = lines.slice(Math.max(0, i - 20), i + 1).join("\n");
+        const hooks = [...near.matchAll(/\b(useMemo|useCallback|useEffect|useLayoutEffect)\(/g)];
+        const hook = hooks.length ? hooks[hooks.length - 1][1] : null;
+        if (hook === "useMemo" || hook === "useCallback") out.push({ line: i + 1, snippet: l.trim(), msg: `${hook} with a suppressed deps warning: the React Compiler ignores deps the callback does not read.`, fix: "Pass the value the memo depends on into the callback (and keep side effects such as cache clears out of render)." });
+      });
+      return out;
+    },
+  },
+  {
     id: "PNPM-IGNORED-FIELD", sev: "P2",
     check(file, text) {
       if (!/(^|\/)package\.json$/.test(file) || /node_modules/.test(file)) return [];
@@ -1154,10 +1293,13 @@ try {
   fs.writeFileSync(path.join(fixture, "server", "routers.ts"), "createCashCheckout: protectedProcedure.input(z.object({ total: z.number().positive() }))\n");
   fs.mkdirSync(path.join(fixture, "lib"));
   fs.writeFileSync(path.join(fixture, "lib", "data.ts"), '{ spaceCode: "floor1", customerType: "student", hourlyRate: 15, dayCap: 70 }\n');
+  fs.mkdirSync(path.join(fixture, "app"));
+  fs.writeFileSync(path.join(fixture, "app", "_layout.tsx"), "const c = useMemo(() => make(), [address]); // eslint-disable-line react-hooks/exhaustive-deps\nuseEffect(() => run(items, onNew), [items]); // eslint-disable-line react-hooks/exhaustive-deps\n");
   const a = await call("dske_audit", { root: fixture });
   const ids = a.findings.map((f) => f.rule);
   check("audit catches client-trusted total", ids.includes("PAY-CLIENT-TOTAL"), JSON.stringify(ids));
   check("audit catches price drift (cap 70 vs lock 60)", ids.includes("PRICE-DRIFT"), JSON.stringify(ids));
+  check("audit catches a compiler-ignored useMemo dep (not useEffect)", ids.filter((id) => id === "UI-COMPILER-MEMO-DEPS").length === 1, JSON.stringify(ids));
 } finally {
   fs.rmSync(fixture, { recursive: true, force: true });
 }
@@ -1306,6 +1448,7 @@ pasted; otherwise prints the locks and signals that Claude Code adds to the cont
 // 1) Applies `lock: key = value` / `unlock key` when it is the first line of the prompt.
 // 2) Blocks prompts that contain a secret (exit 2: the prompt is erased and never reaches the model).
 // 3) Prints the locked decisions + the waste/lock signals it found; Claude Code adds stdout to the context.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -1354,6 +1497,7 @@ const SIGNALS = [
   [/paymob|fawry|stripe|payment gateway|بوابة (دفع|الدفع)|دفع (إلكتروني|اونلاين|أونلاين)/i, "LOCK CONFLICT payments.gateway = none — surface the conflict; do not add a gateway unless the user unlocks it."],
   [/from scratch|start over|rewrite (the )?(whole|entire)|من الصفر|من جديد/i, "LOCK CONFLICT product.build_mode = incremental — propose the smallest slice instead of recreating the project."],
   [/telegram|تيليجرام|تليجرام/i, "LOCK CHECK integrations.telegram = off — needs owner secrets, route and verification first."],
+  [/router|mikrotik|wi-?fi|راوتر|واي ?فاي|انترنت|إنترنت/i, "LOCK CHECK integrations.wifi — load dske-router-lab; run tests/integration/wifi*.test.ts and `pnpm router:lab` (real RouterOS in QEMU) before committing router changes."],
   [/(publish|release|upload|submit).{0,40}(play store|app store|testflight|google play)|eas submit|apk|aab|ارفع|انشر/i, "LOCK CHECK release.* — no build/publish claims without a real successful build; auto publish is off."],
   [/(price|سعر|أسعار|اسعار|تسعير)/i, "Prices are locked in decisions.md (price.*). Call dske_quote; change a price only through `lock: price.<space>.<type> = hourly/cap`."],
   [/(hours|مواعيد|ساعات العمل|الجمعة)/i, "Hours are locked (hours.*). Call dske_hours for any hours logic or test."],
@@ -1363,9 +1507,31 @@ const SIGNALS = [
 ];
 for (const [re, msg] of SIGNALS) if (re.test(p)) notes.push(msg);
 
+// The latest state, so every request (and every task Claude starts for itself) is prepared against what was reached:
+// the last commits and the owner decisions still open in TODO.md. Never fails the hook.
+function latestState() {
+  const out = [];
+  try {
+    const log = execFileSync("git", ["log", "-3", "--format=%h %s"], { cwd: root, encoding: "utf8", timeout: 3000 }).trim();
+    if (log) out.push("Latest commits:", ...log.split("\n").map((l) => `  • ${l}`));
+  } catch { /* not a git checkout: skip */ }
+  try {
+    const todo = fs.readFileSync(path.join(root, "TODO.md"), "utf8");
+    const open = (todo.split("## قرارات مطلوبة من المالك")[1] ?? "").split("\n").filter((l) => /^\d+\. /.test(l));
+    if (open.length) out.push(`Owner decisions still open (TODO.md): ${open.length}`);
+  } catch { /* no TODO.md: skip */ }
+  return out;
+}
+
 console.log([
   "[DSKE PromptMaster — automatic]",
   "Apply the dske-promptmaster skill now: rewrite → audit waste → check locks → receipt (≤5 lines) → execute.",
+  "Binding (process.promptmaster): also run it before every task you start for yourself; no step skips it.",
+  "Binding (process.failure_interrogation): before calling any step done, keep asking NEW questions of the form \"why would this",
+  "  fail in real production at a serious company?\" (other devices, slow/no network, two staff at once, wrong role, restart,",
+  "  bad data, timezone, old build, store review…), run or test each one, fix what fails in place (upgrade, never rebuild), and",
+  "  stop only when a fresh round finds nothing. Report the questions asked and what each one found.",
+  ...latestState(),
   ...(notes.length ? ["Signals:", ...notes.map((n) => `  • ${n}`)] : ["Signals: none"]),
   `Locked decisions (${path.relative(root, file)}):`,
   ...decisions,
@@ -1454,7 +1620,7 @@ Each slice ends with the §5 `dske-verify-release` report. Order matters: money 
 | **S5 Roles, admin, owner** | DEF-10; role assignment; admin settings (hours, capacity, menu, wallet receivers, staff); owner view (unacknowledged alerts first, then revenue); CSV export; permission-matrix test | Matrix covers every procedure × role and fails on a new unclassified procedure |
 | **S6 Bookings & deletion** | Classroom booking rules; customer deletion guards; cancel bookings on deletion | Tests for each error code in `dske-business-rules` |
 | **S7 Hardening** | i18n crawl (no Arabic left in English mode), accessibility pass, offline bar, concurrency tests, DEF-14 | All green; audit P1 = 0 or each one has a TODO line with a reason |
-| **S8 Release** | DEF-12; icons; `pnpm db:push` (approved); OAuth end to end; EAS build with the owner's `EXPO_TOKEN` | A real build id + artifact link; honest report; no auto publish |
+| **S8 Release** | DEF-12; icons; `pnpm db:push` (approved); venue sign-in end to end; EAS build with the owner's `EXPO_TOKEN` | A real build id + artifact link; honest report; no auto publish |
 
 ---
 
@@ -1485,7 +1651,7 @@ Each slice ends with the §5 `dske-verify-release` report. Order matters: money 
 | `guard-bash.mjs` — 17 commands | 12 blocked (rm -rf, rm -r -f, force push, reset --hard, sudo, curl\|bash, cat .env, cat .env.production, printenv, eas submit, drizzle-kit drop, rm in reference/), 5 allowed (git push -u, pnpm test, pnpm check, pnpm db:push → asks via settings, git status) |
 | Skill frontmatter (skill-creator `quick_validate`) | 6/6 valid |
 | `.mcp.json`, `package.json` | valid JSON |
-| Extraction round-trip: the §1 command run on this file in an empty folder | **16/16 files byte-identical** to the tested files; a second run skips all 16; `selftest.mjs` from the extracted copy → All checks passed; `audit-cli.mjs` from the extracted copy → P0 0 · P1 0 · P2 0 on this project |
+| Extraction round-trip: the §1 command run on this file in an empty folder | **17/17 files byte-identical** to the tested files; a second run skips all 17; `selftest.mjs` from the extracted copy → All checks passed; `audit-cli.mjs` from the extracted copy → P0 0 · P1 0 · P2 0 on this project |
 | `settings.json` against the official schema (json.schemastore.org `claude-code-settings`, validated with ajv) | **valid** |
 | **Not run** | The app's own `pnpm check` / `pnpm test` (the Expo dependencies were not installed here); a live Claude Code session loading these hooks; any build |
 
@@ -1509,9 +1675,28 @@ The A→Z plan was executed on the `code.zip` line, which now lives in this fold
 | S9 Resilience & live ops | offline bar, bilingual crash screen and sign-in screen, live banners (order ready / paid / transfer rejected), desk arrival chime, per-user mutation rate limit, 100 KB body cap, CI workflow (MySQL 8.4 + MariaDB 10.11) | live browser runs: banner 13 s, desk alert 7.9 s, offline bar 0.5 s; 71/71 tests on MariaDB 10.11 **and** MySQL 8.0 |
 | S10 Owner intelligence & automation | 7/30-day reports (revenue by day and method, growth vs previous period, peak hours, best sellers, new vs returning, by space), live reception floor with running amounts, name/mobile search, automatic day summary after closing, opt-in owner push (no PII, retry-safe), translation-coverage test, one-command `pnpm gate` | 79/79 tests on MariaDB 10.11 **and** MySQL 8.0; live server raised its first day summary; 9 phone screenshots, no console errors |
 | S11 Owner decisions (2026-11-28) | student check stays human judgement (locked, closed topic); classrooms = the three Business rooms (100/120/180 per hour), booked per room with an estimate, walk-ins refused while booked (`room_booked`), generic classroom retired; cash invoices round up to the next 5 EGP as a recorded `rounding` line (wallet exact); migration 0005 expand-only | 82/82 tests on MariaDB 10.11 **and** MySQL 8.0; live invoice 43 + 2 rounding = 45; booking screens in ar/en |
+| S12 Internet without a venue server | MikroTik hotspot with local users synced to `/api/wifi/sync` every 15 s (outbound HTTPS, fixed-width add/set/del, all-or-nothing apply, never executes API text); session codes, emergency codes (offline copy at the desk), router-local closing guard, router offline/online alerts, owner-only key rotation + one-time RouterOS script | router simulator + 7 scenarios + 3×400-event seeded chaos; two deliberate mutants caught; sandbox found and closed 2 gaps; live HTTP sync 55 ms / 14 ms; 97/97 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S13 Three apps, one codebase | `APP_VARIANT` customer / desk / owner: own names, bundle ids (`.desk`, `.owner`), deep-link schemes (sign-in returns to the right app), icons and splash; desk shows the counter tabs, owner opens on reports and requires admin/owner; installed customer app has no staff screens; `eas.json` preview + production per app, no auto-submit | test pins the customer identifiers; web runs of Desk and Owner (tabs, landing route, refusal + sign-out); 101/101 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S14 Table numbering | 27 tables (owner-adjustable) numbered 1–27 across both floors; pick/change during a floor session, shared tables allowed, set by reception at start; shown on the kitchen board and the live floor; `invalid_table` outside 1..count and on rooms; migration 0007 expand-only | 3 integration tests; live run: customer picked table 7, desk saw it; 104/104 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S15 Full router kit | one script after the WinBox Hotspot Setup wizard: http-pap + cookie login, shared-users=1, no RADIUS, walled garden (HTTP + IP) for the API, web app and sign-in hosts, router downloads our login/alogin pages from the API, sync + closing guard; re-run safe; branded Arabic/English hotspot pages with no external resources | generator + page tests; rendered and submitted in a browser (paste clean-up bug found and fixed); 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S16 Real RouterOS lab | `pnpm router:lab`: RouterOS CHR 7.16.2 in QEMU as the venue router + a second CHR as a customer device; the exact Admin script imported; lab CA keeps certificate checks as in production; outage / damaged-reply injection; new `dske-router-lab` skill wired into the contract and the PromptMaster hook | found and fixed 2 RouterOS-only bugs (`find where default=no` matches nothing → code login was never enabled; login-page download failed); 18/18 lab checks incl. real captive redirect, wrong/right code, cut-off after session end; 106/106 tests on MariaDB 10.11 **and** MySQL 8.0 |
+| S17–S18 Free Android builds | owner decision: test for free first (no Google/Apple/EAS account). `pnpm android:apk <customer\|desk\|owner> [api-url]` = expo prebuild + Gradle in the sandbox, debug-key signed, arm64; Maven Central mirror for HTTP 429; test builds ask for the server address on first launch (tested against `/api/health`, saved on the phone, Account > Change server) | aapt2/apksigner per variant: right package id, label, SDK 36, signed; address screen tested (invalid, unreachable, saved) |
+| S19 Android lab | `pnpm android:emulator` (Android 10 x86_64, no KVM) + `pnpm android:lab`: installs the real APK and drives first launch through uiautomator (address → keyboard → go key → home), RTL checked from screenshot pixels, logcat scanned for `[api] … failed`; phone APKs are built only after it passes | found and fixed 4 native-only bugs: RTL text flipped to the left; keyboard over inputs (edge-to-edge); tRPC client frozen before the address existed + cache cleared every render (React Compiler memo — new audit rule UI-COMPILER-MEMO-DEPS with self-test); tab labels read icon glyphs. Lab 7/7 |
+| S20 Venue accounts | sign-in without any external service: Egyptian mobile + password on the venue server (`workspace_local_logins`, additive migration 0008); scrypt hashes; atomic 5-attempt lockout (15 min, self-healing) + per-address limit; tokens carry a session version so a password change, desk reset, promotion or deletion signs out old devices; `pnpm owner:create` (refuses an existing number unless `--promote-existing`); desk single-use recovery codes (15 min, hashed; the customer chooses the password, staff never know it) and deletion, both by role tier (the owner can never be deleted from the app); customer change-password; first-start signing secret kept in the DB when JWT_SECRET is unset; `TRUST_PROXY` hop count | independent security review in two rounds: 3 blocking + 5 smaller findings fixed; 16 integration tests incl. a 25-way parallel guess burst, mutation-checked (each protection removed → tests fail), on MariaDB 10.11 and MySQL 8.0; permission matrix +2 procedures; web walkthrough AR/EN; Android lab sign-up |
+| S21 Venue server | `pnpm venue:build` (single-page web export + server bundle) and `pnpm venue:start`: the API also serves the web app (one address for Android apps and iPhone Safari); same-origin requests allowed only in that mode; Arabic guide `VENUE_SERVER.md`; README brought up to date | tested over a network address on plain http (not localhost): found and fixed the CORS 403 on sign-in and a React hydration mismatch; prices, sign-in, LAN cookie, deep-link refresh, no console errors; 4 new CORS tests; Android lab 12/12 incl. sign-up |
+| S22 Router ↔ venue PC (no domain) | the venue PC issues its own CA once (`server/wifi/venue-tls.ts`, node-forge, `data/tls`, keys 0600) and a server certificate for its addresses (re-issued on address change / near expiry); HTTPS for the router on `ROUTER_HTTPS_PORT`; the router script embeds and imports the CA (once, re-paste safe, older venue CAs removed) and keeps `check-certificate=yes-without-crl`; Admin picks the PC's network address; also `db:migrate` and `venue:backup` (gzip dumps, rotation, restore tried) | RouterOS 7.16.2 probe: CA from a script string imports as trusted, a server not signed by it is refused; router lab venue mode 23/23 after hours and hosted mode 20/20 (regression) (lab made time-independent: it had failed at 23:35 because opening a session after closing is refused); TLS unit tests incl. a real handshake; script block + address-choice integration tests |
+| S23 In-place updates + cleanup | every APK carries a build number (`APP_BUILD_NUMBER` → versionCode, shown under Account); a new build installs over the old one and keeps the sign-in and server address; first connection retries once on timeout (8 s, then 15 s); dead code removed (14 unused template files, unused symbols and libraries) and `knip` added to `pnpm gate` (owner decision quality.no_dead_code) | Android lab 14/14 from a cold boot incl. the update-in-place check; gate 7/7 |
+| S24 Venue server runs unattended | `pnpm venue:start` runs `scripts/venue-run.mjs`: restarts the server after a crash (1 s, 2 s … 30 s back-off) or after 3 missed `/api/health` answers (a frozen process), daily logs in `logs/` (newest 14 kept), clean stop on Ctrl+C / service stop; `pnpm venue:autostart` (no admin rights): Windows Startup-folder entry + daily `Dske Backup` task, Linux systemd user units (server + backup timer); `--dry-run`, `--remove` | 6 tests (crash, freeze, 14-day rotation, clean stop, Windows and Linux setup); the real server bundle killed with SIGKILL was back on `/api/health` within 1 s |
+| S25a Template platform glue removed | Manus OAuth routes, user sync, cron sessions, iframe runtime, storage proxy, system router, OWNER_OPEN_ID promotion, client debug logs and axios deleted; only venue-account sessions authenticate (version check on every token); no-console lint rule; server bundle dist/index.mjs | independent reviewer (5 findings fixed, re-checked); mutation test on the session rule; gate 7/7 |
+| S25b Permissions per app | customer APK 14 → 4 permissions (no microphone, storage, overlay, biometrics, background media); staff apps add camera + alert service only; expo-video removed; `check-permissions.mjs` fails the build on anything else | real customer build passed the check; customer Android lab 14/14 |
+| S25 Background order alerts + staff Account | Kotlin foreground service (`modules/desk-alerts`) polls `workspace.staff.pulse` (staff only, ids only, newest first) every 10 s, rings the Dske chime with the app closed, stops on sign-out or a refused session; staff Account & device tab (alerts, test, notification/battery settings, keep awake, password, language, server, version, sign out) | Desk Android lab 14/14 with the device's own log (alert in background, stop button, 401 stop); pulse integration tests incl. busy day; native↔app agreement tests |
+| S25c Template demo + Tailwind removed | /dev/theme-lab and /dev/server-setup routes, NativeWind/Tailwind (4 libraries), unused icon component (expo-symbols) deleted; theme choice saved on the device; web follows it | web dark-mode bug reproduced then fixed in a real browser (light → dark → reload kept → light, 0 page errors) |
+| S26 Dske Dev (4th app) | owner-only system console: host, Node, uptime, memory, database version, migrations applied vs shipped, session-key source, router HTTPS + last sync, backups, the server's own problem lines; Back up now (one at a time); customer-level permissions; APK only | Dev Android lab 10/10 incl. a real backup file on the PC; system integration tests (admin/desk/customer refused); gate 7/7 |
+| S27 Printing, day close, CSV file, Roles | desk receipt printed from the server's settled payment (customer, lines, total, time; inputs locked while confirming); day close for any Cairo date, refetched before print, never stale; CSV as a real file via the share sheet; Roles staff-first with name/e-mail/mobile search; true open-alert count with the newest 3 first; expo-print fix (expo/expo#52422) built from source, and the APK build fails without it | independent review (1 P0, 3 P1, 5 P2 fixed; 2 re-reviews); integration tests on the receipt and pending count; Desk Android lab 17/17 (receipt prints), Owner Android lab 11/11 (day close prints, CSV share sheet, Roles phone search); print preview screenshot |
+| S28 Lean release builds | R8 code + resource shrinking; mapping kept per build; ML Kit barcode scanner only in Desk/Owner (expo-camera built from source, -dontwarn for the two absent packages); build fails if an app has the scanner when it must not, or lacks it when it needs it; print-fix guard reads the R8 mapping | customer 59.5→40.6 MB, dev 59.5→40.6, desk 59.6→48.0, owner 59.6→48.0 (x86_64); Android labs on the shrunk builds: customer 14/14, desk 18/18, dev 10/10, owner 11/11; Admin's menu price list collapsed with search |
 
 Found and fixed during execution (not in §9): InnoDB snapshot reads let two customers take the last seat (fixed with
 locking reads), and second-precision DB timestamps billed an exact hour as 75 minutes (fixed + regression test).
 DEF-12 resolved by evidence: the pinned pnpm 9 reads the `package.json` field, so `PNPM-IGNORED-FIELD` now fires only
-for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 82/82 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
-Not done (needs owner input): table counts for table numbering, real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.
+for pnpm ≥ 10. Final gate (`pnpm gate`): `pnpm check` ✅ · `pnpm lint` ✅ · 106/106 tests ✅ (MariaDB 10.11 and MySQL 8.0) · MCP self-test ✅ · `dske_audit` P0 0 · P1 0 · P2 0.
+Not done (needs owner input): pasting the router script at the venue (validated on RouterOS 7.16.2 in the lab), real-device camera test, EAS build, Telegram/email alert details, the dedicated GitHub repository.

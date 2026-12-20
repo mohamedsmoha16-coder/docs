@@ -7,24 +7,24 @@ import { callerFor, describeDb, makeUser, outcome, resetDb } from "../helpers/in
 
 type Level = "public" | "customer" | "staff" | "admin";
 const MATRIX: Record<string, Level> = {
-  "system.health": "public", "system.notifyOwner": "admin",
-  "auth.me": "public", "auth.logout": "public",
+  "auth.me": "public", "auth.logout": "public", "auth.register": "public", "auth.login": "public", "auth.changePassword": "customer", "auth.resetWithCode": "public",
   "workspace.catalog": "public",
   "workspace.me": "customer", "workspace.updateProfile": "customer", "workspace.requestStudent": "customer",
   "workspace.openSession": "customer", "workspace.closeSession": "customer", "workspace.createOrder": "customer",
   "workspace.createCheckout": "customer", "workspace.rotateCashQr": "customer", "workspace.cancelCheckout": "customer",
-  "workspace.submitTransfer": "customer",
+  "workspace.submitTransfer": "customer", "workspace.setTable": "customer",
   "workspace.bookings.mine": "customer", "workspace.bookings.create": "customer", "workspace.bookings.cancel": "customer", "workspace.bookings.day": "customer",
   "workspace.staff.queue": "staff", "workspace.staff.inspectQr": "staff", "workspace.staff.settleCash": "staff",
   "workspace.staff.settleCashManual": "staff", "workspace.staff.approveTransfer": "staff", "workspace.staff.rejectTransfer": "staff",
-  "workspace.staff.kitchen": "staff", "workspace.staff.advanceOrder": "staff", "workspace.staff.customer": "staff", "workspace.staff.floor": "staff", "workspace.staff.search": "staff",
-  "workspace.staff.setStudent": "staff", "workspace.staff.openSessionFor": "staff", "workspace.staff.closeSessionFor": "staff",
+  "workspace.staff.kitchen": "staff", "workspace.staff.pulse": "staff", "workspace.staff.advanceOrder": "staff", "workspace.staff.customer": "staff", "workspace.staff.floor": "staff", "workspace.staff.wifi": "staff", "workspace.staff.search": "staff",
+  "workspace.staff.setStudent": "staff", "workspace.staff.recoveryCode": "staff", "workspace.staff.openSessionFor": "staff", "workspace.staff.closeSessionFor": "staff",
   "workspace.staff.bookingsDay": "staff", "workspace.staff.cancelBooking": "staff",
   "workspace.admin.overview": "admin", "workspace.admin.closeDay": "admin", "workspace.admin.ackAlert": "admin",
   "workspace.admin.setCapacity": "admin", "workspace.admin.menu": "admin", "workspace.admin.setMenuItem": "admin",
   "workspace.admin.users": "admin", "workspace.admin.setRole": "admin", "workspace.admin.setWalletReceiver": "admin",
   "workspace.admin.deleteCustomer": "admin", "workspace.admin.exportPayments": "admin",
-  "workspace.admin.reports": "admin", "workspace.admin.automation": "admin", "workspace.admin.setOwnerPush": "admin",
+  "workspace.admin.reports": "admin", "workspace.admin.setTableCount": "admin", "workspace.admin.automation": "admin", "workspace.admin.setOwnerPush": "admin",
+  "workspace.admin.systemStatus": "admin", "workspace.admin.runBackup": "admin", "workspace.admin.wifiEnable": "admin", "workspace.admin.wifiSsid": "admin", "workspace.admin.wifiRotateKey": "admin", "workspace.admin.wifiEmergencyCreate": "admin", "workspace.admin.wifiEmergencyRevoke": "admin",
 };
 const LEVEL_RANK: Record<Level, number> = { public: 0, customer: 1, staff: 2, admin: 3 };
 const ROLE_RANK = { anonymous: 0, user: 1, reception: 2, admin: 3, owner: 3 } as const;

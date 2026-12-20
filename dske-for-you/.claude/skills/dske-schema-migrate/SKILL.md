@@ -21,7 +21,7 @@ Never drop and stop writing in the same change. Never edit a migration file that
 
 ## Commands
 - `pnpm db:push` runs `drizzle-kit generate && drizzle-kit migrate`. It writes to the real database: run it only
-  after the user approves (settings ask for it), and before the first real OAuth/API flow, as TODO §11 says.
+  after the user approves (settings ask for it), and before the first real sign-in/API flow, as TODO §11 says.
 - Read the generated SQL in `drizzle/NNNN_*.sql` before migrating. If it drops or retypes a column with data, stop
   and redesign as expand/contract.
 - No blind write/delete test runs against the shared database. Tests use their own data or a test database.
@@ -32,8 +32,17 @@ Never drop and stop writing in the same change. Never edit a migration file that
 - Checkout `id` is a UUID, token stored as `sha256` hex (`char(64)`), `expiresAt` indexed with `status`.
 - Money columns: integers in EGP for new tables (the owner's prices are whole pounds); existing `decimal(10,2)`
   columns stay until a planned migration, and amounts are compared with an explicit tolerance there.
-- Keep the `users` table's OAuth columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
+- Keep the `users` table's identity columns (`openId`, `loginMethod`, `lastSignedIn`) untouched; add profile data
   (phone, WhatsApp, customer type, verification) in a separate `workspace_customers` table keyed by `userId`.
+
+## Venue accounts (sign-in without an external service)
+- `workspace_local_logins` (userId → mobile, scrypt hash, lockout, `sessionVersion`); users rows get
+  `openId = local:<uuid>`, `loginMethod = phone`. Self sign-up is always role `user`.
+- Anything that changes a password, promotes, or deletes an account must bump `sessionVersion` (or delete the row):
+  `sdk.authenticateRequest` rejects a `local:` token whose `sv` differs, which is how old devices are signed out.
+- Password checks go through `attemptPassword` (atomic reservation before verifying); never read-then-write the
+  failure counter. The owner account is made only by `pnpm owner:create`; desk recovery codes and customer deletion follow
+  `ACCOUNT_TIERS` / `DELETE_TIERS` (the owner is never touched from the app). Staff never set or see a password.
 
 ## Roles and the permission matrix
 - Roles: `user` (customer), `reception`, `admin`, `owner` (the `complete` line used `staff` + `isActive` +

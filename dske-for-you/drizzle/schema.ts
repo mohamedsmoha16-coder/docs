@@ -16,7 +16,7 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
-/** Customer profile, separate from the OAuth-owned users row. checkinId is the only id shown in QR codes. */
+/** Customer profile, separate from the users row (the sign-in identity). checkinId is the only id shown in QR codes. */
 export const workspaceCustomers = mysqlTable("workspace_customers", {
   userId: int("userId").primaryKey().references(() => users.id),
   checkinId: varchar("checkinId", { length: 36 }).notNull().unique(),
@@ -68,6 +68,8 @@ export const workspaceSessions = mysqlTable("workspace_sessions", {
   serviceDate: varchar("serviceDate", { length: 10 }),
   closeReason: mysqlEnum("closeReason", ["customer", "staff", "closing_time", "stale"]),
   openedById: int("openedById"),
+  /** Table number (1..tables.count) on the open floors; several customers can share a big table. */
+  tableNo: int("tableNo"),
   /** DB-enforced "one active session per customer": NULL unless active, unique when set. */
   activeUserId: int("activeUserId").generatedAlwaysAs(sql`(case when \`status\` = 'active' then \`userId\` else null end)`, { mode: "stored" }),
 }, (t) => [
@@ -163,6 +165,46 @@ export const workspaceAlerts = mysqlTable("workspace_alerts", {
   acknowledgedById: int("acknowledgedById"),
 }, (t) => [index("workspace_alerts_ack_created").on(t.acknowledgedAt, t.createdAt)]);
 
+/**
+ * Internet access codes the venue router enforces. "session" codes live exactly as long as an active session;
+ * "emergency" codes are pre-issued by the owner for when the router cannot reach the API (single use, time-capped).
+ */
+export const workspaceWifiCodes = mysqlTable("workspace_wifi_codes", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 16 }).notNull().unique(),
+  kind: mysqlEnum("kind", ["session", "emergency"]).notNull(),
+  sessionId: int("sessionId").references(() => workspaceSessions.id).unique(),
+  /** Emergency codes only: total online minutes the router allows. */
+  minutes: int("minutes"),
+  createdById: int("createdById"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  firstSeenAt: timestamp("firstSeenAt"),
+  lastSeenAt: timestamp("lastSeenAt"),
+  revokedAt: timestamp("revokedAt"),
+  exhaustedAt: timestamp("exhaustedAt"),
+}, (t) => [index("workspace_wifi_codes_kind").on(t.kind, t.revokedAt)]);
+
+/**
+ * Venue accounts: sign-in with an Egyptian mobile number + password on the venue's own server (no external login
+ * service). The users row keeps the template's column shape (openId = "local:<uuid>", loginMethod = "phone").
+ * passwordHash = "scrypt$N$r$p$salt$hash" (base64url); five wrong passwords lock the number for 15 minutes.
+ * sessionVersion is carried in every session token; a password change, desk reset or owner promotion bumps it, which
+ * signs out every device that still holds an older token.
+ */
+export const workspaceLocalLogins = mysqlTable("workspace_local_logins", {
+  userId: int("userId").primaryKey().references(() => users.id),
+  phone: varchar("phone", { length: 11 }).notNull().unique(),
+  passwordHash: varchar("passwordHash", { length: 160 }).notNull(),
+  failedCount: int("failedCount").default(0).notNull(),
+  lockedUntil: timestamp("lockedUntil"),
+  sessionVersion: int("sessionVersion").default(1).notNull(),
+  /** Desk recovery: a short-lived single-use code (stored hashed) that lets the customer choose a new password. */
+  resetCodeHash: varchar("resetCodeHash", { length: 160 }),
+  resetCodeUntil: timestamp("resetCodeUntil"),
+  passwordSetAt: timestamp("passwordSetAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 /** Small admin-editable settings (e.g. wallet.receiver). Readable only through authenticated procedures. */
 export const workspaceSettings = mysqlTable("workspace_settings", {
   key: varchar("key", { length: 64 }).primaryKey(),
@@ -173,12 +215,5 @@ export const workspaceSettings = mysqlTable("workspace_settings", {
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-export type WorkspaceCustomer = typeof workspaceCustomers.$inferSelect;
-export type WorkspaceSpace = typeof workspaceSpaces.$inferSelect;
 export type WorkspaceSession = typeof workspaceSessions.$inferSelect;
-export type WorkspaceOrder = typeof workspaceOrders.$inferSelect;
 export type WorkspaceCheckout = typeof workspaceCheckouts.$inferSelect;
-export type WorkspaceDayPass = typeof workspaceDayPasses.$inferSelect;
-export type WorkspacePayment = typeof workspacePayments.$inferSelect;
-export type WorkspaceBooking = typeof workspaceBookings.$inferSelect;
-export type WorkspaceAlert = typeof workspaceAlerts.$inferSelect;

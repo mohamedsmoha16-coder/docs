@@ -42,12 +42,14 @@ async function testServer(
     "https://8081-sandbox.example.test",
     "https://8328-sandbox.example.test",
   ]),
+  sameOriginAllowed = false,
 ): Promise<string> {
   const app = express();
   app.use(
     createCorsMiddleware(
       allowedOrigins,
       () => localApi,
+      sameOriginAllowed,
     ),
   );
   app.get("/read", (_req, res) => res.json({ ok: true }));
@@ -275,5 +277,22 @@ describe("Mobile API origin and cookie isolation", () => {
     expect(options.domain).toBeUndefined();
     if (previousPackager === undefined) delete process.env.EXPO_PACKAGER_PROXY_URL;
     else process.env.EXPO_PACKAGER_PROXY_URL = previousPackager;
+  });
+});
+
+describe("venue mode: the API server also serves the web app", () => {
+  const post = (base: string, origin: string) => fetch(`${base}/write`, { method: "POST", headers: { Origin: origin } });
+
+  it("accepts the page's own same-origin writes only when the web app is served here", async () => {
+    const on = await testServer(false, new Set(), true);
+    expect((await post(on, on)).status).toBe(200);
+    expect((await post(on, "https://evil.example.test")).status).toBe(403);
+    expect((await post(on, on.replace("http://", "https://"))).status).toBe(403); // another scheme is another origin
+    expect((await post(on, on.replace(/:\d+$/, ":1"))).status).toBe(403); // another port too
+  });
+
+  it("keeps refusing same-origin writes when the web app is not served (the default)", async () => {
+    const off = await testServer(false, new Set());
+    expect((await post(off, off)).status).toBe(403);
   });
 });

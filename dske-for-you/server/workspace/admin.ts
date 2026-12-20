@@ -1,10 +1,11 @@
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, like, lt, or, sum } from "drizzle-orm";
 
-import { users, workspaceAlerts, workspaceCheckouts, workspaceMenuItems, workspaceOrders, workspacePayments, workspaceSessions, workspaceSettings, workspaceSpaces } from "../../drizzle/schema";
+import { users, workspaceAlerts, workspaceCheckouts, workspaceLocalLogins, workspaceMenuItems, workspaceOrders, workspacePayments, workspaceSessions, workspaceSettings, workspaceSpaces } from "../../drizzle/schema";
 import { cairoDate, cairoInstant } from "../../lib/workspace/time";
 import { normalizeEgyptPhone, round2 } from "../../shared/workspace/checkout";
 import { spacesWithOccupancy } from "./catalog";
-import { affected, clock, fail, num, raiseAlert, requireDb } from "./core";
+import { waitingAtDesk } from "./settlement";
+import { affected, clock, fail, num, putSetting, raiseAlert, requireDb } from "./core";
 
 type Actor = { id: number; role: string };
 
@@ -37,16 +38,18 @@ export async function closeDay(date: string) {
 
 export async function ownerOverview(date = cairoDate(clock.now())) {
   const db = await requireDb();
-  const [day, occupancy, openAlerts, recentAlerts, queue, kitchen] = await Promise.all([
+  const [day, occupancy, openAlerts, recentAlerts, queue, kitchen, alertsOpen] = await Promise.all([
     closeDay(date),
     spacesWithOccupancy(db),
     db.select().from(workspaceAlerts).where(isNull(workspaceAlerts.acknowledgedAt)).orderBy(desc(workspaceAlerts.createdAt)).limit(30),
     db.select().from(workspaceAlerts).where(isNotNull(workspaceAlerts.acknowledgedAt)).orderBy(desc(workspaceAlerts.createdAt)).limit(10),
-    db.select({ n: count() }).from(workspaceCheckouts).where(or(and(eq(workspaceCheckouts.status, "awaiting_cash"), gte(workspaceCheckouts.expiresAt, clock.now())), eq(workspaceCheckouts.status, "transfer_submitted"))),
+    db.select({ n: count() }).from(workspaceCheckouts).where(waitingAtDesk(clock.now())), // the same rule as the desk queue
     db.select({ n: count() }).from(workspaceOrders).where(inArray(workspaceOrders.status, ["new", "preparing", "ready"])),
+    db.select({ n: count() }).from(workspaceAlerts).where(isNull(workspaceAlerts.acknowledgedAt)),
   ]);
   const alert = (a: typeof openAlerts[number]) => ({ id: a.id, kind: a.kind, severity: a.severity, payload: JSON.parse(a.payloadJson) as Record<string, unknown>, createdAt: a.createdAt, acknowledged: a.acknowledgedAt != null });
-  return { day, occupancy, alerts: openAlerts.map(alert), recentAlerts: recentAlerts.map(alert), pendingPayments: Number(queue[0]?.n ?? 0), openOrders: Number(kitchen[0]?.n ?? 0) };
+  // alerts: the newest 30 to review; alertsOpen: how many are really waiting (can be more than the list).
+  return { day, occupancy, alerts: openAlerts.map(alert), alertsOpen: Number(alertsOpen[0]?.n ?? 0), recentAlerts: recentAlerts.map(alert), pendingPayments: Number(queue[0]?.n ?? 0), openOrders: Number(kitchen[0]?.n ?? 0) };
 }
 
 export async function acknowledgeAlert(actor: Actor, alertId: number) {
@@ -83,13 +86,21 @@ export async function allMenuItems() {
   return rows.map((r) => ({ code: r.code, categoryCode: r.categoryCode, nameAr: r.nameAr, nameEn: r.nameEn, price: num(r.price), active: r.active === 1 }));
 }
 
+/**
+ * Roles card: without a search, the staff (reception, admin, owner) — the people whose roles are managed. With a
+ * search, anyone by name, e-mail or the mobile number they sign in with (venue accounts have no e-mail).
+ */
 export async function listUsers(search?: string) {
   const db = await requireDb();
   const term = search?.trim();
-  const rows = await db.select({ id: users.id, name: users.name, email: users.email, role: users.role, lastSignedIn: users.lastSignedIn }).from(users)
-    .where(term ? or(like(users.name, `%${term}%`), like(users.email, `%${term}%`)) : undefined)
-    .orderBy(desc(users.lastSignedIn)).limit(50);
-  return rows;
+  const phone = term ? normalizeEgyptPhone(term) ?? term.replace(/\D/g, "") : "";
+  const literal = (text: string) => `%${text.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`; // "%" or "_" typed in a search matches itself
+  const match = term
+    ? or(like(users.name, literal(term)), like(users.email, literal(term)), ...(phone.length >= 4 ? [like(workspaceLocalLogins.phone, literal(phone))] : []))
+    : inArray(users.role, ["reception", "admin", "owner"]);
+  return db.select({ id: users.id, name: users.name, email: users.email, phone: workspaceLocalLogins.phone, role: users.role, lastSignedIn: users.lastSignedIn })
+    .from(users).leftJoin(workspaceLocalLogins, eq(workspaceLocalLogins.userId, users.id))
+    .where(match).orderBy(desc(users.lastSignedIn)).limit(30);
 }
 
 const ELEVATED = ["admin", "owner"];
@@ -134,3 +145,13 @@ export async function exportPayments(from: string, to: string) {
   for (const r of rows) lines.push([r.id, r.paidAt, r.kind, r.method, num(r.amount).toFixed(2), safe(r.customer)].map(csvCell).join(","));
   return { from, to, count: rows.length, csv: lines.join("\n") };
 }
+
+/** Number of tables (owner: 27 across both floors). Tables are numbered 1..count; chairs are not tracked. */
+export async function setTableCount(actor: Actor, count: number) {
+  if (!Number.isInteger(count) || count < 1 || count > 200) fail("invalid_table");
+  const db = await requireDb();
+  await putSetting(db, "tables.count", String(count), actor.id);
+  await raiseAlert(db, "table_count_changed", "info", { count, by: actor.id });
+  return { count };
+}
+

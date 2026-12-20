@@ -1,5 +1,8 @@
+import { isNull } from "drizzle-orm";
 import { beforeEach, expect, it } from "vitest";
 
+import { workspaceAlerts } from "../../drizzle/schema";
+import { requireDb } from "../../server/workspace/core";
 import { advance, callerFor, describeDb, makeUser, outcome, resetDb, setNow } from "../helpers/integration";
 
 describeDb("roles, admin and bookings (real MariaDB)", () => {
@@ -16,6 +19,36 @@ describeDb("roles, admin and bookings (real MariaDB)", () => {
     expect(await outcome(callerFor(owner).workspace.admin.setRole({ userId: target.id, role: "admin" }))).toBe("ok");
     const overview = await callerFor(owner).workspace.admin.overview();
     expect(overview.alerts.filter((a) => a.kind === "role_changed").map((a) => a.severity)).toContain("critical");
+  });
+
+  it("the Roles list shows the staff by default and finds a customer by the mobile number they sign in with", async () => {
+    const owner = callerFor(await makeUser("owner", "Venue Owner"));
+    await makeUser("reception", "Desk Sara");
+    await makeUser("user", "Email Customer");
+    const { user: mona } = await callerFor(null).auth.register({ name: "Mona Adel", phone: "01001234567", password: "qahwa-2026" });
+    const names = (rows: { name: string | null }[]) => rows.map((r) => r.name).sort();
+    expect(names(await owner.workspace.admin.users())).toEqual(["Desk Sara", "Venue Owner"]); // customers stay out until searched
+    for (const term of ["01001234567", "+20 100 123 4567", "1234567", "Mona"]) {
+      const found = await owner.workspace.admin.users({ search: term });
+      expect(found.map((r) => r.id), term).toEqual([mona.id]);
+      expect(found[0]).toMatchObject({ phone: "01001234567", role: "user" });
+    }
+    expect(names(await owner.workspace.admin.users({ search: "Sara" }))).toEqual(["Desk Sara"]);
+    expect((await owner.workspace.admin.users({ search: "100" })).map((r) => r.id)).not.toContain(mona.id); // under 4 digits never matches by phone
+    expect(await owner.workspace.admin.users({ search: "%" })).toEqual([]); // a typed "%" is a character, not "everyone"
+    expect(await owner.workspace.admin.users({ search: "_" })).toEqual([]);
+  });
+
+  it("counts every alert still waiting, even past the 30 newest it lists, newest first", async () => {
+    const owner = callerFor(await makeUser("owner"));
+    const db = await requireDb();
+    const base = new Date("2026-11-20T08:00:00Z").getTime();
+    await db.insert(workspaceAlerts).values(Array.from({ length: 35 }, (_, i) => ({ kind: "cash_settled", severity: "info" as const, payloadJson: JSON.stringify({ total: i }), createdAt: new Date(base + i * 60_000) })));
+    const overview = await owner.workspace.admin.overview();
+    expect(overview.alerts).toHaveLength(30);
+    expect(overview.alertsOpen).toBeGreaterThanOrEqual(35);
+    expect(overview.alertsOpen).toBe((await db.select().from(workspaceAlerts).where(isNull(workspaceAlerts.acknowledgedAt))).length);
+    expect(overview.alerts[0]!.payload.total).toBe(34); // the newest first
   });
 
   it("validates the wallet receiver and menu prices", async () => {

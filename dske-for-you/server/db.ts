@@ -1,7 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users } from "../drizzle/schema";
-import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -55,10 +54,6 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     if (user.role !== undefined) {
       values.role = user.role;
       updateSet.role = user.role;
-    } else if (ENV.ownerOpenId && user.openId === ENV.ownerOpenId) {
-      // The configured owner always signs in as owner (admin rights + owner-only role management).
-      values.role = "owner";
-      updateSet.role = "owner";
     }
 
     if (!values.lastSignedIn) {
@@ -89,5 +84,3 @@ export async function getUserByOpenId(openId: string) {
 
   return result.length > 0 ? result[0] : undefined;
 }
-
-// TODO: add feature queries here as your schema grows.

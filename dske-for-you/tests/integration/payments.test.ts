@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeEach, expect, it } from "vitest";
 
 import { workspaceAlerts, workspaceDayPasses, workspacePayments } from "../../drizzle/schema";
-import { requireDb } from "../../server/workspace/core";
+import { clock, requireDb } from "../../server/workspace/core";
 import { advance, callerFor, describeDb, makeUser, outcome, resetDb } from "../helpers/integration";
 
 async function customerWithDues(minutes = 61, space = "floor2") {
@@ -38,17 +38,58 @@ describeDb("payments (real MariaDB)", () => {
 
   it("settles cash once, with the exact amount, and tells the owner", async () => {
     const { user, api } = await customerWithDues();
-    const { qrPayload } = await api.workspace.createCheckout({ method: "cash", includeDues: true });
+    const { qrPayload, checkoutId } = await api.workspace.createCheckout({ method: "cash", includeDues: true });
     const reception = callerFor(await makeUser("reception"));
     expect((await reception.workspace.staff.inspectQr({ qrPayload: qrPayload! })).total).toBe(35);
     expect(await outcome(reception.workspace.staff.settleCash({ qrPayload: qrPayload!, receivedAmount: 31.25 }))).toBe("amount_must_match"); // the unrounded amount is not the cash invoice;
-    expect(await outcome(reception.workspace.staff.settleCash({ qrPayload: qrPayload!, receivedAmount: 35 }))).toBe("ok");
+    const settled = await reception.workspace.staff.settleCash({ qrPayload: qrPayload!, receivedAmount: 35 });
+    // The printed receipt is the server's record of this payment: its customer, lines, total and time.
+    expect(settled.receipt).toMatchObject({ checkoutId, method: "cash", total: 35, customerName: user.name, paidAt: clock.now() });
+    expect(settled.receipt.lines.map((l) => l.amount)).toEqual([31.25, 3.75]);
+    expect(settled.receipt.lines.every((l) => l.labelAr.length > 0 && l.labelEn.length > 0)).toBe(true);
     expect(await outcome(reception.workspace.staff.settleCash({ qrPayload: qrPayload!, receivedAmount: 35 }))).toBe("already_settled");
     const db = await requireDb();
     const [payment] = await db.select().from(workspacePayments).where(eq(workspacePayments.userId, user.id));
     expect(payment).toMatchObject({ status: "paid", method: "cash" });
     expect((await db.select().from(workspaceAlerts)).map((a) => a.kind)).toContain("cash_settled");
     expect((await api.workspace.me()).dues.total).toBe(0);
+  });
+
+  it("every way of confirming returns the receipt of the payment it settled, not of the invoice on screen", async () => {
+    const reception = callerFor(await makeUser("reception"));
+    const first = await customerWithDues(61);
+    const second = await customerWithDues(121);
+    const a = await first.api.workspace.createCheckout({ method: "cash", includeDues: true });
+    const b = await second.api.workspace.createCheckout({ method: "cash", includeDues: true });
+    expect(a.total).not.toBe(b.total);
+    // Confirmed back to back (as a desk clicking through its queue): each answer names its own customer and total.
+    const [ra, rb] = await Promise.all([
+      reception.workspace.staff.settleCashManual({ checkoutId: a.checkoutId, receivedAmount: a.total }),
+      reception.workspace.staff.settleCashManual({ checkoutId: b.checkoutId, receivedAmount: b.total }),
+    ]);
+    expect(ra.receipt).toMatchObject({ checkoutId: a.checkoutId, customerName: first.user.name, total: a.total, method: "cash" });
+    expect(rb.receipt).toMatchObject({ checkoutId: b.checkoutId, customerName: second.user.name, total: b.total, method: "cash" });
+
+    const buyer = await makeUser();
+    const wallet = await callerFor(buyer).workspace.createCheckout({ method: "wallet", dayPass: "floor1", includeDues: true });
+    await callerFor(buyer).workspace.submitTransfer({ checkoutId: wallet.checkoutId, senderPhone: "01012345678", reference: "TXR-445566" });
+    const approved = await reception.workspace.staff.approveTransfer({ checkoutId: wallet.checkoutId, receivedAmount: 80 });
+    expect(approved.receipt).toMatchObject({ checkoutId: wallet.checkoutId, customerName: buyer.name, total: 80, method: "wallet", paidAt: clock.now() });
+    expect(approved.receipt.lines.map((l) => l.amount)).toEqual([80]);
+  });
+
+  it("the owner's pending-payments count is exactly what the desk queue shows", async () => {
+    const reception = callerFor(await makeUser("reception"));
+    const owner = callerFor(await makeUser("owner"));
+    const cash = await customerWithDues();
+    await cash.api.workspace.createCheckout({ method: "cash", includeDues: true });
+    const buyer = callerFor(await makeUser());
+    const wallet = await buyer.workspace.createCheckout({ method: "wallet", dayPass: "floor2", includeDues: true });
+    expect((await owner.workspace.admin.overview()).pendingPayments).toBe((await reception.workspace.staff.queue()).length);
+    await buyer.workspace.submitTransfer({ checkoutId: wallet.checkoutId, senderPhone: "01112345678", reference: "TXR-778899" });
+    expect((await owner.workspace.admin.overview()).pendingPayments).toBe((await reception.workspace.staff.queue()).length);
+    advance(10); // exactly the cash QR's expiry second: it leaves the queue and the count together (">" on both sides)
+    expect((await owner.workspace.admin.overview()).pendingPayments).toBe((await reception.workspace.staff.queue()).length);
   });
 
   it("lets exactly one of two simultaneous scans settle", async () => {

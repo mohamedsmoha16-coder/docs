@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useId, type ReactNode } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Defs, G, Path, RadialGradient, Rect, Stop, LinearGradient } from "react-native-svg";
 
@@ -21,7 +21,12 @@ export const shadow = (elevation = 1): ViewStyle => ({
   elevation: 2 + elevation * 2,
 });
 
-/** Screen shell: safe area, reading direction, background glow, optional pull-to-refresh and sticky footer. */
+/**
+ * Screen shell: safe area, reading direction, background glow, optional pull-to-refresh and sticky footer.
+ * Keyboard: the app draws edge to edge (Expo 57), so Android no longer shrinks the window for the keyboard; the
+ * padding below lifts the content (and the footer) above it and the ScrollView keeps the focused field in view.
+ * Verified on the Android 10 emulator (2026-11-28): without it the server-address field sat under the keyboard.
+ */
 export function Screen({ children, footer, onRefresh, refreshing = false, scroll = true }: { children: ReactNode; footer?: ReactNode; onRefresh?: () => void; refreshing?: boolean; scroll?: boolean }) {
   const c = useColors();
   const { dir } = useT();
@@ -37,7 +42,8 @@ export function Screen({ children, footer, onRefresh, refreshing = false, scroll
         </Defs>
         <Rect x={0} y={0} width="100%" height={320} fill={`url(#glow${id})`} />
       </Svg>
-      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" enabled={Platform.OS !== "web"} style={{ flex: 1 }}>
+        <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
         {scroll ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -51,7 +57,8 @@ export function Screen({ children, footer, onRefresh, refreshing = false, scroll
           <View style={{ flex: 1, padding: 18, gap: 16 }}>{children}</View>
         )}
         {footer ? <View style={{ position: "absolute", left: 14, right: 14, bottom: 14, maxWidth: 612, alignSelf: "center", width: "100%" }}>{footer}</View> : null}
-      </SafeAreaView>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

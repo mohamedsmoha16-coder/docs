@@ -65,3 +65,14 @@ Thumbs.db
 
 # Webdev artifacts (checkpoint zips, migrations, etc.)
 .webdev/
+.package.json.bak
+
+# Venue database backups (customer data + the session signing key): never committed
+backups/
+
+# Venue certificates and keys (server/wifi/venue-tls.ts): never committed
+data/
+
+# Gradle output of the local native modules (made by every Android build)
+modules/*/android/build/
+modules/*/android/.cxx/

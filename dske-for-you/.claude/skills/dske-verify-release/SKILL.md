@@ -45,9 +45,39 @@ Not done / blocked: <items with the missing input>
   build id and the artifact link the user can open.
 - Builds need `EXPO_TOKEN` and the project's EAS id from the user; ask for them through the environment, never in
   chat. `eas build` asks for permission; `eas submit` and auto-submit are blocked — publishing is the owner's action.
-- Before the first production build: `pnpm db:push` applied and reported, OAuth sign-in tried end to end, payment
+- Before the first production build: `pnpm db:migrate` applied and reported, venue sign-in tried end to end on the Android lab, payment
   slices S1 finished with 0 P0 in `dske_audit`.
 
 ## Web routes
 If indexable/previewable web routes are added, list them in `manus-routes.json`. Native Expo routes are not turned
 into a fake SPA.
+
+## Free local Android builds (owner decision: test for free before any store account)
+- `pnpm android:apk <customer|desk|owner> [api-url]` builds a signed, installable APK in the sandbox — no Expo,
+  Google or Apple account. Output: `dist/android/dske-<variant>-<date>.apk` (debug-key signed: testing only).
+- Needs Android SDK 36, build-tools 36.0.0, NDK 27.1.12297006 under `$ANDROID_HOME` (sdkmanager). Maven Central
+  throttles the sandbox (HTTP 429): the script passes `scripts/android/maven-central-mirror.gradle` (Google's mirror).
+- `expo prebuild` rewrites the `android`/`ios` npm scripts; the script restores package.json. `android/` is generated
+  and git-ignored — never edit it by hand; change app.config.ts instead.
+- Without an api-url the app asks for the server address on first launch (`components/server-setup.tsx`), tests
+  `/api/health`, saves it on the phone, and Account > "Change server" resets it. Builds with an https address skip
+  this and stay strict about cleartext; builds without one (or with http://) allow a PC on the venue Wi-Fi.
+- Every build gets versionCode = minutes since 2026-01-01 (`APP_BUILD_NUMBER`), shown under Account. All builds are
+  signed with Expo's fixed debug key, so a new APK installs over the old one and keeps the phone's sign-in and server
+  address (the Android lab checks this). That key is public: anyone can sign an app that installs over ours. Before
+  APKs go to customers, sign with a private release key the owner keeps (never generated or stored by Claude).
+- Verify every APK: `aapt2 dump badging` (package id per variant, label, targetSdk 36) and report size + server address.
+  Say "debug-signed test APK", never "release ready". iPhone: no free install path; use the web app (Add to Home Screen).
+
+## Android lab: run the real APK before sending it (S19)
+- `pnpm android:emulator` boots Android 10 (x86_64, 720x1280) without KVM; `ABIS=x86_64 pnpm android:apk customer`
+  builds the emulator copy; `pnpm android:lab` installs it and drives first launch like a customer (server address →
+  keyboard → connect → home) by reading the screen with uiautomator. It fails on an `[api] … failed` log line, an error
+  card, Arabic text that does not start on the right (measured in screenshot pixels), or a keyboard over the field.
+  It then signs up a new venue account (mobile + password) and checks the signed-in home.
+  Screenshots land in `dist/android/lab/`. Phone APKs (arm64) are built and sent only after the lab passes.
+- Failed calls on a phone: `adb logcat -s ReactNativeJS:W | grep "\[api\]"` (procedure + message, never data).
+- What the lab found that web tests could not: (1) RN on Android/iOS flips textAlign left/right inside RTL, so the
+  line start is "left" there (`useT().align`); (2) edge-to-edge means Android no longer resizes for the keyboard —
+  `Screen` wraps content in a KeyboardAvoidingView; (3) the React Compiler memoizes by what a callback reads, not
+  by the deps list — never suppress `exhaustive-deps` on useMemo/useCallback (`dske_audit` rule UI-COMPILER-MEMO-DEPS).

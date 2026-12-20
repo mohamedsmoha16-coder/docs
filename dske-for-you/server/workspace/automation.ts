@@ -6,15 +6,13 @@ import { cairoDate, cairoParts, closingInstant } from "../../lib/workspace/time"
 import { ENV } from "../_core/env";
 import { notifyOwner } from "../_core/notification";
 import { closeDay } from "./admin";
-import { affected, clock, fail, getSetting, raiseAlert, requireDb, type Exec } from "./core";
+import { affected, clock, fail, getSetting, putSetting, raiseAlert, requireDb } from "./core";
 import { cairoDates } from "./reports";
 
 const SUMMARY_PREFIX = "auto.summary.";
 const PUSH_KEY = "notify.owner_push";
 const CURSOR_KEY = "notify.last_alert_id";
 
-const putSetting = (exec: Exec, key: string, value: string, by?: number) =>
-  exec.insert(workspaceSettings).values({ key, value, updatedById: by ?? null }).onDuplicateKeyUpdate({ set: { value, updatedById: by ?? null } });
 
 /**
  * After closing time, raises exactly one `day_summary` alert per Cairo date (yesterday is caught up after downtime).
@@ -47,8 +45,8 @@ const templateSender: OwnerSender = async (payload) => {
   try { return await notifyOwner(payload); } catch { return false; }
 };
 
-/** Only these payload fields leave the app: aggregates, codes and staff ids — never names, phones or free text. */
-const SAFE_KEYS = ["date", "total", "amount", "cash", "wallet", "sessions", "orders", "hours", "spaceCode", "capacity", "code", "price", "active", "from", "to", "on", "receiver", "via", "by"];
+/** Only these payload fields leave the app: aggregates and staff ids — never names, phones, free text or Wi-Fi codes. */
+const SAFE_KEYS = ["date", "total", "amount", "cash", "wallet", "sessions", "orders", "hours", "minutes", "spaceCode", "capacity", "price", "active", "from", "to", "on", "receiver", "via", "by"];
 
 export function formatAlert(alert: { kind: string; severity: string; payloadJson: string; createdAt: Date }) {
   const key = `alert_${alert.kind}` as CopyKey;

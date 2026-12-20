@@ -36,53 +36,6 @@ export interface MenuItem {
   price: number;
 }
 
-export interface WorkspaceSession {
-  id: string;
-  spaceCode: string;
-  openedAt: string;
-}
-
-export type OrderStatus = "new" | "preparing" | "ready" | "delivered" | "cancelled";
-
-export interface WorkspaceOrder {
-  id: string;
-  total: number;
-  itemCount: number;
-  status: OrderStatus;
-  createdAt: string;
-}
-
-export interface DayPass {
-  id: string;
-  spaceCode: DayPassSpace;
-  customerType: CustomerType;
-  serviceDate: string;
-  amount: number;
-  status: "awaiting_cash" | "active" | "cancelled" | "expired";
-}
-
-export interface CashCheckout {
-  id: string;
-  barcode: string;
-  total: number;
-  lines: string[];
-  status: "awaiting_cash" | "paid" | "cancelled";
-}
-
-export interface WorkspaceProfile {
-  name: string;
-  phone: string;
-  email: string;
-  customerType: CustomerType;
-}
-
-export interface Booking {
-  id: string;
-  startsAt: string;
-  endsAt: string;
-  status: "booked" | "cancelled";
-}
-
 export const WORKSPACE_SPACES: Space[] = [
   { code: "floor1", nameAr: "الدور الأول — منطقة عامة", nameEn: "Floor 1 — Open area", kind: "floor" },
   { code: "floor2", nameAr: "الدور الثاني — بزنس", nameEn: "Floor 2 — Business", kind: "floor" },
@@ -135,13 +88,6 @@ export const MENU_ITEMS: MenuItem[] = [
   { id: "other-2", categoryId: "other", nameAr: "كوب ثلج", nameEn: "Cup of Ice", descriptionAr: "", descriptionEn: "", price: 5 },
   { id: "other-3", categoryId: "other", nameAr: "فيوري", nameEn: "Fury", descriptionAr: "", descriptionEn: "", price: 25 },
 ];
-
-export const DEMO_PROFILE: WorkspaceProfile = {
-  name: "زائر مساحة العمل",
-  phone: "01000000000",
-  email: "demo@workspace.invalid",
-  customerType: "student",
-};
 
 export const EGP = (amount: number, language: Language = "ar") => {
   const rounded = Math.round(amount * 100) / 100;

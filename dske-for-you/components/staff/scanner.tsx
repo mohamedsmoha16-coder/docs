@@ -16,7 +16,7 @@ export function Scanner({ title, hint, placeholder, onCode, busy }: { title: str
 
   const accept = (code: string) => {
     const value = code.trim();
-    if (!value) return;
+    if (!value || busy) return; // one invoice at a time: nothing new opens while the desk is confirming or looking up
     const now = Date.now();
     if (last.current && last.current.code === value && now - last.current.at < 4000) return;
     last.current = { code: value, at: now };

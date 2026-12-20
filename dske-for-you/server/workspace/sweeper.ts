@@ -1,4 +1,5 @@
 import { forwardAlerts, summarizeClosedDays } from "./automation";
+import { checkRouterHeartbeat } from "../wifi/sync";
 import { expireCheckouts } from "./checkout";
 import { clock, requireDb } from "./core";
 import { sweepSessions } from "./sessions";
@@ -15,6 +16,7 @@ export function startWorkspaceSweeper(intervalMs = 60_000) {
       const closed = await sweepSessions(await requireDb(), now);
       const expired = await expireCheckouts(now);
       if (closed || expired) console.log(`[sweeper] closed ${closed} session(s), expired ${expired} checkout(s)`);
+      if (await checkRouterHeartbeat(now)) console.warn("[sweeper] router stopped syncing - owner alerted");
       const summaries = await summarizeClosedDays(now);
       const forwarded = await forwardAlerts();
       if (summaries || forwarded) console.log(`[sweeper] ${summaries} day summary(ies), ${forwarded} alert(s) forwarded`);

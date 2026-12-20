@@ -43,6 +43,27 @@
       "when": 1795869314208,
       "tag": "0005_expand_cash_rounding_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1795870922086,
+      "tag": "0006_expand_wifi_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1795876004902,
+      "tag": "0007_expand_session_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1795976028328,
+      "tag": "0008_expand_local_logins",
+      "breakpoints": true
     }
   ]
 }

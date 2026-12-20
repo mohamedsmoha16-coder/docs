@@ -1,4 +1,5 @@
-// Generates assets/sounds/chime.wav: a soft three-note chime (E5–G5–C6) for new kitchen orders.
+// Generates the Dske chime (E5–G5–C6) for new orders: assets/sounds/chime.wav (in-app) and the copy Android plays for
+// background alerts (modules/desk-alerts/android/src/main/res/raw/dske_chime.wav). Both are always the same file.
 // Run: node scripts/make-chime.mjs   (deterministic output, no dependencies)
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +26,9 @@ header.write("RIFF", 0); header.writeUInt32LE(36 + data.length, 4); header.write
 header.write("fmt ", 12); header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
 header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28); header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34);
 header.write("data", 36); header.writeUInt32LE(data.length, 40);
-const out = path.join(path.dirname(new URL(import.meta.url).pathname), "..", "assets", "sounds", "chime.wav");
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, Buffer.concat([header, data]));
-console.log(`wrote ${out} (${(44 + data.length) / 1000} kB)`);
+const root = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
+for (const out of [path.join(root, "assets", "sounds", "chime.wav"), path.join(root, "modules", "desk-alerts", "android", "src", "main", "res", "raw", "dske_chime.wav")]) {
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, Buffer.concat([header, data]));
+  console.log(`wrote ${out} (${(44 + data.length) / 1000} kB)`);
+}
